@@ -1,0 +1,46 @@
+[plugin]
+id = "neko_tabi"
+type = "plugin"
+name = "Nekotabi 猫旅"
+description = "让猫娘住进湖边小屋的大世界生活插件：观察/化身两种陪伴、扫帚飞行、传送法阵、可携带小屋、行商与插件自己的记忆/情绪。猫娘台词由宿主当前人设生成，插件只提供事实与状态。"
+short_description = "猫娘大世界生活插件：湖边小屋、飞行、传送、行商与插件自有记忆/情绪。"
+keywords = ["猫旅", "nekotabi", "猫娘", "大世界", "湖边小屋", "扫帚", "飞行", "生活", "陪伴", "open world"]
+version = "0.1.0"
+entry = "plugin.plugins.neko_tabi:NekoTabiPlugin"
+
+[plugin.author]
+name = "miaoluoxue"
+
+[plugin.sdk]
+recommended = ">=0.1.0,<0.2.0"
+supported = ">=0.1.0,<0.3.0"
+
+[plugin_runtime]
+enabled = true
+auto_start = false
+
+[plugin.ui]
+enabled = true
+
+[[plugin.ui.panel]]
+id = "world"
+title = "猫旅"
+entry = "dist/index.html"
+context = "dashboard"
+permissions = ["state:read", "action:call"]
+
+[permissions.require."plugin_sdk.main_agent.messages:push"]
+reason = "在关系阶段、第一次安家、离线归来等重要事件时，通过宿主官方 push_message 注入插件事实，让当前猫娘人设自然回应；不写宿主聊天数据库。"
+
+[permissions.require."system.fs:read"]
+reason = "只读宿主 config/characters*.json 中的当前猫娘名字、称呼、性格和一句话台词，用于口吻与称呼；不读取宿主记忆库、对话库、日志或其他文件。"
+
+[permissions.require."system.fs:write"]
+reason = "只写插件自己的 data_path(\"memory\") 每用户 JSON 存档；不写插件目录外的文件。"
+
+[neko_tabi]
+character_name = ""
+host_root = ""
+announce_enabled = true
+announce_cooldown_s = 120
+announce_behavior = "read"

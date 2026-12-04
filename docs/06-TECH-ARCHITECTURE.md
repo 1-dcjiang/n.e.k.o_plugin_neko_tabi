@@ -71,6 +71,13 @@ HostBridge {
 - action 必须可序列化；前端不直接改权威状态。
 - 后端接入时替换实现，不改游戏逻辑。
 
+### 插件自有记忆与宿主边界
+
+- 插件自己的事实、需求、情绪、关系写 `data_path("memory")`，按频道 + 用户分文件；不写宿主记忆库、对话库或角色记忆卡。
+- 宿主人设只读 `config/characters*.json` 中的名字、称呼、特质与一句话台词；找不到就回退默认人设。
+- 重要事件通过官方 `push_message`（默认 `visibility=[]`、`ai_behavior="read"`）注入事实上下文，猫娘台词由宿主当前人设生成。
+- 详细权限与数据模型见 [13-MEMORY-AND-HOST.md](13-MEMORY-AND-HOST.md)。
+
 ## 4. 系统架构
 
 沿用 majo 的 `G` 上下文 + `systems.manifest.json`：
@@ -142,6 +149,15 @@ src/
   save/         schema、迁移、摘要
   ui/           HUD、面板、请求、建造、商店、手记
   plugin/       HostBridge、mock 后端、宿主适配
+backend/
+  plugin.py     宿主 SDK 入口、entry、UI context、message
+  memory.py     插件自有事实/需求/关系/事件
+  emotion.py    五条情绪弧
+  persona.py    只读宿主人设
+  companion.py  事实上下文组合
+  host_messages.py 官方 push_message 适配
+  state_store.py 插件数据目录 JSON 存储
+  session.py    每用户存储 id
 data/
   world-slice.json, terrain.bin, activities.json, items.json,
   parts.json, furniture.json, shops.json, teleports.json,

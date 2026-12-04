@@ -5,7 +5,7 @@
 ## 先读
 
 - 设计：`docs/00-VISION.md`、`docs/01-GAME-DESIGN.md`。
-- 技术：`docs/06-TECH-ARCHITECTURE.md`。
+- 技术：`docs/06-TECH-ARCHITECTURE.md`、`docs/13-MEMORY-AND-HOST.md`。
 - 规则：`docs/DEVELOPMENT-REQUIREMENTS.md`、`docs/09-QA-RISKS.md`。
 - 素材：`docs/07-ASSETS-LICENSING.md`。
 
@@ -21,6 +21,7 @@
 - N 提交令牌、密码、cookie、私钥或个人邮箱。
 - N AI 共同作者、`Co-Authored-By`、AI 头像或生成器署名。
 - N 写宿主记忆库、截屏、注入键鼠、启动外部进程。
+- N 声明或调用宿主记忆/对话读取；插件记忆只写 `data_path("memory")`，人设只读，对话只走官方 `push_message`。
 
 ## 必须
 

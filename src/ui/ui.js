@@ -1,7 +1,10 @@
 // HUD, action buttons and journal log.
+import { reportHostEvent } from '../plugin/host-events.js';
+
 export const uiSystem = {
   name: 'ui',
   acc: 0,
+  _relStage: undefined,
 
   init(G) {
     this.G = G;
@@ -107,7 +110,8 @@ export const uiSystem = {
       buy.textContent = G.t('shop.buy', { price: item.price });
       buy.disabled = (G.economy?.coins ?? 0) < item.price;
       buy.addEventListener('click', () => {
-        G.economy?.buyItem?.(G, id);
+        const result = G.economy?.buyItem?.(G, id);
+        if (result?.ok) reportHostEvent('purchase', `买到了${item.name}`, ['shop']);
         this.renderShop();
         this.updateCoins();
       });
@@ -150,6 +154,13 @@ export const uiSystem = {
       const rel = G.catgirl?.relationship?.intimacy ?? 0;
       const stage = G.catgirl?.relationshipStage?.() ?? 0;
       this.el.catRel.textContent = `${G.t(`rel.${stage}`)} · ${Math.round(rel)}`;
+      if (this._relStage === undefined) this._relStage = stage;
+      else if (stage > this._relStage) {
+        this._relStage = stage;
+        reportHostEvent('relationship_stage', `和猫娘的关系进入：${G.t(`rel.${stage}`)}`);
+      } else if (stage < this._relStage) {
+        this._relStage = stage;
+      }
     }
     const p = G.player?.pos;
     this.el.owner.textContent = G.mode === 'avatar' && p

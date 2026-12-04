@@ -10,6 +10,7 @@ import { createModes } from './mode.js';
 import { draw } from '../render/placeholder.js';
 import { initTitle } from '../ui/title.js';
 import { applyOffline } from '../catgirl/offline.js';
+import { reportHostEvent } from '../plugin/host-events.js';
 
 function saveGame(game) {
   const state = captureState(game);
@@ -27,7 +28,17 @@ async function boot() {
   G.modes = createModes(G);
   G.modes.set(G.state.mode || 'observation', true);
   G.log(G.t('log.ready'));
-  applyOffline(G);
+  const offline = applyOffline(G);
+  if (offline) {
+    const names = (offline.activities || []).slice(0, 4)
+      .map((item) => (item.count > 1 ? `${item.name}×${item.count}` : item.name))
+      .join('、');
+    reportHostEvent(
+      'offline_return',
+      `主人离开了${Math.max(1, Math.round(offline.seconds / 60))}分钟，猫娘这段时间：${names || '安静地待着'}`,
+    );
+  }
+  G.events.on('catgirl:pet', () => reportHostEvent('pet', '主人在游戏里摸了摸猫娘'));
 
   const bootEl = document.getElementById('boot');
   if (bootEl) {

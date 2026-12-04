@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-**可运行的大世界切片。** 已接入 Three.js 地形、水面、天空、房屋、树木花草、主人与猫娘模型、扫帚飞行、低空尾迹、传送法阵和可打包小屋。标题页与游戏内 HUD 采用蓝白奶油布局；猫娘模型与 UI 结构复用项目所有者自有的 `neko_world`。猫娘 AI、建造、城镇经济仍是接口骨架，后续按文档切片推进。
+**可运行的大世界切片。** 已接入 Three.js 地形、水面、天空、房屋、树木花草、主人与猫娘模型、扫帚飞行、低空尾迹、传送法阵和可打包小屋。标题页与游戏内 HUD 采用蓝白奶油布局；猫娘模型与 UI 结构复用项目所有者自有的 `neko_world`。插件后端已接入**插件自有记忆/情绪/需求/关系**、只读宿主人设和官方 `push_message` 事实注入；猫娘 AI、建造与灯镇经济仍在逐步完善。
 
 本地运行：
 
@@ -18,13 +18,21 @@ python tools/dev_server.py --port 5190
 
 只看界面与玩法大纲：打开 `http://127.0.0.1:5190/ui-preview.html`，不需要进入 3D 世界，也不需要 WebGL。
 
+插件后端与宿主：
+
+- `plugin.toml` 声明 `neko_tabi` 插件；面板入口为 `dist/index.html`，发布前先运行 `node build.mjs`。
+- 记忆/情绪/需求/关系只写插件自己的 `data_path("memory")`；不读宿主记忆或对话库。
+- 宿主人设只读 `config/characters*.json`；重要事件通过官方 `push_message` 注入事实，猫娘台词仍由宿主人设生成。
+- 后端测试：`python -m unittest discover -s tests -p 'test_backend_memory.py' -v`。
+- 详细边界见 [docs/13-MEMORY-AND-HOST.md](docs/13-MEMORY-AND-HOST.md)。
+
 ## 一句话玩法
 
 猫娘在整张大地图、家和小院里按自己的意愿生活；主人默认以观察模式陪着她，也可以切换到化身模式，以实体身份进入世界，猫娘出门时变成 Q 版小宠物跟随。玩家可以和小屋、家具、商店、城镇互动，带着家旅行，慢慢把一处风景变成自己的住处。
 
 ## 核心决定
 
-- **形态**：N.E.K.O 插件。前端先做（静态 HTML/JS/Three.js），Python 后端与宿主通信后续接入。
+- **形态**：N.E.K.O 插件。前端（静态 HTML/JS/Three.js）与 Python 后端已分层：后端负责插件自有记忆、情绪、关系、宿主人设只读和消息注入，前端继续可独立调试。
 - **双模式**：
   - 观察模式（默认）：主人是无形陪伴，看猫娘生活，可以请求、邀请、一起看电视/做饭/逛街，但不直接控制她。
   - 化身模式：主人是实体第二化身，自己走或骑扫帚；猫娘在家保持正常形态，出门自动变成 Q 版小宠物跟随，提供 buff / 协助攻击接口。
@@ -76,6 +84,7 @@ Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正�
 | [docs/10-GAMEPLAY-EXPANSION.md](docs/10-GAMEPLAY-EXPANSION.md) | 大世界切片、猫娘生活、家园、城镇与旅行扩展 |
 | [docs/11-DATA-LAYOUT.md](docs/11-DATA-LAYOUT.md) | data 目录结构、标题轮换文案格式 |
 | [docs/12-PITFALLS.md](docs/12-PITFALLS.md) | 重复踩坑与规避方式 |
+| [docs/13-MEMORY-AND-HOST.md](docs/13-MEMORY-AND-HOST.md) | 插件自有记忆/情感、宿主人设只读、push_message 与权限 |
 | [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) | 作者署名、分支、提交、推送与令牌安全 |
 | [docs/DEVELOPMENT-REQUIREMENTS.md](docs/DEVELOPMENT-REQUIREMENTS.md) | 开发要求、仓库纪律、测试与提交规则 |
 | [AGENTS.md](AGENTS.md) | 给 AI 协作者的紧凑规则 |

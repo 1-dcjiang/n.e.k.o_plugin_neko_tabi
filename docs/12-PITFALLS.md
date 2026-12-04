@@ -68,3 +68,33 @@
 - 现象：在开发机正常，换机器后 404。
 - 原因：代码里写了绝对路径或依赖当前工作目录。
 - 处理：运行时一律用相对 URL（如 `data/text/title-lines.zh-CN.json`）；开发工具路径通过参数传入，不写进游戏代码。
+
+## 12. 不要把宿主记忆当成插件记忆
+
+- 现象：插件为了“记住猫娘”，顺手读写了宿主记忆/对话库。
+- 原因：把 `plugin_sdk.main_agent.memory:read` / `conversations:read` 当作普通存档 API。
+- 处理：插件自己的事实、需求、情绪、关系只写 `data_path("memory")`；不声明、不调用宿主记忆与对话 API。宿主记忆属于用户隐私，授权成本高且难以回滚。
+
+## 13. `push_message` 不是聊天数据库
+
+- 现象：插件把每句话都 push 给宿主，聊天被刷屏，或把消息正文写进日志。
+- 原因：把 `push_message` 当成“写聊天记录”的接口。
+- 处理：只走官方 `push_message`；默认 `visibility=[]`、`ai_behavior="read"`，只在重要事件后注入事实；设置冷却；不记录消息正文，只记录 `submitted` / `reason`。猫娘台词由宿主当前人设生成，不写死。
+
+## 14. 宿主人设文件位置不固定
+
+- 现象：开发环境能读到人设，打包版读不到。
+- 原因：宿主配置可能在 `config/characters.json`、`config/characters/zh-CN.json`，也可能在 exe 或 `resources/bin` 旁边。
+- 处理：按 `host_root`、插件父目录、`sys.modules`、工作目录依次探测；只读固定字段；找不到就回退默认人设。不要写回宿主配置。
+
+## 15. 权限声明必须等于实际
+
+- 现象：权限页显示“未使用”或扫描结果与声明不一致，发布检查失败。
+- 原因：代码用了 `open()` 读宿主配置，却没有声明 `system.fs:read`；或反过来声明了不需要的 `memory:read`。
+- 处理：只声明实际用到的高风险能力；`hosts` 只用于说明，不是域名白名单；不要依赖权限面板的“拒绝”作为唯一安全措施，插件内部仍要做路径、冷却和降级。
+
+## 16. 静态面板写请求与 CSRF
+
+- 现象：面板里的 `POST /runs` 在部分部署被 403。
+- 原因：部署方启用了 `NEKO_PLUGIN_PAGE_MUTATION_REQUIRE_TOKEN=1`。
+- 处理：写请求携带 `/security/csrf-token` 返回的 `X-CSRF-Token`；取不到 token 时按宿主默认行为继续，收到 `csrf_failure="token"` 后清缓存重试一次。
