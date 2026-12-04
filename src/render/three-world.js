@@ -477,14 +477,20 @@ export const world3dSystem = {
   },
 
   placeMarket(G) {
-    const shop = G.city?.shops?.find((s) => Number.isFinite(s.x) && Number.isFinite(s.z));
-    if (!shop) return;
-    const y = G.world.heightAt(shop.x, shop.z);
+    const shops = (G.city?.shops || []).filter((s) => Number.isFinite(s.x) && Number.isFinite(s.z));
+    if (!shops.length) return;
+    this.market = new THREE.Group();
+    this.scene.add(this.market);
+    for (const shop of shops) this.createMarketStall(shop);
+  },
+
+  createMarketStall(shop) {
+    const y = this.G.world.heightAt(shop.x, shop.z);
     const group = new THREE.Group();
     group.position.set(shop.x, y, shop.z);
     const wood = new THREE.MeshLambertMaterial({ color: 0x9b6b45 });
     const dark = new THREE.MeshLambertMaterial({ color: 0x6f4b31 });
-    const cloth = new THREE.MeshLambertMaterial({ color: 0xf0a8c4 });
+    const cloth = new THREE.MeshLambertMaterial({ color: shop.id === 'general' ? 0x8fc6ec : 0xf0a8c4 });
     const clothAlt = new THREE.MeshLambertMaterial({ color: 0xfff3e2 });
 
     const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 1.0), wood);
@@ -509,9 +515,11 @@ export const world3dSystem = {
       crate.position.set(x, 1.18, z);
       group.add(crate);
     }
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 0.06), cloth);
+    sign.position.set(0, 2.72, 0.1);
+    group.add(sign);
     group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    this.scene.add(group);
-    this.market = group;
+    this.market.add(group);
   },
 
   placeTown(G) {
@@ -808,19 +816,22 @@ export const world3dSystem = {
       }
       return;
     }
-    const shop = G.city?.shops?.find((s) => Number.isFinite(s.x) && Number.isFinite(s.z));
+    let shop = null;
+    let shopD = 5;
+    for (const candidate of G.city?.shops || []) {
+      if (!Number.isFinite(candidate.x) || !Number.isFinite(candidate.z)) continue;
+      const d = Math.hypot(p.x - candidate.x, p.z - candidate.z);
+      if (d < shopD) { shopD = d; shop = candidate; }
+    }
     if (shop) {
-      const shopD = Math.hypot(p.x - shop.x, p.z - shop.z);
-      if (shopD < 5) {
-        const open = G.city.isOpen(shop, G);
-        const key = `shop:${shop.id}:${open ? 1 : 0}`;
-        if (this._promptKey !== key) {
-          this._promptKey = key;
-          this.prompt = G.t(open ? 'interact.shop' : 'interact.shopClosed', { name: shop.name });
-        }
-        if (open && G.input.pressed?.('interact')) G.ui?.openShop?.(shop.id);
-        return;
+      const open = G.city.isOpen(shop, G);
+      const key = `shop:${shop.id}:${open ? 1 : 0}`;
+      if (this._promptKey !== key) {
+        this._promptKey = key;
+        this.prompt = G.t(open ? 'interact.shop' : 'interact.shopClosed', { name: shop.name });
       }
+      if (open && G.input.pressed?.('interact')) G.ui?.openShop?.(shop.id);
+      return;
     }
     this._promptKey = null;
     this.prompt = null;

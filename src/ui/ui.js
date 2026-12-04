@@ -16,6 +16,7 @@ export const uiSystem = {
       catActivity: document.getElementById('cat-activity'),
       catNeeds: document.getElementById('cat-needs'),
       catRel: document.getElementById('cat-rel'),
+      catExplore: document.getElementById('cat-explore'),
       owner: document.getElementById('owner-status'),
       log: document.getElementById('log-list'),
       hint: document.getElementById('hint'),
@@ -98,14 +99,17 @@ export const uiSystem = {
     for (const id of shop.stock || []) {
       const item = G.city?.item?.(id);
       if (!item) continue;
+      const ownedCount = G.economy?.count?.(id) ?? 0;
       const li = document.createElement('li');
       li.className = 'shop-item';
       const info = document.createElement('div');
       const name = document.createElement('b');
       name.textContent = item.name;
       const owned = document.createElement('span');
-      owned.textContent = G.t('shop.owned', { n: G.economy?.count?.(id) ?? 0 });
+      owned.textContent = G.t('shop.owned', { n: ownedCount });
       info.append(name, owned);
+      const actions = document.createElement('div');
+      actions.className = 'shop-actions';
       const buy = document.createElement('button');
       buy.textContent = G.t('shop.buy', { price: item.price });
       buy.disabled = (G.economy?.coins ?? 0) < item.price;
@@ -115,7 +119,19 @@ export const uiSystem = {
         this.renderShop();
         this.updateCoins();
       });
-      li.append(info, buy);
+      actions.append(buy);
+      if (ownedCount > 0 && (item.kind === 'food' || item.kind === 'gift')) {
+        const use = document.createElement('button');
+        use.className = 'shop-use';
+        use.textContent = G.t(item.kind === 'food' ? 'shop.feed' : 'shop.gift', { n: ownedCount });
+        use.addEventListener('click', () => {
+          G.economy?.useItem?.(G, id);
+          this.renderShop();
+          this.updateCoins();
+        });
+        actions.append(use);
+      }
+      li.append(info, actions);
       this.el.shopList.append(li);
     }
   },
@@ -161,6 +177,11 @@ export const uiSystem = {
       } else if (stage < this._relStage) {
         this._relStage = stage;
       }
+    }
+    if (this.el.catExplore) {
+      const total = G.world?.discoveries?.length ?? 0;
+      const found = G.world?.discovered?.size ?? 0;
+      this.el.catExplore.textContent = total ? `${found} / ${total}` : '--';
     }
     const p = G.player?.pos;
     this.el.owner.textContent = G.mode === 'avatar' && p

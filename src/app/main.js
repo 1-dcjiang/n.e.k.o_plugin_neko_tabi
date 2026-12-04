@@ -39,6 +39,11 @@ async function boot() {
     );
   }
   G.events.on('catgirl:pet', () => reportHostEvent('pet', '主人在游戏里摸了摸猫娘'));
+  G.events.on('catgirl:feed', ({ name }) => reportHostEvent('shared_meal', `主人喂猫娘吃了${name}`));
+  G.events.on('catgirl:gift', ({ name }) => reportHostEvent('gift', `主人送给猫娘${name}`));
+  G.events.on('world:discovered', ({ name, reward }) => {
+    reportHostEvent('discovery', `猫娘和主人第一次来到${name}，获得${reward}星屑`);
+  });
 
   const bootEl = document.getElementById('boot');
   if (bootEl) {

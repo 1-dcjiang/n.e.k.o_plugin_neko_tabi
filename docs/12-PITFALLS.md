@@ -98,3 +98,9 @@
 - 现象：面板里的 `POST /runs` 在部分部署被 403。
 - 原因：部署方启用了 `NEKO_PLUGIN_PAGE_MUTATION_REQUIRE_TOKEN=1`。
 - 处理：写请求携带 `/security/csrf-token` 返回的 `X-CSRF-Token`；取不到 token 时按宿主默认行为继续，收到 `csrf_failure="token"` 后清缓存重试一次。
+
+## 17. 区域发现不能只信 regionAt
+
+- 现象：在野外飞行也会解锁最近的地点，探索记录虚高。
+- 原因：`regionAt()` 在不在任何区域内时会回退到“最近区域”，这个结果适合显示地名，不适合判定“进入”。
+- 处理：发现判定再检查一次 `Math.hypot(x - region.x, z - region.z) <= region.r`；已发现列表写进存档，避免重复发奖励。

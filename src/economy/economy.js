@@ -18,6 +18,25 @@ export const economySystem = {
     return true;
   },
 
+  addCoins(amount) {
+    const value = Math.max(0, Math.round(Number(amount) || 0));
+    this.coins += value;
+    return this.coins;
+  },
+
+  useItem(G, itemId) {
+    const item = G.city?.item?.(itemId);
+    if (!item) return { ok: false, reason: 'missing' };
+    if (!this.count(itemId)) return { ok: false, reason: 'empty' };
+    if (!G.catgirl?.consume) return { ok: false, reason: 'unavailable' };
+    const result = G.catgirl.consume(G, item);
+    if (!result?.ok) return result;
+    this.inventory[itemId] -= 1;
+    if (!this.inventory[itemId]) delete this.inventory[itemId];
+    G.events.emit('economy:use', { id: itemId, kind: item.kind });
+    return { ok: true, mode: result.mode, item };
+  },
+
   buyItem(G, itemId) {
     const item = G.city?.item?.(itemId);
     if (!item) return { ok: false };

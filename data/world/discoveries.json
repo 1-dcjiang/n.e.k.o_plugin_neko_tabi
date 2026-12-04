@@ -1,0 +1,7 @@
+[
+  { "id": "home", "name": "镜湖小屋", "reward": 5 },
+  { "id": "meadow", "name": "花甸", "reward": 8 },
+  { "id": "lake", "name": "镜湖", "reward": 8 },
+  { "id": "glowwood", "name": "萤木林", "reward": 10 },
+  { "id": "town", "name": "灯镇", "reward": 12 }
+]

@@ -14,6 +14,9 @@ export const worldSystem = {
   name: 'world',
   data: null,
   heights: null,
+  discoveries: [],
+  discovered: new Set(),
+  _acc: 0,
 
   async init(G) {
     const metaRes = await fetch('data/world/world-slice.json');
@@ -22,7 +25,41 @@ export const worldSystem = {
     const binRes = await fetch('data/world/terrain.bin');
     if (!binRes.ok) throw new Error(`terrain.bin: ${binRes.status}`);
     this.heights = new Float32Array(await binRes.arrayBuffer());
+    try {
+      const res = await fetch('data/world/discoveries.json');
+      this.discoveries = res.ok ? await res.json() : [];
+    } catch {
+      this.discoveries = [];
+    }
+    const saved = G.state?.world?.discovered;
+    this.discovered = new Set(Array.isArray(saved) ? saved : []);
     G.world = this;
+  },
+
+  update(G, dt) {
+    if (G.titleOpen || !this.discoveries.length) return;
+    this._acc += dt;
+    if (this._acc < 1) return;
+    this._acc = 0;
+    const focus = G.mode === 'avatar' ? G.player?.pos : G.companion?.pos;
+    if (focus) this.checkDiscovery(G, focus.x, focus.z);
+  },
+
+  checkDiscovery(G, x, z) {
+    const region = this.regionAt(x, z);
+    const area = (this.data?.regions || []).find((r) => r.id === region.id);
+    if (!area || Math.hypot(x - area.x, z - area.z) > area.r) return null;
+    const entry = this.discoveries.find((d) => d.id === region.id);
+    if (!entry || this.discovered.has(entry.id)) return null;
+    this.discovered.add(entry.id);
+    G.economy?.addCoins?.(entry.reward);
+    G.log(G.t('log.discovery', { name: entry.name, reward: entry.reward }));
+    G.events.emit('world:discovered', { id: entry.id, name: entry.name, reward: entry.reward });
+    if (this.discovered.size >= this.discoveries.length) {
+      G.log(G.t('log.discoveryAll'));
+      G.events.emit('world:discoveredAll', { count: this.discovered.size });
+    }
+    return entry;
   },
 
   heightAt(x, z) {
@@ -82,6 +119,6 @@ export const worldSystem = {
   },
 
   snapshot() {
-    return { id: this.data?.id || 'none' };
+    return { id: this.data?.id || 'none', discovered: [...this.discovered] };
   },
 };

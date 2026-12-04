@@ -135,11 +135,14 @@ data/world/terrain.bin
   Float32 little-endian heights, row-major, width × height
 data/world/teleports.json
   teleport node catalog
+data/world/discoveries.json
+  region id, display name, first-visit reward
 data/catgirl/activities.json
   activity catalog, locations, durations, needs deltas
 ```
 
 - 世界数据只读；运行时状态写存档。
+- 首次进入花甸、镜湖、萤木林、灯镇或小屋区域时记一次发现，发少量星屑并写手记；已发现列表存 `world.discovered`。
 - 新增地点/节点不改代码，只加数据。
 - 坐标/尺寸变更后跑地图验收。
 

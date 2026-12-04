@@ -141,7 +141,7 @@ reason = "只写插件自己的 data_path(\"memory\") 每用户 JSON 存档。"
 - 当前前端仍可用本地存档和 mock HostBridge 独立运行。
 - 接入宿主后，前端把重要事件通过 `/runs` 调用 `neko_tabi_event`；面板状态通过 `state:read` / `context_dashboard` 读取。
 - 事件桥在 `src/plugin/host-events.js`：只在宿主 iframe 或 `/plugin/neko_tabi/ui/` 路径下发送，开发服务器和 `file://` 自动跳过；写入请求按宿主文档携带 CSRF token。
-- 当前上报：抚摸、离线归来、购买、传送、小屋打包/展开、关系阶段变化。普通移动和每帧状态不上报，避免刷接口。
+- 当前上报：抚摸、喂食、送礼、地点发现、离线归来、购买、传送、小屋打包/展开、关系阶段变化。普通移动和每帧状态不上报，避免刷接口。
 - 插件面板入口为 `dist/index.html`。发布前先 `node build.mjs`；启动时 `register_static_ui("dist", ...)`。
 - 前端“离线摘要”是本地体验层；后端 `last_seen_at` 的 7 天推进是插件持久层。两者最终由后端状态作为权威，再回流到前端。
 

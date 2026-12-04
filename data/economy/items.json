@@ -1,5 +1,10 @@
 [
   { "id": "bread", "name": "面包", "price": 8, "kind": "food", "needs": { "hunger": 20 } },
   { "id": "milk", "name": "牛奶", "price": 6, "kind": "food", "needs": { "hunger": 10, "mood": 3 } },
-  { "id": "flower", "name": "小花", "price": 4, "kind": "gift", "needs": { "mood": 6 } }
+  { "id": "berry", "name": "莓果", "price": 5, "kind": "food", "needs": { "hunger": 8, "mood": 3 } },
+  { "id": "fish", "name": "烤鱼", "price": 12, "kind": "food", "needs": { "hunger": 28, "mood": 4 } },
+  { "id": "tea", "name": "花茶", "price": 10, "kind": "food", "needs": { "hunger": 6, "mood": 8, "energy": 3 } },
+  { "id": "flower", "name": "小花", "price": 4, "kind": "gift", "needs": { "mood": 6 }, "relationship": { "intimacy": 1 } },
+  { "id": "ribbon", "name": "蓝丝带", "price": 18, "kind": "gift", "needs": { "mood": 10 }, "relationship": { "intimacy": 2, "trust": 1 } },
+  { "id": "bell", "name": "小铃铛", "price": 22, "kind": "gift", "needs": { "mood": 12 }, "relationship": { "intimacy": 3, "trust": 1.5 } }
 ]

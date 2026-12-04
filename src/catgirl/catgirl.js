@@ -156,6 +156,22 @@ export const catgirlSystem = {
     return { ok: true, reply };
   },
 
+  consume(G, item) {
+    const mode = item?.kind === 'gift' ? 'gift' : item?.kind === 'food' ? 'feed' : '';
+    if (!mode) return { ok: false, reason: 'unusable' };
+    for (const [key, value] of Object.entries(item.needs || {})) {
+      if (key in this.needs) this.needs[key] = this.clamp(this.needs[key] + value);
+    }
+    if (mode === 'feed') this.needs.social = this.clamp(this.needs.social + 2);
+    for (const [key, value] of Object.entries(item.relationship || {})) {
+      if (key in this.relationship) this.relationship[key] = this.clamp(this.relationship[key] + value);
+    }
+    if (mode === 'gift') this.relationship.intimacy = this.clamp(this.relationship.intimacy + 1);
+    G.log(G.t(mode === 'gift' ? 'log.gift' : 'log.feed', { name: item.name }));
+    G.events.emit(mode === 'gift' ? 'catgirl:gift' : 'catgirl:feed', { id: item.id, name: item.name });
+    return { ok: true, mode };
+  },
+
   relationshipStage() {
     const v = this.relationship.intimacy;
     if (v >= 75) return 4;

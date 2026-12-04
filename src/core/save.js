@@ -13,6 +13,7 @@ export function defaultSave() {
     teleport: { unlocked: ['home_gate'] },
     homestead: { packed: false, site: { x: 300, z: 292, yaw: 0 }, shellId: 'starter' },
     economy: { coins: 30, inventory: {} },
+    world: { discovered: [] },
     settings: { timeScale: 1 },
   };
 }
@@ -27,6 +28,7 @@ export function migrate(raw) {
   out.teleport = { ...base.teleport, ...(raw.teleport || {}) };
   out.homestead = { ...base.homestead, ...(raw.homestead || {}) };
   out.economy = { ...base.economy, ...(raw.economy || {}) };
+  out.world = { ...base.world, ...(raw.world || {}) };
   out.settings = { ...base.settings, ...(raw.settings || {}) };
   return out;
 }
@@ -68,5 +70,6 @@ export function captureState(G) {
     teleport: G.teleport?.snapshot?.() || G.state?.teleport,
     homestead: G.homestead?.snapshot?.() || G.state?.homestead,
     economy: G.economy?.snapshot?.() || G.state?.economy,
+    world: G.world?.snapshot?.() || G.state?.world,
   };
 }
