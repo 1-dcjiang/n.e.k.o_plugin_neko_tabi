@@ -1,0 +1,104 @@
+// Title screen: keyart parallax, petals and start/continue controls.
+import { hasSave } from '../core/save.js';
+
+export function initTitle(G) {
+  const root = document.getElementById('title');
+  if (!root) return () => {};
+  const art = root.querySelector('.title-art');
+  const menu = root.querySelector('.title-menu');
+  const glow = root.querySelector('.title-glow');
+  const canvas = root.querySelector('#title-petals');
+  const ctx = canvas?.getContext('2d');
+  const start = document.getElementById('title-start');
+  const cont = document.getElementById('title-continue');
+  if (cont) cont.hidden = !hasSave();
+  G.titleOpen = true;
+
+  let running = true;
+  let raf = 0;
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let last = performance.now();
+  let mx = 0;
+  let my = 0;
+  let tx = 0;
+  let ty = 0;
+  const petals = Array.from({ length: 30 }, (_, i) => ({
+    x: Math.random(), y: Math.random(),
+    size: 2 + Math.random() * 5,
+    speed: 0.015 + Math.random() * 0.035,
+    sway: 0.4 + Math.random() * 1.2,
+    phase: Math.random() * Math.PI * 2,
+    color: i % 5 === 0 ? 'rgba(245,163,199,.65)' : 'rgba(255,253,247,.75)',
+  }));
+
+  function resize() {
+    if (!canvas) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = root.clientWidth;
+    height = root.clientHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function onMove(e) {
+    const r = root.getBoundingClientRect();
+    tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    if (glow) {
+      glow.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      glow.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }
+  }
+
+  function frame(now) {
+    if (!running) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    mx += (tx - mx) * Math.min(1, dt * 5);
+    my += (ty - my) * Math.min(1, dt * 5);
+    if (art) art.style.transform = `translate3d(${-mx * 12}px, ${-my * 8}px, 0) scale(1.06)`;
+    if (menu) menu.style.transform = `translate3d(${mx * 8}px, ${my * 5}px, 0) translateY(-50%)`;
+    if (ctx) {
+      ctx.clearRect(0, 0, width, height);
+      for (const p of petals) {
+        p.y += p.speed * dt;
+        p.phase += dt * p.sway;
+        if (p.y > 1.06) { p.y = -0.06; p.x = Math.random(); }
+        const x = p.x * width + Math.sin(p.phase) * 18;
+        const y = p.y * height;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(p.phase * 0.6);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function hide() {
+    if (!running) return;
+    running = false;
+    G.titleOpen = false;
+    cancelAnimationFrame(raf);
+    root.classList.add('gone');
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('resize', resize);
+    G.events.emit('title:start');
+    setTimeout(() => { root.hidden = true; }, 700);
+  }
+
+  start?.addEventListener('click', hide);
+  cont?.addEventListener('click', hide);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('resize', resize);
+  resize();
+  raf = requestAnimationFrame(frame);
+  return hide;
+}

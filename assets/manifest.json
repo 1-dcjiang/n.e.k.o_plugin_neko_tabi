@@ -346,5 +346,35 @@
       "AnimalArmature|AnimalArmature|AnimalArmature|Walk"
     ],
     "notes": "Scale already baked into a wrapper node Root (model is in metres, grounded, centred). Clip names are matched by clip-name substring, e.g. 'Idle' (full names in clips[]). Clip use: idle=Idle, move=Run, attack=Headbutt, death=Death."
+  },
+  "catgirl": {
+    "file": "models/characters/catgirl.glb",
+    "type": "model",
+    "author": "Nekotabi project owner",
+    "license": "Original project asset",
+    "source": "Owner-provided catgirl model from the neko_world project",
+    "scale": 1,
+    "size": [
+      1,
+      1.32,
+      1
+    ],
+    "clips": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "fly",
+      "ride"
+    ],
+    "notes": "catgirl with ears, halo and broom; front is +Z"
+  },
+  "ui_title_bg": {
+    "file": "ui/title-bg.svg",
+    "type": "texture",
+    "author": "Nekotabi project owner",
+    "license": "Original project asset",
+    "source": "Nekotabi title UI",
+    "notes": "original vector title backdrop"
   }
 }

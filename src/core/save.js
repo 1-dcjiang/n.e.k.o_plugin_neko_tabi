@@ -38,6 +38,10 @@ export function loadSave() {
   }
 }
 
+export function hasSave() {
+  try { return !!localStorage.getItem(SAVE_KEY); } catch { return false; }
+}
+
 export function writeSave(state) {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(state));

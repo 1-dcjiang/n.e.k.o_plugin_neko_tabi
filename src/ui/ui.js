@@ -16,6 +16,10 @@ export const uiSystem = {
       log: document.getElementById('log-list'),
       hint: document.getElementById('hint'),
       prompt: document.getElementById('interact-prompt'),
+      place: document.getElementById('hud-place'),
+      modeChip: document.getElementById('hud-mode'),
+      speedChip: document.getElementById('hud-speed'),
+      altChip: document.getElementById('hud-alt'),
       obs: document.getElementById('mode-observation'),
       ava: document.getElementById('mode-avatar'),
     };
@@ -87,6 +91,17 @@ export const uiSystem = {
     if (this.el.prompt) {
       this.el.prompt.textContent = prompt;
       this.el.prompt.classList.toggle('on', !!prompt);
+    }
+    const focus = G.mode === 'avatar' ? G.player?.pos : G.companion?.pos;
+    if (focus && this.el.place) {
+      const region = G.world?.regionAt?.(focus.x, focus.z);
+      this.el.place.textContent = region?.name || G.t('hud.wilds');
+    }
+    if (this.el.modeChip) this.el.modeChip.textContent = G.t(`mode.${G.mode}`);
+    if (this.el.speedChip) this.el.speedChip.textContent = G.t('hud.speed', { n: Math.round(G.world3d?.playerSpeed || 0) });
+    if (this.el.altChip && focus) {
+      const alt = focus.y - (G.world?.heightAt?.(focus.x, focus.z) ?? 0);
+      this.el.altChip.textContent = G.t('hud.altitude', { n: Math.round(alt) });
     }
   },
 };

@@ -18,6 +18,23 @@
 <body>
   <canvas id="view" aria-label="world"></canvas>
 
+  <div id="title">
+    <div class="title-art"></div>
+    <canvas id="title-petals"></canvas>
+    <div class="title-glow"></div>
+    <div class="title-menu">
+      <div class="title-kicker" data-i18n="title.kicker"></div>
+      <div class="title-wordmark">Nekotabi<small data-i18n="title.cn"></small></div>
+      <div class="title-sub" data-i18n="title.sub"></div>
+      <div class="title-actions">
+        <button id="title-start" class="primary" data-i18n="title.start"></button>
+        <button id="title-continue" data-i18n="title.continue"></button>
+      </div>
+      <div class="title-note" data-i18n="title.note"></div>
+    </div>
+    <div class="title-footer"><span data-i18n="title.footer"></span></div>
+  </div>
+
   <main id="hud">
     <header class="bar">
       <div class="brand" data-i18n="title">Nekotabi</div>
@@ -28,6 +45,11 @@
       <div class="clock" id="clock">--:--</div>
     </header>
 
+    <div class="hud-place" id="hud-place"></div>
+    <div class="hud-chips">
+      <div class="chip"><span id="hud-mode"></span><span class="dot"></span><span id="hud-speed"></span></div>
+      <div class="chip alt" id="hud-alt"></div>
+    </div>
     <div id="hint" data-i18n="hint.observation"></div>
     <div id="interact-prompt"></div>
 

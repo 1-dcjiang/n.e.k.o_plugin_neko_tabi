@@ -7,6 +7,7 @@ export const G = {
   sys: {},
   events: createEvents(),
   mode: 'observation',
+  titleOpen: false,
   locale: 'zh-CN',
   localeData: {},
   t: (key) => key,

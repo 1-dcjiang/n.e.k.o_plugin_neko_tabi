@@ -14,14 +14,12 @@
 |---|---|---|
 | `majo-no-tabitabi` 2.1.0 | MIT | 移植/重写世界、飞行、魔法、尾迹、工具；保留 MIT 声明 |
 | `neko_cabinworld` | 项目所有者自有插件 | 只参考插件结构、宿主通信、存档写法；无需另行授权，不复制其代码或 Yui 资产 |
-| `Petalwake` | MIT | 只参考飞行花瓣/水面效果与草地高速、慢速飞行的物理；不复制代码，无需单独署名或授权 |
 | Three.js | MIT | 依赖/打包保留 LICENSE |
 | Rapier | Apache-2.0 | 依赖/打包保留 LICENSE |
 | Nekotabi 新代码 | Apache-2.0 | 以仓库 `LICENSE` 为准 |
 
 - 新项目使用 **Apache-2.0**，与仓库现有 `LICENSE` 一致。
 - 不把 majo 的 `LICENSE` 当成新项目的全部许可；新项目自己的 `LICENSE` 必须单独写。
-- 如果后续直接复制 Petalwake 的代码，再按其 MIT 许可保留版权与许可文本；当前仅参考物理与效果。
 
 ## 3. 作者授权记录
 
@@ -109,7 +107,6 @@
 - OFL 字体：字体名、作者、OFL 文本。
 - MIT/Apache 代码：仅对实际复制的代码保留版权与许可文本。
 - Three.js、Rapier 的声明。
-- Petalwake 当前只参考飞行/水面物理与效果，不复制代码，不单独列署名。
 - `neko_cabinworld` 是项目所有者自有插件，不需要授权声明；本项目不复制其代码或 Yui 资产。
 
 示例：
@@ -130,6 +127,7 @@ Modified: scaled and re-exported for Nekotabi.
 ## 8. 第三方与宿主资产
 
 - `neko_cabinworld` 是项目所有者自有的旧插件，不需要另行授权；本项目只参考插件结构，不复制其代码或 Yui 模型/动作/派生外观。
+- `neko_world` 也是项目所有者自有项目；标题页/游戏内 HUD 布局与猫娘模型复用，不需要另行授权。
 - 如果 Nekotabi 使用宿主提供的角色或资产，遵循宿主发布规则；不使用就不引入。
 - 家具库、Three.js 等第三方组件保留各自 LICENSE。
 - 不把第三方素材重新打包成独立素材包分发。

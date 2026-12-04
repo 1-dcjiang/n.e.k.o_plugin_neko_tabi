@@ -8,6 +8,7 @@ import { createInput } from '../core/input.js';
 import { createMockHost } from '../plugin/host-bridge.js';
 import { createModes } from './mode.js';
 import { draw } from '../render/placeholder.js';
+import { initTitle } from '../ui/title.js';
 
 function saveGame(game) {
   const state = captureState(game);
@@ -36,6 +37,7 @@ async function boot() {
     if (game.world3d?.ready) game.world3d.render(game);
     else draw(game);
   });
+  initTitle(G);
   setInterval(() => saveGame(G), 20000);
   window.addEventListener('beforeunload', () => saveGame(G));
   window.NEKOTABI = G;
