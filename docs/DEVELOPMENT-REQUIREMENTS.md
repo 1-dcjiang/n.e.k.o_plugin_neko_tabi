@@ -55,7 +55,7 @@
 - `update()` 不抛异常、不每帧分配对象、不遍历整场景。
 - 数据与渲染分离；渲染器只读数据。
 - 玩家可见文本放 `locales/` 或数据表，不硬编码在代码里。
-- 轮换/长文案放 `data/text/`，格式见 `docs/11-DATA-LAYOUT.md`；UI 短句仍放 `locales/`。
+- 轮换/长文案放 `data/text/`；世界、猫娘、经济、家居数据分别放 `data/world/`、`data/catgirl/`、`data/economy/`、`data/home/`，格式见 `docs/11-DATA-LAYOUT.md`；UI 短句仍放 `locales/`。
 - 重复踩到的技术坑记录到 `docs/12-PITFALLS.md`；UI 视觉与排版问题不写进踩坑。
 - 插件记忆/情感只写 `data_path("memory")`；不声明、不调用宿主记忆或对话读取；宿主人设只读；对话注入只走官方 `push_message`。见 `docs/13-MEMORY-AND-HOST.md`。
 - 新增内容按画质档位缩放；重复物件实例化，静态几何合并。

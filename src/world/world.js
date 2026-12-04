@@ -16,10 +16,10 @@ export const worldSystem = {
   heights: null,
 
   async init(G) {
-    const metaRes = await fetch('data/world-slice.json');
+    const metaRes = await fetch('data/world/world-slice.json');
     if (!metaRes.ok) throw new Error(`world-slice.json: ${metaRes.status}`);
     this.data = await metaRes.json();
-    const binRes = await fetch('data/terrain.bin');
+    const binRes = await fetch('data/world/terrain.bin');
     if (!binRes.ok) throw new Error(`terrain.bin: ${binRes.status}`);
     this.heights = new Float32Array(await binRes.arrayBuffer());
     G.world = this;

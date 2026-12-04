@@ -4,7 +4,7 @@ export const teleportSystem = {
   nodes: [],
 
   async init(G) {
-    const res = await fetch('data/teleports.json');
+    const res = await fetch('data/world/teleports.json');
     if (!res.ok) throw new Error(`teleports.json: ${res.status}`);
     this.nodes = await res.json();
     const unlocked = new Set(G.state?.teleport?.unlocked || []);

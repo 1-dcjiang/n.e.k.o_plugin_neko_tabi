@@ -12,20 +12,27 @@
 
 ```text
 data/
-  activities.json
-  items.json
-  shops.json
-  parts.json
-  furniture.json
-  teleports.json
-  world-slice.json
-  terrain.bin
+  world/
+    world-slice.json
+    terrain.bin
+    teleports.json
+  catgirl/
+    activities.json
+  economy/
+    items.json
+    shops.json
+  home/
+    furniture.json
+    parts.json
   text/
     title-lines.zh-CN.json
 ```
 
-- `terrain.bin` 由 `tools/bake-terrain.mjs` 生成，不手改。
-- `text/` 是内容文案目录；后续可以加 `loading-lines.*.json`、`catgirl-lines.*.json`。
+- `world/`：地形、切片元数据与传送节点；`terrain.bin` 由 `tools/bake-terrain.mjs` 生成，不手改。
+- `catgirl/`：猫娘活动目录与后续行为数据。
+- `economy/`：商品、商店与价格数据。
+- `home/`：房屋模块、家具与摆放数据。
+- `text/`：可轮换的内容文案；后续可以加 `loading-lines.*.json`、`catgirl-lines.*.json`。
 
 ## 3. 标题轮换文案
 

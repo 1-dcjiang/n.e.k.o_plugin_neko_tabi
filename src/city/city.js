@@ -6,8 +6,8 @@ export const citySystem = {
 
   async init(G) {
     const [shops, items] = await Promise.all([
-      fetch('data/shops.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
-      fetch('data/items.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch('data/economy/shops.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch('data/economy/items.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     ]);
     this.shops = shops;
     this.items = items;

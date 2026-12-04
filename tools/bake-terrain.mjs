@@ -10,7 +10,8 @@ const arg = (name, fallback) => {
   return i >= 0 ? process.argv[i + 1] : fallback;
 };
 const ref = path.resolve(root, arg('majo', '../majo-no-tabitabi-main'));
-const outData = path.join(root, 'data');
+const outData = path.join(root, 'data', 'world');
+fs.mkdirSync(outData, { recursive: true });
 const bounds = { x0: -500, z0: -300, x1: 900, z1: 650 };
 const step = 4;
 const width = Math.round((bounds.x1 - bounds.x0) / step) + 1;

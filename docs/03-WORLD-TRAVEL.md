@@ -3,7 +3,7 @@
 ## 1. 世界尺度
 
 - 1 单位 = 1 米；Y 轴向上。
-- 世界范围参考 majo：约 ±2450 m，海平面 y=0；当前切片范围与实际尺寸写入 `data/world-slice.json`。
+- 世界范围参考 majo：约 ±2450 m，海平面 y=0；当前切片范围与实际尺寸写入 `data/world/world-slice.json`。
 - 坐标约定：+X 东，−Z 北；与参考项目一致，便于移植地形/飞行。
 - 地形高度、坡度、水面高度、产区、保护区由世界数据提供，AI 与建造都只读这些接口。
 
@@ -128,12 +128,14 @@ TeleportNode {
 ## 9. 世界数据
 
 ```text
-data/world-slice.json
+data/world/world-slice.json
   bounds, step, width, height, regions[], home, spawn, teleports[],
   activeRadius
-data/terrain.bin
+data/world/terrain.bin
   Float32 little-endian heights, row-major, width × height
-data/activities.json
+data/world/teleports.json
+  teleport node catalog
+data/catgirl/activities.json
   activity catalog, locations, durations, needs deltas
 ```
 

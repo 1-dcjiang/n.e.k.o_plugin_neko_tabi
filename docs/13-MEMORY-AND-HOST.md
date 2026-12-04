@@ -16,6 +16,7 @@
 - **不声明、不调用** `plugin_sdk.main_agent.conversations:read`；
 - **不写**宿主记忆库、对话数据库、角色记忆卡；
 - 只把插件自己的事实、需求、情绪和关系写进 `data_path("memory")`。
+- 前端只读的静态配置按领域放在仓库 `data/<领域>/`（如 `data/world/`、`data/economy/`），与 `data_path("memory")` 的每用户存档分开；两者都不碰宿主数据。
 
 ## 2. 插件自己的数据
 

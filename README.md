@@ -52,7 +52,7 @@ Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正�
   src/                     ← 游戏源码
   tests/                   ← 正式测试（后续创建）
   assets/                  ← 运行时资产与 manifest
-  data/                    ← 世界切片、活动、传送与商店数据
+  data/                    ← 按 world/catgirl/economy/home/text 分目录的运行时数据
   vendor/                  ← Three.js 与 GLTFLoader（保留 MIT）
 ```
 

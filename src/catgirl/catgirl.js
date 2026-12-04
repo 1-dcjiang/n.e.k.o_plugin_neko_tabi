@@ -26,7 +26,7 @@ export const catgirlSystem = {
   _decide: 4,
 
   async init(G) {
-    const res = await fetch('data/activities.json');
+    const res = await fetch('data/catgirl/activities.json');
     if (!res.ok) throw new Error(`activities.json: ${res.status}`);
     this.activities = await res.json();
     const saved = G.state?.catgirl;
