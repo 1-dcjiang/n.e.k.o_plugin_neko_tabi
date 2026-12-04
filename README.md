@@ -79,7 +79,8 @@ Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正�
 ## 参考项目
 
 - `majo-no-tabitabi-main`（`majo-no-tabitabi` 2.1.0，MIT）：仓库外的只读参考。世界、地形、天空、水面、植被、飞行、魔法、尾迹粒子、存档与验收工具的设计参考；代码按本项目结构重写或移植，保留 MIT 声明。
-- `neko_cabinworld`：仓库外的插件写法与宿主接入参考（Apache-2.0，Yui 角色归 N.E.K.O 宿主）。只借鉴 `plugin.toml`、`/runs`、Python 状态机、每用户存档的做法，不作为项目底座。
+- `neko_cabinworld`：项目所有者自有的旧插件，只参考 `plugin.toml`、`/runs`、Python 状态机、每用户存档的写法；不复制代码或 Yui 资产，不需要另行授权。
+- `Petalwake`（MIT）：只参考飞行花瓣/水面效果与草地高速、慢速飞行的物理，不复制代码，不需要单独署名。
 - `neko_world`：旧半成品，只保留“房屋交互/家具合并/接触阴影”和“飞行手感/尾迹粒子”的设计参考，不再使用其代码结构。
 
 ## 许可
@@ -89,6 +90,7 @@ Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正�
 - majo 代码 MIT；作者已同意使用现有地图与项目素材扩展玩法；CC0/CC-BY 逐项署名。
 - 角色模型、角色立绘、角色衣装卡、原作字标与《魔女之旅》IP 继续排除。
 - 18 段原创配乐与非角色生成贴图在授权范围内使用，保留曲名/作者/来源。
+- Petalwake 只参考飞行花瓣/水面与草地高速、慢速飞行的物理，不复制代码；`neko_cabinworld` 是项目所有者自有插件，不单独写授权。
 
 完整规则见 [docs/07-ASSETS-LICENSING.md](docs/07-ASSETS-LICENSING.md)。
 
