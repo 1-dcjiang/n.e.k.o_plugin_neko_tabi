@@ -5,5 +5,5 @@
       <stop offset="1" stop-color="#2f7fa7"/>
     </linearGradient>
   </defs>
-  <text x="0" y="105" fill="url(#wm)" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Noto Serif CJK SC',system-ui,sans-serif" font-size="124" font-weight="800" letter-spacing="2">Nekotabi</text>
+  <text x="410" y="105" text-anchor="middle" fill="url(#wm)" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Noto Serif CJK SC',system-ui,sans-serif" font-size="124" font-weight="800" letter-spacing="2">Nekotabi</text>
 </svg>
