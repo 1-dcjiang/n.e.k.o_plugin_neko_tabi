@@ -152,3 +152,9 @@
 - 现象：初始化建筑系统时报 `G.assets.texture is not a function`，整批地标消失。
 - 原因：少数程序化建筑会直接调用 `G.assets.texture(id)`；`G.assets` 为空时会抛错。
 - 处理：验证页给参考 `G` 一个最小 `assets` 桩（`texture/model/raw` 都返回 `null`），让建筑退回程序化材质；不要提供 `fetchUrl`，否则地形缓存会走参考资源管线。
+
+## 26. 参考植被会吃掉自己的小镇
+
+- 现象：`?world=ref` 下小屋旁边干净，但灯镇杂货店、钟楼和传送阵被参考项目的大树、蕨类和蘑菇穿模。
+- 原因：参考地图的城镇在 `(2220, 48)` 与 `(-2160, -520)`，Nekotabi 的灯镇在 `(205, -125)`；参考植被不知道这个后加的小镇。
+- 处理：初始化 `floraSystem` 之前，在 `reference-world.js` 包一层 `refWorld.isReserved`，把家、灯镇半径、商店、传送节点和 `landmarks.json` 的地标都加进保留区；参考 scatter 会跳过这些圆。保留区只清树石，不删 GPU 草。

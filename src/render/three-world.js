@@ -250,8 +250,9 @@ export const world3dSystem = {
   async setup(G) {
     this.canvas = document.getElementById('view');
     if (!this.canvas) throw new Error('missing canvas');
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.refMode = new URLSearchParams(location.search).get('world') === 'ref';
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !this.refMode, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.refMode ? 1.25 : 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -266,25 +267,15 @@ export const world3dSystem = {
     this.camera.position.set(300, 50, 340);
     this.scene.add(this.camera);
 
-    this.hemi = new THREE.HemisphereLight(0xcfe4ff, 0x516443, 1.15);
-    this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xfff3d6, 2.1);
-    this.sun.position.set(380, 460, 360);
-    this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    this.sun.shadow.camera.near = 1;
-    this.sun.shadow.camera.far = 700;
-    this.sun.shadow.camera.left = -120;
-    this.sun.shadow.camera.right = 120;
-    this.sun.shadow.camera.top = 120;
-    this.sun.shadow.camera.bottom = -120;
-    this.sun.shadow.bias = -0.0004;
-    this.scene.add(this.sun);
-    this.scene.add(this.sun.target);
+    this.hemi = null;
+    this.sun = null;
+    if (!this.refMode) this.buildLights();
 
-    this.buildTerrain(G);
-    this.buildWater(G);
-    this.buildStars();
+    if (!this.refMode) {
+      this.buildTerrain(G);
+      this.buildWater(G);
+      this.buildStars();
+    }
     this.buildAvatars();
     this.wake = new Wake(this.scene);
     this.projectiles = [];
@@ -313,9 +304,69 @@ export const world3dSystem = {
     this.placeMarket(G);
     this.placeTown(G);
     this.placeLandmarks(G);
-    this.placeVegetation(G);
+    if (!this.refMode) this.placeVegetation(G);
     this.placeNodes(G);
-    this.updateSky(G);
+    if (this.refMode) {
+      try {
+        await this.setupReferenceWorld(G);
+      } catch (err) {
+        G.reportError('world3d:reference', err);
+        this.refMode = false;
+        this.ref = null;
+        this.buildLights();
+        this.buildTerrain(G);
+        this.buildWater(G);
+        this.buildStars();
+        this.placeVegetation(G);
+        this.updateSky(G);
+      }
+    } else {
+      this.updateSky(G);
+    }
+  },
+
+  buildLights() {
+    this.hemi = new THREE.HemisphereLight(0xcfe4ff, 0x516443, 1.15);
+    this.scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xfff3d6, 2.1);
+    this.sun.position.set(380, 460, 360);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.camera.near = 1;
+    this.sun.shadow.camera.far = 700;
+    this.sun.shadow.camera.left = -120;
+    this.sun.shadow.camera.right = 120;
+    this.sun.shadow.camera.top = 120;
+    this.sun.shadow.camera.bottom = -120;
+    this.sun.shadow.bias = -0.0004;
+    this.scene.add(this.sun);
+    this.scene.add(this.sun.target);
+  },
+
+  async setupReferenceWorld(G) {
+    const { initReferenceWorld } = await import('./reference-world.js');
+    this.ref = await initReferenceWorld({
+      renderer: this.renderer,
+      scene: this.scene,
+      camera: this.camera,
+      focus: this.camTarget,
+      reserved: this.referenceReserved(G),
+    });
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.scene.fog = new THREE.FogExp2(0xc4dcec, 0.0008);
+    console.info('[world3d] reference world layer ready');
+  },
+
+  referenceReserved(G) {
+    const sites = [];
+    const home = G.world?.data?.home;
+    if (home) sites.push({ x: home.x, z: home.z, r: 38 });
+    const town = (G.world?.data?.regions || []).find((r) => r.kind === 'town');
+    if (town) sites.push({ x: town.x, z: town.z, r: 82 });
+    for (const shop of G.city?.shops || []) sites.push({ x: shop.x, z: shop.z, r: 16 });
+    for (const node of G.teleport?.nodes || []) sites.push({ x: node.x, z: node.z, r: 9 });
+    for (const item of G.world?.landmarks || []) sites.push({ x: item.x, z: item.z, r: 12 });
+    return sites;
   },
 
   buildTerrain(G) {
@@ -778,6 +829,7 @@ export const world3dSystem = {
       this.renderer.setSize(window.innerWidth, window.innerHeight, false);
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
+      this.ref?.resize(window.innerWidth, window.innerHeight);
     });
   },
 
@@ -794,7 +846,17 @@ export const world3dSystem = {
     this.updateHome(G);
     this.updateWake(G, dt);
     this.updateWeather(G, dt);
-    this.updateSky(G);
+    if (this.ref) {
+      const focus = G.mode === 'avatar' ? G.player?.pos : G.companion?.pos;
+      this.ref.update(dt, {
+        focus: focus || this.camTarget,
+        secondsOfDay: G.time?.secondsOfDay,
+        weather: G.time?.weather,
+        season: G.time?.season,
+      });
+    } else {
+      this.updateSky(G);
+    }
     this.updateProjectiles(dt);
     this.updateInteraction(G);
     this.qpetMixer?.update(dt);
@@ -802,6 +864,10 @@ export const world3dSystem = {
 
   render(G) {
     if (!this.ready) return;
+    if (this.ref) {
+      this.ref.render();
+      return;
+    }
     this.renderer.render(this.scene, this.camera);
   },
 
@@ -821,9 +887,11 @@ export const world3dSystem = {
     const floor = (G.world?.heightAt(this.camera.position.x, this.camera.position.z) ?? 0) + 1.1;
     if (this.camera.position.y < floor) this.camera.position.y = floor;
     this.camera.lookAt(this.camTarget);
-    this.sun.position.set(this.camTarget.x + 160, this.camTarget.y + 260, this.camTarget.z + 120);
-    this.sun.target.position.copy(this.camTarget);
-    this.sun.target.updateMatrixWorld();
+    if (this.sun) {
+      this.sun.position.set(this.camTarget.x + 160, this.camTarget.y + 260, this.camTarget.z + 120);
+      this.sun.target.position.copy(this.camTarget);
+      this.sun.target.updateMatrixWorld();
+    }
   },
 
   updateAvatars(G, dt) {
@@ -917,6 +985,7 @@ export const world3dSystem = {
   },
 
   updateSky(G) {
+    if (this.refMode) return;
     const band = G.time?.band || 'afternoon';
     const s = SKY[band] || SKY.afternoon;
     const season = SEASONS[G.time?.season] || SEASONS.spring;

@@ -1,0 +1,114 @@
+// Adapter: reference majo world layer on the game's renderer, scene and camera.
+import * as THREE from 'three';
+import {
+  G as R, world as refWorld, skySystem, terrainSystem, floraSystem, structuresSystem,
+} from '../../vendor/majo-world/core.js';
+
+const refQuality = {
+  name: 'high', pixelRatio: 1.25, shadowSize: 2048, bloom: true,
+  density: 1, particles: 1, viewDist: 2400,
+};
+
+export async function initReferenceWorld({ renderer, scene, camera, focus, reserved = [] }) {
+  R.canvas = renderer.domElement;
+  R.renderer = renderer;
+  R.scene = scene;
+  R.camera = camera;
+  R.quality = refQuality;
+  R.settings = R.settings || {};
+  R.params = R.params || {};
+  for (const [k, v] of new URLSearchParams(location.search)) R.params[k] = v;
+  R.time.scale = 1;
+  R.mode = 'play';
+  R.started = true;
+  R.state = { playTime: 0, flags: {}, discovered: {} };
+  R.world = refWorld;
+  R.player = { pos: new THREE.Vector3().copy(focus || camera.position), hidden: true };
+  R.assets = { texture: () => null, model: () => null, raw: () => null };
+
+  const baseReserved = refWorld.isReserved.bind(refWorld);
+  refWorld.isReserved = (x, z, pad = 0) => {
+    if (baseReserved(x, z, pad)) return true;
+    for (const site of reserved) {
+      if (Math.hypot(x - site.x, z - site.z) < site.r + pad) return true;
+    }
+    return false;
+  };
+
+  const tell = (text) => {
+    const el = document.getElementById('boot-status');
+    if (el) el.textContent = text;
+  };
+
+  tell('加载参考世界天空…');
+  await skySystem.init(R);
+  tell('读取 2560² 地形采样…');
+  await terrainSystem.init(R);
+  tell('散布整张地图的植被…');
+  await floraSystem.init(R);
+  tell('搭建城镇、村落与建筑…');
+  await structuresSystem.init(R);
+  for (const system of [skySystem, terrainSystem, floraSystem, structuresSystem]) system.start?.();
+
+  const weather = { rain: 0, cover: 0.2 };
+  const journey = R.journeyWeather;
+  const journeyUpdate = journey.update.bind(journey);
+  journey.update = (dt) => {
+    journeyUpdate(dt);
+    if (journey.state) {
+      journey.state.rain = weather.rain;
+      journey.state.cover = weather.cover;
+    }
+  };
+
+  return {
+    G: R,
+    scene,
+    camera,
+    renderer,
+
+    update(dt, { focus: at, secondsOfDay, weather: kind }) {
+      const f = at || camera.position;
+      R.player.pos.copy(f);
+      R.env.focus.copy(f);
+      R.env.veil = refWorld.veilAt(f.x, f.z);
+      R.env.light = refWorld.daylightAt(f.x, f.z);
+      R.env.major = R.env.veil > 0.82 ? 'night' : R.env.veil > 0.1 ? 'dusk' : 'sun';
+      refWorld.moonDirAt(f.x, f.z, R.env.moonDir);
+      R.state.playTime = ((secondsOfDay || 0) / 60 + 885) % 1440;
+
+      weather.rain = kind === 'rain' ? 1 : kind === 'snow' ? 0.2 : 0;
+      weather.cover = kind === 'rain' ? 0.92 : kind === 'snow' ? 0.9 : kind === 'fog' ? 0.85
+        : kind === 'cloudy' ? 0.6 : kind === 'wind' ? 0.3 : 0.12;
+
+      R.time.rdt = dt;
+      R.time.dt = dt;
+      R.time.real += dt;
+      R.time.t += dt;
+      R.time.frame++;
+
+      skySystem.update(dt);
+      terrainSystem.update(dt);
+      floraSystem.update(dt);
+      structuresSystem.update(dt);
+      terrainSystem.lateUpdate?.(dt);
+      floraSystem.lateUpdate?.(dt);
+    },
+
+    render() {
+      R.renderFrame();
+    },
+
+    resize(w, h) {
+      R.events.emit('resize', { w, h });
+    },
+
+    stats() {
+      return {
+        terrain: R.terrain?.stats?.(),
+        structures: R.structures?.stats?.(),
+        errors: R.errors.map((e) => `${e.where}: ${e.message}`).slice(-8),
+      };
+    },
+  };
+}
