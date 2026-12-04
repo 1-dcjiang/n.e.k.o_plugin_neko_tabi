@@ -21,6 +21,12 @@ export const uiSystem = {
       modeChip: document.getElementById('hud-mode'),
       speedChip: document.getElementById('hud-speed'),
       altChip: document.getElementById('hud-alt'),
+      coins: document.getElementById('coins'),
+      shop: document.getElementById('shop'),
+      shopTitle: document.getElementById('shop-title'),
+      shopCoins: document.getElementById('shop-coins'),
+      shopList: document.getElementById('shop-list'),
+      shopClose: document.getElementById('shop-close'),
       obs: document.getElementById('mode-observation'),
       ava: document.getElementById('mode-avatar'),
     };
@@ -54,6 +60,65 @@ export const uiSystem = {
       await G.host?.dispatch({ type: 'save' });
       G.log(G.t('log.saved'));
     });
+    this.el.shopClose?.addEventListener('click', () => this.closeShop());
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' && G.shopOpen) this.closeShop();
+    });
+  },
+
+  openShop(shopId) {
+    const shop = this.G.city?.shops?.find((s) => s.id === shopId);
+    if (!shop) return false;
+    this.shopId = shopId;
+    this.G.shopOpen = true;
+    this.G.input?.clear?.();
+    if (this.el.shop) this.el.shop.hidden = false;
+    this.renderShop();
+    return true;
+  },
+
+  closeShop() {
+    this.shopId = null;
+    this.G.shopOpen = false;
+    if (this.el.shop) this.el.shop.hidden = true;
+  },
+
+  renderShop() {
+    const G = this.G;
+    const shop = G.city?.shops?.find((s) => s.id === this.shopId);
+    if (!shop) return;
+    if (this.el.shopTitle) this.el.shopTitle.textContent = shop.name;
+    if (this.el.shopCoins) this.el.shopCoins.textContent = String(Math.round(G.economy?.coins ?? 0));
+    if (!this.el.shopList) return;
+    this.el.shopList.textContent = '';
+    for (const id of shop.stock || []) {
+      const item = G.city?.item?.(id);
+      if (!item) continue;
+      const li = document.createElement('li');
+      li.className = 'shop-item';
+      const info = document.createElement('div');
+      const name = document.createElement('b');
+      name.textContent = item.name;
+      const owned = document.createElement('span');
+      owned.textContent = G.t('shop.owned', { n: G.economy?.count?.(id) ?? 0 });
+      info.append(name, owned);
+      const buy = document.createElement('button');
+      buy.textContent = G.t('shop.buy', { price: item.price });
+      buy.disabled = (G.economy?.coins ?? 0) < item.price;
+      buy.addEventListener('click', () => {
+        G.economy?.buyItem?.(G, id);
+        this.renderShop();
+        this.updateCoins();
+      });
+      li.append(info, buy);
+      this.el.shopList.append(li);
+    }
+  },
+
+  updateCoins() {
+    if (this.el.coins) {
+      this.el.coins.textContent = this.G.t('hud.coins', { n: Math.round(this.G.economy?.coins ?? 0) });
+    }
   },
 
   addLog(text) {
@@ -69,6 +134,7 @@ export const uiSystem = {
     if (this.acc < 0.15) return;
     this.acc = 0;
     if (!this.el?.clock) return;
+    this.updateCoins();
     const t = G.time;
     this.el.clock.textContent = `${G.t(`band.${t.band}`)} ${t.clock()} · D${t.day}`;
     this.el.weather.textContent = G.t(`weather.${t.weather}`);

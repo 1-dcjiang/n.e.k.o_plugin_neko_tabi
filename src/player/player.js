@@ -23,7 +23,7 @@ export const playerSystem = {
   },
 
   update(G, dt) {
-    if (G.titleOpen) return;
+    if (G.titleOpen || G.shopOpen) return;
     if (G.mode === 'avatar' && G.input?.take?.('KeyF')) this.toggleBroom(G);
     if (G.mode === 'avatar' && G.input?.take?.('KeyR')) G.catgirl?.pet?.(G);
     if (G.mode !== 'avatar') return;

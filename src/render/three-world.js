@@ -260,6 +260,7 @@ export const world3dSystem = {
 
     await this.loadModels(G);
     this.placeHome(G);
+    this.placeMarket(G);
     this.placeTown(G);
     this.placeVegetation(G);
     this.placeNodes(G);
@@ -472,6 +473,44 @@ export const world3dSystem = {
     this.addClone(this.homeGroup, 'crate', 7, G.world.heightAt(site.x + 7, site.z - 4) - y, -4, 1, 0.8);
     this.addClone(this.homeGroup, 'barrel', 9, G.world.heightAt(site.x + 9, site.z - 4) - y, -4, 0.6, 1.2);
     this.homeGroup.visible = !G.homestead?.packed;
+  },
+
+  placeMarket(G) {
+    const shop = G.city?.shops?.find((s) => Number.isFinite(s.x) && Number.isFinite(s.z));
+    if (!shop) return;
+    const y = G.world.heightAt(shop.x, shop.z);
+    const group = new THREE.Group();
+    group.position.set(shop.x, y, shop.z);
+    const wood = new THREE.MeshLambertMaterial({ color: 0x9b6b45 });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x6f4b31 });
+    const cloth = new THREE.MeshLambertMaterial({ color: 0xf0a8c4 });
+    const clothAlt = new THREE.MeshLambertMaterial({ color: 0xfff3e2 });
+
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 1.0), wood);
+    counter.position.y = 0.45;
+    group.add(counter);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.12, 1.2), dark);
+    top.position.y = 0.96;
+    group.add(top);
+
+    for (const [x, z] of [[-1.25, -0.45], [1.25, -0.45], [-1.25, 0.45], [1.25, 0.45]]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 0.12), dark);
+      post.position.set(x, 1.1, z);
+      group.add(post);
+    }
+    for (let i = 0; i < 4; i++) {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.08, 1.4), i % 2 ? clothAlt : cloth);
+      stripe.position.set(-1.08 + i * 0.72, 2.24, 0);
+      group.add(stripe);
+    }
+    for (const [x, z] of [[-0.9, 0.1], [0.9, 0.1], [0.9, -0.2]]) {
+      const crate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.42), wood);
+      crate.position.set(x, 1.18, z);
+      group.add(crate);
+    }
+    group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    this.scene.add(group);
+    this.market = group;
   },
 
   placeTown(G) {
@@ -746,7 +785,7 @@ export const world3dSystem = {
   },
 
   updateInteraction(G) {
-    if (G.mode !== 'avatar') { this.prompt = null; this._promptKey = null; return; }
+    if (G.mode !== 'avatar' || G.shopOpen) { this.prompt = null; this._promptKey = null; return; }
     const p = G.player?.pos;
     if (!p) return;
     let best = null;
@@ -766,6 +805,20 @@ export const world3dSystem = {
         else G.teleport.unlock(G, best.id);
       }
       return;
+    }
+    const shop = G.city?.shops?.find((s) => Number.isFinite(s.x) && Number.isFinite(s.z));
+    if (shop) {
+      const shopD = Math.hypot(p.x - shop.x, p.z - shop.z);
+      if (shopD < 5) {
+        const open = G.city.isOpen(shop, G);
+        const key = `shop:${shop.id}:${open ? 1 : 0}`;
+        if (this._promptKey !== key) {
+          this._promptKey = key;
+          this.prompt = G.t(open ? 'interact.shop' : 'interact.shopClosed', { name: shop.name });
+        }
+        if (open && G.input.take('KeyE')) G.ui?.openShop?.(shop.id);
+        return;
+      }
     }
     this._promptKey = null;
     this.prompt = null;

@@ -1,3 +1,4 @@
 [
-  { "id": "general", "name": "杂货店", "stock": ["bread", "milk", "flower"], "hours": [8, 20] }
+  { "id": "general", "name": "杂货店", "stock": ["bread", "milk", "flower"], "hours": [8, 20] },
+  { "id": "traveling", "name": "行商小摊", "stock": ["bread", "milk", "flower"], "hours": [6, 22], "x": 320, "z": 300 }
 ]

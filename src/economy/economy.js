@@ -18,6 +18,24 @@ export const economySystem = {
     return true;
   },
 
+  buyItem(G, itemId) {
+    const item = G.city?.item?.(itemId);
+    if (!item) return { ok: false };
+    if (this.coins < item.price) {
+      G.log(G.t('shop.noMoney'));
+      return { ok: false };
+    }
+    this.coins -= item.price;
+    this.inventory[itemId] = (this.inventory[itemId] || 0) + 1;
+    G.log(G.t('shop.bought', { name: item.name, price: item.price }));
+    G.events.emit('economy:buy', { id: itemId });
+    return { ok: true };
+  },
+
+  count(itemId) {
+    return this.inventory[itemId] || 0;
+  },
+
   sell(item, price) {
     if (!this.inventory[item]) return false;
     this.inventory[item] -= 1;

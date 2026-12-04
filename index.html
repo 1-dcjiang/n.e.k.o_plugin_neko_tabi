@@ -54,6 +54,7 @@
         <button id="mode-avatar" data-i18n="mode.avatar"></button>
       </div>
       <div class="clock" id="clock">--:--</div>
+      <div class="coins" id="coins">0 ✦</div>
     </header>
 
     <div class="hud-place" id="hud-place"></div>
@@ -90,6 +91,21 @@
       <ol id="log-list"></ol>
     </section>
   </main>
+
+  <div id="shop" hidden>
+    <div class="shop-card" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <header class="shop-head">
+        <div>
+          <div class="shop-kicker" data-i18n="shop.kicker">行商 · 今日货架</div>
+          <h2 id="shop-title">行商小摊</h2>
+        </div>
+        <button id="shop-close" class="shop-close" data-i18n="shop.close">关闭</button>
+      </header>
+      <div class="shop-purse"><span data-i18n="shop.purse">星屑</span><b id="shop-coins">0</b></div>
+      <ul class="shop-list" id="shop-list"></ul>
+      <p class="shop-hint" data-i18n="shop.hint">按 Esc 或点右上角关闭</p>
+    </div>
+  </div>
 
   <div id="boot">
     <div class="boot-content">

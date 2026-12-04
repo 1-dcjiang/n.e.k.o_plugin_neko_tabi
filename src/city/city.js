@@ -1,12 +1,27 @@
-// City shops and interaction anchors.
+// City shops, items and interaction anchors.
 export const citySystem = {
   name: 'city',
   shops: [],
+  items: [],
 
   async init(G) {
-    const res = await fetch('data/shops.json');
-    if (res.ok) this.shops = await res.json();
+    const [shops, items] = await Promise.all([
+      fetch('data/shops.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch('data/items.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
+    ]);
+    this.shops = shops;
+    this.items = items;
     G.city = this;
+  },
+
+  item(id) {
+    return this.items.find((i) => i.id === id) || null;
+  },
+
+  isOpen(shop, G) {
+    if (!shop?.hours) return true;
+    const hour = (G.time?.secondsOfDay ?? 0) / 3600;
+    return hour >= shop.hours[0] && hour < shop.hours[1];
   },
 
   snapshot() {

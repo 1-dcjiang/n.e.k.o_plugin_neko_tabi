@@ -8,6 +8,7 @@ export const G = {
   events: createEvents(),
   mode: 'observation',
   titleOpen: false,
+  shopOpen: false,
   locale: 'zh-CN',
   localeData: {},
   t: (key) => key,

@@ -24,6 +24,7 @@ button { pointer-events: auto; border: 1px solid var(--line); background: var(--
 button.on { background: var(--deep); border-color: transparent; color: #fff; }
 button.primary { background: linear-gradient(135deg, var(--blue), var(--deep)); border: none; color: #fff; box-shadow: 0 8px 22px rgba(36, 151, 217, .28); }
 .clock { margin-left: auto; font-variant-numeric: tabular-nums; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+.coins { font-variant-numeric: tabular-nums; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: #25658d; font-size: 12px; letter-spacing: .06em; }
 .hud-place { position: fixed; left: 26px; top: 58px; pointer-events: none; color: #fff; font-size: 14px; letter-spacing: .18em; text-shadow: 0 2px 10px rgba(20, 40, 55, .55), 0 0 2px rgba(20, 40, 55, .55); opacity: .95; }
 .hud-chips { position: fixed; left: 26px; bottom: 24px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .chip { display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px; border-radius: 999px; background: rgba(255, 253, 247, .84); color: var(--ink); font-size: 12px; letter-spacing: .08em; box-shadow: 0 8px 22px rgba(40, 70, 90, .18); backdrop-filter: blur(4px); }
@@ -55,6 +56,22 @@ button.primary { background: linear-gradient(135deg, var(--blue), var(--deep)); 
 #title .title-actions .title-preview:hover { background: rgba(255, 255, 255, .82); }
 #title .title-footer { position: absolute; left: 7%; bottom: 16px; z-index: 3; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; color: #7fa3b7; font-size: 11px; letter-spacing: .05em; }
 #boot { z-index: 100; }
+#shop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(20, 40, 55, .36); backdrop-filter: blur(6px); }
+#shop[hidden] { display: none; }
+.shop-card { width: min(92vw, 440px); max-height: 82vh; overflow: auto; background: var(--paper); border: 1px solid rgba(36, 151, 217, .2); border-radius: 22px; padding: 18px 20px 14px; box-shadow: 0 26px 70px rgba(20, 40, 55, .32); color: var(--ink); }
+.shop-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+.shop-kicker { color: var(--muted); font-size: 11px; letter-spacing: .16em; }
+.shop-head h2 { margin: 4px 0 0; font-size: 22px; letter-spacing: .08em; color: #25658d; }
+.shop-close { padding: 6px 12px; font-size: 12px; }
+.shop-purse { display: flex; justify-content: space-between; margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(64, 197, 241, .1); color: #25658d; font-size: 12px; letter-spacing: .08em; }
+.shop-purse b { font-variant-numeric: tabular-nums; }
+.shop-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.shop-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .5); }
+.shop-item b { display: block; font-size: 13px; }
+.shop-item span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+.shop-item button { min-width: 92px; padding: 8px 12px; font-size: 12px; }
+.shop-item button:disabled { opacity: .45; cursor: default; }
+.shop-hint { margin: 12px 0 0; color: var(--muted); font-size: 11px; letter-spacing: .05em; text-align: center; }
 .panel { pointer-events: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; backdrop-filter: blur(10px); align-self: start; }
 .cat { grid-column: 1; }
 .owner { grid-column: 3; }

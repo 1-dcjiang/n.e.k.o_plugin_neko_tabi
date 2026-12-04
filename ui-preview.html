@@ -46,6 +46,7 @@
   .mock-seg span { padding: 3px 9px; border-radius: 999px; background: rgba(255, 253, 247, .55); color: #24536d; font-size: 10px; }
   .mock-seg span.on { background: #2497d9; color: #fff; }
   .mock-clock { margin-left: auto; padding: 3px 9px; border-radius: 999px; background: rgba(255, 253, 247, .78); color: #24323d; font-size: 10px; font-variant-numeric: tabular-nums; }
+  .mock-coins { padding: 3px 9px; border-radius: 999px; background: rgba(255, 253, 247, .78); color: #25658d; font-size: 10px; letter-spacing: .04em; }
   .mock-place { position: absolute; left: 26px; top: 54px; z-index: 2; color: #fff; font-size: 12px; letter-spacing: .2em; text-shadow: 0 2px 10px rgba(20, 40, 55, .55); }
   .mock-chips { position: absolute; left: 24px; bottom: 22px; z-index: 2; display: flex; flex-direction: column; gap: 6px; }
   .mock-chip { padding: 6px 12px; border-radius: 999px; background: rgba(255, 253, 247, .86); color: #24323d; font-size: 10px; letter-spacing: .06em; box-shadow: 0 8px 20px rgba(40, 70, 90, .16); }
@@ -80,6 +81,19 @@
   .mini-bar span { display: block; width: 46%; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#9edcff,#2497d9); }
   .mini-status { color: #6c93aa; font-size: 7px; }
   .mini-version { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); color: #8aa9bb; font-size: 6px; letter-spacing: .08em; white-space: nowrap; }
+  .shop-frame .mock-art { background-image: url("./assets/ui/transition-exit.png"); filter: blur(2px) brightness(.72); transform: scale(1.04); }
+  .shop-frame::after { display: none; }
+  .mock-shop-card { position: absolute; left: 50%; top: 50%; width: 46%; min-width: 300px; transform: translate(-50%, -50%); background: #fffdf7; border-radius: 18px; padding: 14px 16px; box-shadow: 0 24px 60px rgba(20, 40, 55, .3); color: #24323d; }
+  .mock-shop-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .mock-shop-head small { color: #6d7d88; font-size: 8px; letter-spacing: .16em; }
+  .mock-shop-head b { display: block; margin-top: 2px; font-size: 16px; color: #25658d; letter-spacing: .08em; }
+  .mock-shop-close { padding: 3px 8px; border-radius: 999px; background: #fff; border: 1px solid rgba(36, 50, 61, .12); color: #24323d; font-size: 8px; white-space: nowrap; }
+  .mock-shop-purse { display: flex; justify-content: space-between; margin-top: 8px; padding: 5px 8px; border-radius: 8px; background: rgba(64, 197, 241, .1); color: #25658d; font-size: 9px; }
+  .mock-shop-row { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; padding: 5px 8px; border: 1px solid rgba(36, 50, 61, .1); border-radius: 9px; background: rgba(255, 255, 255, .55); font-size: 9px; }
+  .mock-shop-row b { font-size: 9px; }
+  .mock-shop-row small { display: block; color: #6d7d88; font-size: 7px; margin-top: 1px; }
+  .mock-shop-row em { font-style: normal; padding: 3px 8px; border-radius: 999px; background: linear-gradient(135deg, #40c5f1, #2497d9); color: #fff; font-size: 7px; white-space: nowrap; }
+  .mock-shop-hint { margin-top: 8px; text-align: center; color: #6d7d88; font-size: 7px; }
   .mini-card { position: absolute; left: 50%; top: 50%; width: 62%; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px; border-radius: 12px; background: rgba(255,253,247,.92); box-shadow: 0 12px 28px rgba(40,70,90,.18); color: #24536d; text-align: center; }
   .mini-card b { font-size: 10px; letter-spacing: .08em; }
   .mini-card span { color: #6d7d88; font-size: 8px; }
@@ -122,6 +136,7 @@
       <button class="on" data-tab="title">标题页</button>
       <button data-tab="hud">游戏内 HUD</button>
       <button data-tab="loading">加载 / 过场</button>
+      <button data-tab="shop">行商商店</button>
       <button data-tab="outline">玩法大纲</button>
     </nav>
     <a class="board-link" href="./index.html">进入游戏 →</a>
@@ -152,6 +167,7 @@
         <b>Nekotabi</b>
         <span class="mock-seg"><span class="on" data-mock-mode="observation">观察</span><span data-mock-mode="avatar">化身</span></span>
         <span class="mock-clock">08:12 · D1</span>
+        <span class="mock-coins">12 ✦</span>
       </div>
       <div class="mock-place">花甸</div>
       <div class="mock-panel cat">
@@ -219,6 +235,25 @@
         </div>
         <figcaption>出房间 · transition-exit.png</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <section class="board-panel" data-panel="shop">
+    <p class="board-note">行商小摊：靠近按 E 打开；显示星屑、持有数量与价格。购买后立即扣款并写入库存。</p>
+    <div class="mock-frame shop-frame">
+      <div class="mock-art"></div>
+      <div class="mock-tag">行商商店</div>
+      <div class="mock-shop-card">
+        <div class="mock-shop-head">
+          <div><small>行商 · 今日货架</small><b>行商小摊</b></div>
+          <span class="mock-shop-close">关闭</span>
+        </div>
+        <div class="mock-shop-purse"><span>星屑</span><b>30</b></div>
+        <div class="mock-shop-row"><div><b>面包</b><small>持有 0</small></div><em>买 · 8 ✦</em></div>
+        <div class="mock-shop-row"><div><b>牛奶</b><small>持有 0</small></div><em>买 · 6 ✦</em></div>
+        <div class="mock-shop-row"><div><b>小花</b><small>持有 0</small></div><em>买 · 4 ✦</em></div>
+        <div class="mock-shop-hint">按 Esc 或点右上角关闭</div>
+      </div>
     </div>
   </section>
 
