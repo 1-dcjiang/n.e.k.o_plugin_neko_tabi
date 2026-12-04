@@ -7,6 +7,7 @@ import { timeSystem as time } from '../src/time/time.js';
 import { catgirlSystem as catgirl } from '../src/catgirl/catgirl.js';
 import { economySystem as economy } from '../src/economy/economy.js';
 import { defaultSave, migrate } from '../src/core/save.js';
+import { citySystem as city } from '../src/city/city.js';
 
 const DAY = 86400;
 const calendar = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../data/world/seasons.json', import.meta.url)), 'utf8'));
@@ -119,6 +120,19 @@ test('catgirl prefers seasonal activities and avoids snow outdoors', () => {
   assert.ok(spring > winter);
   G.time = { season: 'spring', band: 'noon', weather: 'snow' };
   assert.ok(catgirl.score(garden, G) < spring);
+});
+
+test('shops only trade inside their opening hours', () => {
+  const shops = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../data/economy/shops.json', import.meta.url)), 'utf8'));
+  const general = shops.find((s) => s.id === 'general');
+  const stall = shops.find((s) => s.id === 'traveling');
+  const at = (shop, hour) => city.isOpen(shop, { time: { secondsOfDay: hour * 3600 } });
+  assert.equal(at(general, 7.9), false);
+  assert.equal(at(general, 8), true);
+  assert.equal(at(general, 19.9), true);
+  assert.equal(at(general, 20), false);
+  assert.equal(at(stall, 2), false);
+  assert.equal(at(stall, 6), true);
 });
 
 test('save migration adds season/world fields without losing old data', () => {

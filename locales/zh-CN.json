@@ -50,6 +50,7 @@
   "interact.unlock": "按 E 点亮法阵：{name}",
   "interact.shop": "按 E 逛{name}",
   "interact.shopClosed": "{name}收摊了",
+  "log.shopClosed": "{name}收摊了，{open} 点才开门。",
   "shop.kicker": "今日货架",
   "shop.close": "关闭",
   "shop.purse": "星屑",
