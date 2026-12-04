@@ -34,7 +34,7 @@ server/data/
 # test / scratch output (the outer workspace also holds these)
 test-lab/
 _scratch/
-screenshots/
-captures/
+/screenshots/
+/captures/
 .terrain-bake-*/
 *.tmp

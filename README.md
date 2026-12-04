@@ -1,71 +1,140 @@
-# Nekotabi · 猫旅
+<p align="center">
+  <a href="https://github.com/miaoluoxue/n.e.k.o_plugin_neko_tabi/issues">
+    <img src="docs/screenshots/co-creation.jpg" alt="Nekotabi 共创邀请" width="100%">
+  </a>
+</p>
 
-> 一个 N.E.K.O 插件：猫娘在大世界里自由生活，主人以观察或化身两种方式陪她旅行、居住、建造和逛街。
+<h1 align="center">Nekotabi · 猫旅</h1>
 
-**Nekotabi** 是项目正式名称，中文名 **猫旅**，插件 id 为 **`neko_tabi`**。
+<p align="center">
+  <strong>和猫娘一起，住进湖边的小屋。</strong><br>
+  飞过草甸，回到有灯光的家。
+</p>
+
+<p align="center">
+  <a href="https://github.com/Project-N-E-K-O/N.E.K.O"><img src="https://img.shields.io/badge/HOST-N.E.K.O-4C9BD6?style=flat-square" alt="N.E.K.O Plugin"></a>
+  <a href="https://threejs.org"><img src="https://img.shields.io/badge/Three.js-r187-1F2937?style=flat-square&logo=three.js&logoColor=white" alt="Three.js"></a>
+  <a href="https://www.python.org"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-Apache--2.0-5B8FF9?style=flat-square" alt="License"></a>
+</p>
+
+<p align="center">
+  一个生活在 <a href="https://github.com/Project-N-E-K-O/N.E.K.O">N.E.K.O</a> 里的大世界猫娘生活插件。<br>
+  猫娘在湖边小屋与整张大地图之间自由生活，主人可以无形陪伴，也可以化身进入世界，和她一起旅行、居住、建造和逛街。
+</p>
+
+---
+
+## 一起把 Nekotabi 做得更有趣
+
+Nekotabi 还在生长。地图、猫娘生活、家园建造、城镇经济和插件后端都在持续补齐，欢迎通过 [Issue](https://github.com/miaoluoxue/n.e.k.o_plugin_neko_tabi/issues) 或 Pull Request 一起参与。
+
+你可以帮忙试玩和反馈，补充猫娘的生活细节，设计家具与建筑，完善商店与城镇，或者只是告诉我们：你希望她在这个世界里过怎样的日子。
 
 ## 当前状态
 
-**可运行的大世界切片。** 已接入 Three.js 地形、水面、天空、房屋、树木花草、主人与猫娘模型、扫帚飞行、低空尾迹、传送法阵和可打包小屋。标题页与游戏内 HUD 采用蓝白奶油布局；猫娘模型与 UI 结构复用项目所有者自有的 `neko_world`。插件后端已接入**插件自有记忆/情绪/需求/关系**、只读宿主人设和官方 `push_message` 事实注入；猫娘 AI、建造与灯镇经济仍在逐步完善。
+**可运行的大世界切片。** 已经接好 Three.js 地形、水面、天空、房屋、树木花草、主人与猫娘模型、扫帚飞行、低空尾迹、传送法阵和可打包小屋。标题页与游戏内 HUD 采用蓝白奶油视觉；猫娘模型与 UI 结构复用项目所有者自有的 `neko_world`。
 
-本地运行：
+插件后端已经接入**插件自有记忆、情绪、需求与关系系统**、只读宿主人设和官方 `push_message` 事实注入。猫娘 AI、家具摆放、菜地与灯镇经济仍在逐步完善。
+
+## 界面一览
+
+标题页、加载页与过场都使用项目自己的蓝白奶油视觉，不套用宿主默认面板。
+
+![Nekotabi 标题页](docs/screenshots/title.jpg)
+
+*标题页：左对齐字标、花瓣视差与伪 3D 菜单，背景为项目自己的 keyart。*
+
+![Nekotabi 加载页](docs/screenshots/loading.jpg)
+
+*加载页：居中字标与进度条；HTML 内保留中文默认文案，i18n 未就绪时也不会空白。*
+
+只看界面与玩法大纲：打开 `http://127.0.0.1:5190/ui-preview.html`，不需要进入 3D 世界，也不需要 WebGL。
+
+## 一句话玩法
+
+猫娘在整张大地图、家和小院里按自己的意愿生活；主人默认以观察模式陪着她，也可以切换到化身模式，以实体身份进入世界。猫娘出门时会变成 Q 版小宠物跟随。玩家可以和小屋、家具、商店、城镇互动，带着家旅行，慢慢把一处风景变成自己的住处。
+
+## 核心决定
+
+- **形态**：N.E.K.O 插件。前端是静态 HTML / JavaScript / Three.js，后端是 Python；后端负责插件自有记忆、情绪、关系、宿主人设只读与消息注入，前端继续可以独立调试。
+- **双模式**：
+  - 观察模式（默认）：主人是无形陪伴，看猫娘生活，可以请求、邀请、一起看电视、做饭或逛街，但不直接控制她。
+  - 化身模式：主人是实体第二化身，自己走或骑扫帚；猫娘在家保持正常形态，出门自动变成 Q 版小宠物跟随，提供 buff 与协助攻击接口。
+- **猫娘**：整张大地图、家与院子自由生活；1:1 真实时间；时段驱动光照、天气、店铺、需求和可用活动，但没有固定时间表。
+- **行为系统**：生活、情感、需求、交互、想法、天气、关系等系统共同决定她做什么；主人的请求是邀请，她可以接受或拒绝。
+- **双向陪伴**：她也会主动邀请主人、表达愿望。
+- **传送法阵**：猫娘或主人任意一方首次探索或交互即解锁，双方可用、无消耗，用于长距离移动和汇合。
+- **模拟分层**：活动区高精度；远处抽象推进。插件关闭或主人离线时，按时间跳跃生成摘要。
+- **v1 不做战斗**；Q 版宠物的 buff 与协助攻击先预留接口。
+- **家**：可携带小屋、选址展开、室内家具自由摆放；模块化外观、耕地、泳池和城市经济放在后续阶段。
+
+## 操作
+
+| 操作 | 按键 |
+|---|---|
+| 观察视角 | 拖动鼠标环视 |
+| 切换观察 / 化身 | <kbd>Tab</kbd> |
+| 移动 / 跑步 | <kbd>WASD</kbd> / <kbd>Shift</kbd> |
+| 跳跃 / 缓降 | <kbd>Space</kbd> |
+| 闪避 | <kbd>Q</kbd> |
+| 骑上 / 离开扫帚 | <kbd>F</kbd> |
+| 飞行升降 | <kbd>Space</kbd> 上升，<kbd>C</kbd> 下降 |
+| 飞行加速 / 悬停 | 按住 <kbd>Shift</kbd> 加速，松开悬停 |
+| 交互 | <kbd>E</kbd> |
+| 摸摸猫娘 | <kbd>R</kbd> |
+| 灵符 | 鼠标左键 |
+
+## 本地运行
 
 ```text
 python tools/dev_server.py --port 5190
 ```
 
-打开 `http://127.0.0.1:5190/`。观察模式拖动鼠标环视；Tab 切换化身；WASD 移动、Shift 跑步、Space 跳跃；F 骑扫帚，Space/C 升降、Shift 加速、松开悬停；鼠标左键发射灵符；Q 闪避；E 交互；R 摸摸猫娘。
+浏览器打开 `http://127.0.0.1:5190/`。
 
-只看界面与玩法大纲：打开 `http://127.0.0.1:5190/ui-preview.html`，不需要进入 3D 世界，也不需要 WebGL。
+不要直接双击 `index.html`：ES module 与 i18n 会受到 `file://` 限制，页面会停在加载页。请使用上面的本地服务器，或 `npm run dev`。
 
-插件后端与宿主：
+## 插件与宿主
 
 - `plugin.toml` 声明 `neko_tabi` 插件；面板入口为 `dist/index.html`，发布前先运行 `node build.mjs`。
-- 记忆/情绪/需求/关系只写插件自己的 `data_path("memory")`；不读宿主记忆或对话库。
+- 记忆、情绪、需求与关系只写插件自己的 `data_path("memory")`；不读宿主记忆或对话库。
 - 宿主人设只读 `config/characters*.json`；重要事件通过官方 `push_message` 注入事实，猫娘台词仍由宿主人设生成。
-- 后端测试：`python -m unittest discover -s tests -p 'test_backend_memory.py' -v`。
-- 详细边界见 [docs/13-MEMORY-AND-HOST.md](docs/13-MEMORY-AND-HOST.md)。
+- 前端在宿主面板内经 `/runs` 上报 pet、购买、传送、小屋、离线与关系阶段。
+- 权限只声明 `messages:push`、`system.fs:read`（人设）与 `system.fs:write`（插件 memory）。
 
-## 一句话玩法
+宿主相关入口：
 
-猫娘在整张大地图、家和小院里按自己的意愿生活；主人默认以观察模式陪着她，也可以切换到化身模式，以实体身份进入世界，猫娘出门时变成 Q 版小宠物跟随。玩家可以和小屋、家具、商店、城镇互动，带着家旅行，慢慢把一处风景变成自己的住处。
+- [N.E.K.O 宿主项目](https://github.com/Project-N-E-K-O/N.E.K.O)
+- [N.E.K.O 插件文档](https://project-neko.online/plugins/)
+- [插件开发指南](https://project-neko.online/plugins/quick-start)
+- [本项目的宿主接入与权限说明](docs/13-MEMORY-AND-HOST.md)
 
-## 核心决定
+后端测试：
 
-- **形态**：N.E.K.O 插件。前端（静态 HTML/JS/Three.js）与 Python 后端已分层：后端负责插件自有记忆、情绪、关系、宿主人设只读和消息注入，前端继续可独立调试。
-- **双模式**：
-  - 观察模式（默认）：主人是无形陪伴，看猫娘生活，可以请求、邀请、一起看电视/做饭/逛街，但不直接控制她。
-  - 化身模式：主人是实体第二化身，自己走或骑扫帚；猫娘在家保持正常形态，出门自动变成 Q 版小宠物跟随，提供 buff / 协助攻击接口。
-- **猫娘**：整张大地图 + 家 + 院子自由生活；1:1 真实时间；时段驱动光照、天气、店铺、需求和可用活动，但没有固定时间表。
-- **行为系统**：生活、情感、需求、交互、想法、天气、关系等系统共同决定她做什么；主人的请求是邀请，她可以接受或拒绝。
-- **双向陪伴**：她也会主动邀请主人、表达愿望。
-- **传送法阵**：猫娘或主人任意一方首次探索/交互即解锁，双方可用、无消耗；用于长距离移动和汇合。
-- **模拟分层**：活动区高精度；远处抽象推进。插件关闭/主人离线时按时间跳跃生成摘要。
-- **v1 不做战斗**；Q 版宠物的 buff / 协助攻击先预留接口。
-- **家**：可携带小屋、选址展开、室内家具自由摆放；模块化外观、耕地、泳池、城市经济放后续阶段。
+```text
+python -m unittest discover -s tests -p 'test_backend_memory.py' -v
+```
 
 ## 目录
 
 ```text
 Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正式测试、运行时资产
   docs/                    ← 设计与开发文档
+    screenshots/           ← README 与界面展示截图
   src/                     ← 游戏源码
-  tests/                   ← 正式测试（后续创建）
+  tests/                   ← 正式测试
   assets/                  ← 运行时资产与 manifest
-  data/                    ← 按 world/catgirl/economy/home/text 分目录的运行时数据
+  data/                    ← 按领域分目录的运行时数据
+    world/                 ← 地形、切片、传送
+    catgirl/               ← 猫娘活动
+    economy/               ← 商品与商店
+    home/                  ← 房屋模块与家具
+    text/                  ← 轮换文案
   vendor/                  ← Three.js 与 GLTFLoader（保留 MIT）
 ```
 
-素材源文件、一次性测试、截图、实验脚本放在外层工作区（路径由本地环境决定，不写进代码或文档）：
-
-```text
-<workspace>/               ← 外层工作区
-  assets-src/              ← 原始素材、导出源文件、授权记录
-  test-lab/                ← 一次性测试脚本、截图、临时日志
-  _scratch/                ← 用完就删的实验
-  majo-no-tabitabi-main/   ← 参考项目，只读，不进入本仓库
-  Nekotabi/                ← 当前 git 仓库
-```
+素材源文件、一次性测试、截图与实验脚本放在外层工作区，不进入仓库，也不写进代码或文档。路径由本地环境决定。
 
 ## 文档索引
 
@@ -73,18 +142,18 @@ Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正�
 |---|---|
 | [docs/00-VISION.md](docs/00-VISION.md) | 愿景、产品形态、边界 |
 | [docs/01-GAME-DESIGN.md](docs/01-GAME-DESIGN.md) | 核心循环、双模式、猫娘生活、世界与家 |
-| [docs/02-CAT-GIRL-AI.md](docs/02-CAT-GIRL-AI.md) | 需求/情感/生活/想法/天气/关系系统与行为决策 |
+| [docs/02-CAT-GIRL-AI.md](docs/02-CAT-GIRL-AI.md) | 需求、情感、生活、想法、天气、关系与行为决策 |
 | [docs/03-WORLD-TRAVEL.md](docs/03-WORLD-TRAVEL.md) | 大地图、传送法阵、两层模拟、家与院子 |
 | [docs/04-HOME-BUILD.md](docs/04-HOME-BUILD.md) | 可携带小屋、模块化建造、室内自由摆放 |
 | [docs/05-CITY-ECONOMY.md](docs/05-CITY-ECONOMY.md) | 商店、交易、买房与城市交互 |
 | [docs/06-TECH-ARCHITECTURE.md](docs/06-TECH-ARCHITECTURE.md) | majo 底座、插件边界、模块划分、存档 |
-| [docs/07-ASSETS-LICENSING.md](docs/07-ASSETS-LICENSING.md) | 代码/素材许可、IP 隔离、导入与署名 |
+| [docs/07-ASSETS-LICENSING.md](docs/07-ASSETS-LICENSING.md) | 代码与素材许可、IP 隔离、导入与署名 |
 | [docs/08-ROADMAP.md](docs/08-ROADMAP.md) | 阶段、里程碑、交付物 |
 | [docs/09-QA-RISKS.md](docs/09-QA-RISKS.md) | 验收、性能预算、风险 |
 | [docs/10-GAMEPLAY-EXPANSION.md](docs/10-GAMEPLAY-EXPANSION.md) | 大世界切片、猫娘生活、家园、城镇与旅行扩展 |
 | [docs/11-DATA-LAYOUT.md](docs/11-DATA-LAYOUT.md) | data 目录结构、标题轮换文案格式 |
 | [docs/12-PITFALLS.md](docs/12-PITFALLS.md) | 重复踩坑与规避方式 |
-| [docs/13-MEMORY-AND-HOST.md](docs/13-MEMORY-AND-HOST.md) | 插件自有记忆/情感、宿主人设只读、push_message 与权限 |
+| [docs/13-MEMORY-AND-HOST.md](docs/13-MEMORY-AND-HOST.md) | 插件自有记忆与情感、宿主人设只读、push_message 与权限 |
 | [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) | 作者署名、分支、提交、推送与令牌安全 |
 | [docs/DEVELOPMENT-REQUIREMENTS.md](docs/DEVELOPMENT-REQUIREMENTS.md) | 开发要求、仓库纪律、测试与提交规则 |
 | [AGENTS.md](AGENTS.md) | 给 AI 协作者的紧凑规则 |
@@ -92,22 +161,28 @@ Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正�
 ## 参考项目
 
 - `majo-no-tabitabi-main`（`majo-no-tabitabi` 2.1.0，MIT）：仓库外的只读参考。世界、地形、天空、水面、植被、飞行、魔法、尾迹粒子、存档与验收工具的设计参考；代码按本项目结构重写或移植，保留 MIT 声明。
-- `neko_cabinworld`：项目所有者自有的旧插件，只参考 `plugin.toml`、`/runs`、Python 状态机、每用户存档的写法。
-- `neko_world`：项目所有者自有的旧项目，复用标题页/游戏内 HUD 的蓝白奶油布局与猫娘模型。
+- `neko_cabinworld`：项目所有者自有的旧插件，只参考 `plugin.toml`、`/runs`、Python 状态机与每用户存档的写法。
+- `neko_world`：项目所有者自有的旧项目，复用标题页与游戏内 HUD 的蓝白奶油布局，以及猫娘模型。
 
-## 许可
+## 许可与致谢
 
 新项目代码采用 Apache-2.0。引用的第三方代码与素材按各自许可保留声明：
 
-- majo 代码 MIT；作者已同意使用现有地图与项目素材扩展玩法；CC0/CC-BY 逐项署名。
+- majo 代码 MIT；作者已同意使用现有地图与项目素材扩展玩法；CC0 与 CC-BY 素材逐项署名。
 - 角色模型、角色立绘、角色衣装卡、原作字标与《魔女之旅》IP 继续排除。
-- 18 段原创配乐与非角色生成贴图在授权范围内使用，保留曲名/作者/来源。
+- 18 段原创配乐与非角色生成贴图在授权范围内使用，保留曲名、作者与来源。
 
 完整规则见 [docs/07-ASSETS-LICENSING.md](docs/07-ASSETS-LICENSING.md)。
 
 ## 下一步
 
-1. 浏览器实机验收 3D 切片，修资源/相机/碰撞问题。
+1. 浏览器实机验收 3D 切片，修资源、相机与碰撞问题。
 2. 接猫娘生活扩展与共同活动，补家具摆放、菜地与院子。
 3. 接灯镇商店、货币、房产与猫娘自主购物。
-4. 持续补测试、素材审计和性能预算；提交前按 `docs/GIT-WORKFLOW.md` 检查。
+4. 持续补测试、素材审计与性能预算；提交前按 [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) 检查。
+
+<p align="center">
+  <strong>Nekotabi · 猫旅</strong><br>
+  为 <a href="https://github.com/Project-N-E-K-O/N.E.K.O">N.E.K.O</a> 制作的猫娘大世界生活插件<br>
+  Apache-2.0 · made by <a href="https://github.com/miaoluoxue">miaoluoxue</a>
+</p>
