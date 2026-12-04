@@ -8,6 +8,7 @@
     "dev": "python tools/dev_server.py --port 5190",
     "build": "node build.mjs",
     "test:frontend": "node --test tests/frontend.test.mjs",
+    "test:reference": "node --test tests/reference-assets.test.mjs",
     "release": "node build.mjs --release"
   },
   "dependencies": {

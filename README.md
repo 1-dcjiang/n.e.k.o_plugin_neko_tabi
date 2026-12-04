@@ -138,6 +138,12 @@ python -m unittest discover -s tests -p 'test_backend_memory.py' -v
 npm run test:frontend
 ```
 
+参考世界资源测试（地形缓存尺寸、bundle 导出、后处理 addons）：
+
+```text
+npm run test:reference
+```
+
 ## 目录
 
 ```text

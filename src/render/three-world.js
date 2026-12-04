@@ -364,6 +364,10 @@ export const world3dSystem = {
     const town = (G.world?.data?.regions || []).find((r) => r.kind === 'town');
     if (town) sites.push({ x: town.x, z: town.z, r: 82 });
     for (const shop of G.city?.shops || []) sites.push({ x: shop.x, z: shop.z, r: 16 });
+    for (const id of ['yard', 'meadow', 'lake', 'shop']) {
+      const spot = G.world?.locationOf?.(id);
+      if (spot) sites.push({ x: spot.x, z: spot.z, r: 14 });
+    }
     for (const node of G.teleport?.nodes || []) sites.push({ x: node.x, z: node.z, r: 9 });
     for (const item of G.world?.landmarks || []) sites.push({ x: item.x, z: item.z, r: 12 });
     return sites;
