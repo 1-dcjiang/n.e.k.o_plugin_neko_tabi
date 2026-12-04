@@ -7,6 +7,7 @@ import { timeSystem as time } from '../src/time/time.js';
 import { catgirlSystem as catgirl } from '../src/catgirl/catgirl.js';
 import { economySystem as economy } from '../src/economy/economy.js';
 import { defaultSave, migrate } from '../src/core/save.js';
+import { mapCenter, project, inWindow, nearbyRegions, nearbyMarks } from '../src/ui/minimap.js';
 
 const DAY = 86400;
 const calendar = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../data/world/seasons.json', import.meta.url)), 'utf8'));
@@ -119,6 +120,34 @@ test('catgirl prefers seasonal activities and avoids snow outdoors', () => {
   assert.ok(spring > winter);
   G.time = { season: 'spring', band: 'noon', weather: 'snow' };
   assert.ok(catgirl.score(garden, G) < spring);
+});
+
+test('minimap centres on the player and keeps nearby marks in view', () => {
+  const size = 168;
+  const center = { x: 300, z: 292 };
+  const mid = project(300, 292, center, size);
+  assert.equal(Math.round(mid.x), size / 2);
+  assert.equal(Math.round(mid.y), size / 2);
+  const ahead = project(300, 292 + 100, center, size);
+  assert.ok(ahead.y > mid.y, 'larger z must draw lower on the map');
+  const side = project(300 + 280, 292, center, size);
+  assert.ok(Math.abs(side.x - size) < 1, 'half a span reaches the right edge');
+  assert.equal(inWindow(300, 292, center), true);
+  assert.equal(inWindow(300, 292 + 400, center), false);
+  const G = {
+    mode: 'avatar',
+    player: { pos: { x: 205, z: -125 } },
+    world: { data: { home: { x: 300, z: 292 }, regions: [
+      { id: 'town', name: '灯镇', x: 205, z: -125, r: 80, kind: 'town' },
+      { id: 'east_shore', name: '东岸', x: 1900, z: 60, r: 520, kind: 'grass' },
+    ] } },
+    teleport: { nodes: [{ id: 'town_gate', x: 205, z: -110, unlocked: true }] },
+    city: { shops: [{ id: 'general', x: 196, z: -104 }], isOpen: () => true },
+  };
+  assert.deepEqual(mapCenter(G), { x: 205, z: -125 });
+  assert.deepEqual(nearbyRegions(G, { x: 205, z: -125 }).map((r) => r.id), ['town']);
+  assert.deepEqual(nearbyMarks(G, { x: 205, z: -125 }).map((m) => m.kind), ['gate', 'shop']);
+  assert.deepEqual(mapCenter({ mode: 'observation', catgirl: { position: () => ({ x: 10, z: 20 }) } }), { x: 10, z: 20 });
 });
 
 test('save migration adds season/world fields without losing old data', () => {

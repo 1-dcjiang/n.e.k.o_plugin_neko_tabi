@@ -1,5 +1,16 @@
 // HUD, action buttons and journal log.
 import { reportHostEvent } from '../plugin/host-events.js';
+import { MAP_SPAN, mapCenter, project, inWindow, nearbyRegions, nearbyMarks } from './minimap.js';
+
+const REGION_FILL = {
+  water: 'rgba(120, 180, 214, .55)',
+  forest: 'rgba(126, 178, 126, .45)',
+  meadow: 'rgba(214, 196, 138, .55)',
+  town: 'rgba(206, 176, 146, .55)',
+  home: 'rgba(232, 202, 170, .6)',
+  rock: 'rgba(168, 168, 176, .45)',
+  grass: 'rgba(150, 194, 138, .4)',
+};
 
 export const uiSystem = {
   name: 'ui',
@@ -31,6 +42,8 @@ export const uiSystem = {
       shopCoins: document.getElementById('shop-coins'),
       shopList: document.getElementById('shop-list'),
       shopClose: document.getElementById('shop-close'),
+      map: document.getElementById('map'),
+      mapCanvas: document.getElementById('map-canvas'),
       obs: document.getElementById('mode-observation'),
       ava: document.getElementById('mode-avatar'),
     };
@@ -67,7 +80,16 @@ export const uiSystem = {
     this.el.shopClose?.addEventListener('click', () => this.closeShop());
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Escape' && G.shopOpen) this.closeShop();
+      if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) this.toggleMap();
     });
+  },
+
+  toggleMap() {
+    const el = this.el.map;
+    if (!el) return false;
+    el.hidden = !el.hidden;
+    if (!el.hidden) this.renderMap();
+    return !el.hidden;
   },
 
   openShop(shopId) {
@@ -209,5 +231,97 @@ export const uiSystem = {
       const state = flying ? ` · ${G.t(`hud.flight.${G.player.flightState || 'hover'}`)}` : '';
       this.el.altChip.textContent = G.t('hud.altitude', { n: Math.round(alt) }) + state;
     }
+    this.mapAcc = (this.mapAcc || 0) + dt;
+    if (this.mapAcc >= 0.4) {
+      this.mapAcc = 0;
+      this.renderMap();
+    }
+  },
+
+  renderMap() {
+    const G = this.G;
+    const canvas = this.el.mapCanvas;
+    if (!canvas || !this.el.map || this.el.map.hidden) return;
+    const size = canvas.width;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const center = mapCenter(G);
+    ctx.clearRect(0, 0, size, size);
+    ctx.fillStyle = '#f6efe2';
+    ctx.fillRect(0, 0, size, size);
+    const k = size / MAP_SPAN;
+    for (const region of nearbyRegions(G, center)) {
+      const at = project(region.x, region.z, center, size);
+      ctx.beginPath();
+      ctx.arc(at.x, at.y, region.r * k, 0, Math.PI * 2);
+      ctx.fillStyle = REGION_FILL[region.kind] || REGION_FILL.grass;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(60, 90, 110, .12)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(40, 70, 90, .55)';
+      ctx.font = '10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      const radius = region.r * k;
+      const labelY = radius > 26 ? at.y + 3 : at.y - radius + 12;
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(255, 252, 246, .85)';
+      ctx.strokeText(region.name, at.x, labelY);
+      ctx.fillStyle = 'rgba(40, 70, 90, .7)';
+      ctx.fillText(region.name, at.x, labelY);
+    }
+    for (const mark of nearbyMarks(G, center)) {
+      const at = project(mark.x, mark.z, center, size);
+      if (mark.kind === 'home') {
+        ctx.fillStyle = '#2f7d4f';
+        ctx.beginPath();
+        ctx.moveTo(at.x, at.y - 6);
+        ctx.lineTo(at.x + 6, at.y + 4);
+        ctx.lineTo(at.x - 6, at.y + 4);
+        ctx.closePath();
+        ctx.fill();
+      } else if (mark.kind === 'shop') {
+        ctx.fillStyle = mark.on ? '#b4693f' : 'rgba(120, 100, 80, .45)';
+        ctx.fillRect(at.x - 3, at.y - 3, 6, 6);
+      } else {
+        ctx.beginPath();
+        ctx.arc(at.x, at.y, 4, 0, Math.PI * 2);
+        ctx.strokeStyle = mark.on ? '#1f8f7a' : 'rgba(90, 100, 110, .5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+    if (G.mode !== 'avatar') {
+      const cat = G.catgirl?.position?.();
+      if (cat && inWindow(cat.x, cat.z, center)) {
+        const at = project(cat.x, cat.z, center, size);
+        ctx.beginPath();
+        ctx.arc(at.x, at.y, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#d76a9a';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+    ctx.save();
+    ctx.translate(size / 2, size / 2);
+    const yaw = G.mode === 'avatar' ? G.player?.yaw || 0 : 0;
+    ctx.rotate(-yaw);
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.lineTo(4.5, 5);
+    ctx.lineTo(0, 2.5);
+    ctx.lineTo(-4.5, 5);
+    ctx.closePath();
+    ctx.fillStyle = '#2472b8';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(60, 90, 110, .18)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, size - 1, size - 1);
   },
 };
