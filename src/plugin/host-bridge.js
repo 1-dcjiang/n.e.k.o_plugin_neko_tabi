@@ -35,11 +35,12 @@ export function createMockHost(G) {
           reportHostEvent('homestead_pack', '主人打包了小屋');
           return { ok: true };
         case 'homestead.unpack': {
-          const home = G.world?.data?.home || { x: 300, z: 292 };
-          G.homestead?.unpack(G, home.x, home.z);
-          G.log(G.t('log.unpack'));
-          reportHostEvent('homestead_unpack', '主人在湖边展开了小屋');
-          return { ok: true };
+          const p = G.mode === 'avatar' ? G.player?.pos : null;
+          const res = p
+            ? G.homestead?.unpack?.(G, p.x, p.z)
+            : G.homestead?.unpack?.(G);
+          if (res?.ok) reportHostEvent('homestead_unpack', '主人把小屋展开在了新的地方');
+          return res || { ok: false };
         }
         case 'teleport.unlock': {
           const ok = G.teleport?.unlock(G, action.id) ?? false;

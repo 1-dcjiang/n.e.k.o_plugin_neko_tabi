@@ -1,11 +1,13 @@
 // Catgirl needs, mood, ideas and autonomous activity choice.
 const NEED_KEYS = ['hunger', 'energy', 'mood', 'hygiene', 'social'];
+const HOME_OFFSETS = {
+  home_kitchen: { x: 5, z: 0 },
+  home_living: { x: 0, z: 6 },
+  home_bed: { x: -5, z: -2 },
+  home_bath: { x: 8, z: -6 },
+  yard: { x: 0, z: 14 },
+};
 const LOCATIONS = {
-  home_kitchen: { x: 305, z: 292 },
-  home_living: { x: 300, z: 298 },
-  home_bed: { x: 295, z: 290 },
-  home_bath: { x: 308, z: 286 },
-  yard: { x: 300, z: 306 },
   meadow: { x: 210, z: 280 },
   lake: { x: 180, z: 376 },
   shop: { x: 205, z: -110 },
@@ -43,9 +45,19 @@ export const catgirlSystem = {
       this.recent = Array.isArray(saved.recent) ? saved.recent : [];
     }
     if (this.activity?.id) this.activity = this.activities.find((a) => a.id === this.activity.id) || null;
+    const site = G.state?.homestead?.site;
+    this.homeSite = Number.isFinite(site?.x) && Number.isFinite(site?.z)
+      ? { x: site.x, z: site.z }
+      : (this.homeSite || { x: 300, z: 292 });
     G.catgirl = this;
     G.events.on('time:jump', ({ seconds }) => this.catchUp(G, seconds));
     if (!this.activity || (G.time?.now ?? 0) >= this.activityUntil) this.choose(G);
+  },
+
+  moveHome(G, site) {
+    if (!Number.isFinite(site?.x) || !Number.isFinite(site?.z)) return;
+    this.homeSite = { x: site.x, z: site.z };
+    G.events.emit('catgirl:homeMoved', { x: site.x, z: site.z });
   },
 
   clamp(v) {
@@ -197,7 +209,10 @@ export const catgirlSystem = {
   },
 
   position() {
-    return LOCATIONS[this.location] || LOCATIONS.home_living;
+    const home = this.homeSite || { x: 300, z: 292 };
+    const offset = HOME_OFFSETS[this.location];
+    if (offset) return { x: home.x + offset.x, z: home.z + offset.z };
+    return LOCATIONS[this.location] || { x: home.x, z: home.z + 6 };
   },
 
   snapshot() {

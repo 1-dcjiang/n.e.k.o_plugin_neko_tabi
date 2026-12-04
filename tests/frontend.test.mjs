@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { timeSystem as time } from '../src/time/time.js';
 import { catgirlSystem as catgirl } from '../src/catgirl/catgirl.js';
 import { economySystem as economy } from '../src/economy/economy.js';
+import { homesteadSystem as homestead } from '../src/homestead/homestead.js';
 import { defaultSave, migrate } from '../src/core/save.js';
 
 const DAY = 86400;
@@ -119,6 +120,28 @@ test('catgirl prefers seasonal activities and avoids snow outdoors', () => {
   assert.ok(spring > winter);
   G.time = { season: 'spring', band: 'noon', weather: 'snow' };
   assert.ok(catgirl.score(garden, G) < spring);
+});
+
+test('unpacking the cabin moves catgirl home spots and the home gate', () => {
+  const G = fakeGame();
+  const gate = [];
+  G.world = { heightAt: () => 0, isWater: () => false, inBounds: () => true, regionAt: () => ({ name: '花甸' }) };
+  G.teleport = { moveHomeGate: (g, x, z) => gate.push([x, z]) };
+  G.catgirl = catgirl;
+  catgirl.location = 'home_living';
+  catgirl.homeSite = { x: 300, z: 292 };
+  homestead.site = { x: 300, z: 292, yaw: 0 };
+  homestead.packed = true;
+
+  assert.equal(homestead.unpack(G, 140, 300).ok, true);
+  assert.deepEqual(homestead.site, { x: 140, z: 300, yaw: 0 });
+  assert.deepEqual(catgirl.position(), { x: 140, z: 306 });
+  assert.deepEqual(gate, [[140, 300]]);
+
+  G.world.isWater = (x) => x < 150;
+  assert.equal(homestead.unpack(G, 120, 400).ok, false);
+  assert.deepEqual(homestead.site, { x: 140, z: 300, yaw: 0 });
+  assert.deepEqual(gate, [[140, 300]]);
 });
 
 test('save migration adds season/world fields without losing old data', () => {

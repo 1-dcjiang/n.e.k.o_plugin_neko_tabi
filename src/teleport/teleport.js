@@ -12,6 +12,13 @@ export const teleportSystem = {
     G.teleport = this;
   },
 
+  moveHomeGate(G, x, z) {
+    const node = this.nodes.find((n) => n.id === 'home_gate');
+    if (!node) return;
+    node.x = x + 12;
+    node.z = z + 20;
+  },
+
   unlock(G, id) {
     const n = this.nodes.find((x) => x.id === id);
     if (!n || n.unlocked) return false;
