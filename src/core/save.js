@@ -6,6 +6,7 @@ export function defaultSave() {
   return {
     version: VERSION,
     mode: 'observation',
+    lastSeen: Date.now(),
     time: { day: 1, secondsOfDay: 8 * 3600, weather: 'sunny', weatherUntil: 0 },
     owner: { x: 300, z: 314, yaw: 0, flying: false },
     catgirl: null,
@@ -60,6 +61,7 @@ export function captureState(G) {
     ...G.state,
     version: VERSION,
     mode: G.mode,
+    lastSeen: Date.now(),
     time: G.time?.snapshot?.() || G.state?.time,
     owner: G.player?.snapshot?.() || G.state?.owner,
     catgirl: G.catgirl?.snapshot?.() || G.state?.catgirl,

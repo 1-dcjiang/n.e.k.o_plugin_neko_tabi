@@ -96,7 +96,7 @@ export const catgirlSystem = {
     return s + Math.random() * 1.5;
   },
 
-  choose(G) {
+  choose(G, silent = false) {
     if (!this.activities.length) return;
     let best = null;
     let bestScore = -Infinity;
@@ -104,27 +104,27 @@ export const catgirlSystem = {
       const s = this.score(a, G);
       if (s > bestScore) { bestScore = s; best = a; }
     }
-    if (best) this.start(G, best);
+    if (best) this.start(G, best, silent);
   },
 
-  start(G, activity) {
+  start(G, activity, silent = false) {
     this.activity = activity;
     this.location = activity.location;
     this.activityUntil = (G.time?.now ?? 0) + activity.duration;
     this.recent.push({ id: activity.id, name: activity.name, at: G.time?.now ?? 0 });
     if (this.recent.length > 8) this.recent.shift();
-    G.events.emit('catgirl:activity', { id: activity.id, name: activity.name });
+    if (!silent) G.events.emit('catgirl:activity', { id: activity.id, name: activity.name });
   },
 
-  finish(G) {
+  finish(G, silent = false) {
     const a = this.activity;
     if (!a) return;
     for (const [k, v] of Object.entries(a.needs || {})) {
       this.needs[k] = Math.max(0, Math.min(100, (this.needs[k] ?? 0) + v));
     }
-    G.log(G.t('log.activityDone', { name: a.name }));
+    if (!silent) G.log(G.t('log.activityDone', { name: a.name }));
     this.activity = null;
-    this.choose(G);
+    this.choose(G, silent);
   },
 
   request(G, id) {

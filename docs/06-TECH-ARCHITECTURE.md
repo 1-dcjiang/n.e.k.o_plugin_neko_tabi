@@ -156,6 +156,7 @@ vendor/
 ```text
 Save {
   version,
+  lastSeen,
   time: { epoch, playTime, weatherSeed },
   mode,
   owner: { position, yaw, inventory? },

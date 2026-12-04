@@ -31,6 +31,12 @@ export const timeSystem = {
     this.sync(G);
   },
 
+  advance(G, seconds) {
+    this.now += Math.max(0, Number(seconds) || 0);
+    while (this.now >= this.weatherUntil) this.rollWeather();
+    this.sync(G);
+  },
+
   rollWeather() {
     const next = { sunny: 'cloudy', cloudy: 'rain', rain: 'cloudy', wind: 'sunny' };
     this.weather = next[this.weather] || 'sunny';

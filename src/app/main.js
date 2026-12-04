@@ -9,6 +9,7 @@ import { createMockHost } from '../plugin/host-bridge.js';
 import { createModes } from './mode.js';
 import { draw } from '../render/placeholder.js';
 import { initTitle } from '../ui/title.js';
+import { applyOffline } from '../catgirl/offline.js';
 
 function saveGame(game) {
   const state = captureState(game);
@@ -26,6 +27,7 @@ async function boot() {
   G.modes = createModes(G);
   G.modes.set(G.state.mode || 'observation', true);
   G.log(G.t('log.ready'));
+  applyOffline(G);
 
   const bootEl = document.getElementById('boot');
   if (bootEl) {
