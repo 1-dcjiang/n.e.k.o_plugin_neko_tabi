@@ -353,6 +353,12 @@ export const world3dSystem = {
       reserved: this.referenceReserved(G),
     });
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.ref.update(0.016, {
+      focus: this.camTarget,
+      secondsOfDay: G.time?.secondsOfDay,
+      weather: G.time?.weather,
+    });
+    this.ref.render();
     console.info('[world3d] reference world layer ready');
   },
 
