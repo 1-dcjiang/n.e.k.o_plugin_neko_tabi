@@ -856,6 +856,7 @@ export const world3dSystem = {
         secondsOfDay: G.time?.secondsOfDay,
         weather: G.time?.weather,
         season: G.time?.season,
+        hidden: G.mode === 'avatar' && !!G.player?.flying,
       });
     } else {
       this.updateSky(G);

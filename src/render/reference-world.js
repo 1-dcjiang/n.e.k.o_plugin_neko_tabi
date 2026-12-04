@@ -23,7 +23,7 @@ export async function initReferenceWorld({ renderer, scene, camera, focus, reser
   R.started = true;
   R.state = { playTime: 0, flags: {}, discovered: {} };
   R.world = refWorld;
-  R.player = { pos: new THREE.Vector3().copy(focus || camera.position), hidden: true };
+  R.player = { pos: new THREE.Vector3().copy(focus || camera.position), hidden: false };
   R.assets = { texture: () => null, model: () => null, raw: () => null };
 
   const baseReserved = refWorld.isReserved.bind(refWorld);
@@ -67,8 +67,9 @@ export async function initReferenceWorld({ renderer, scene, camera, focus, reser
     camera,
     renderer,
 
-    update(dt, { focus: at, secondsOfDay, weather: kind }) {
+    update(dt, { focus: at, secondsOfDay, weather: kind, hidden }) {
       const f = at || camera.position;
+      R.player.hidden = !!hidden;
       R.player.pos.copy(f);
       R.env.focus.copy(f);
       R.env.veil = refWorld.veilAt(f.x, f.z);
