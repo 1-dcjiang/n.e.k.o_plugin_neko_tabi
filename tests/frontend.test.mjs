@@ -7,6 +7,7 @@ import { timeSystem as time } from '../src/time/time.js';
 import { catgirlSystem as catgirl } from '../src/catgirl/catgirl.js';
 import { economySystem as economy } from '../src/economy/economy.js';
 import { defaultSave, migrate } from '../src/core/save.js';
+import { bagRows } from '../src/ui/ui.js';
 
 const DAY = 86400;
 const calendar = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../data/world/seasons.json', import.meta.url)), 'utf8'));
@@ -119,6 +120,24 @@ test('catgirl prefers seasonal activities and avoids snow outdoors', () => {
   assert.ok(spring > winter);
   G.time = { season: 'spring', band: 'noon', weather: 'snow' };
   assert.ok(catgirl.score(garden, G) < spring);
+});
+
+test('bag lists owned items in food-then-gift order with effects', () => {
+  const t = (key, vars) => (vars ? key + JSON.stringify(vars) : key);
+  const city = {
+    items: [
+      { id: 'bread', name: '面包', kind: 'food', needs: { hunger: 20 } },
+      { id: 'ribbon', name: '蓝丝带', kind: 'gift', needs: { mood: 10 } },
+      { id: 'flower', name: '小花', kind: 'gift', needs: { mood: 6 } },
+    ],
+    item: (id) => city.items.find((i) => i.id === id) || null,
+  };
+  const rows = bagRows({ t, economy: { inventory: { flower: 2, ribbon: 1, bread: 3, ghost: 2 } }, city });
+  assert.deepEqual(rows.map((r) => r.id), ['bread', 'ribbon', 'flower']);
+  assert.equal(rows[0].count, 3);
+  assert.equal(rows[0].effect, 'need.hunger+20');
+  assert.equal(rows[1].effect, 'need.mood+10');
+  assert.deepEqual(bagRows({ t, economy: { inventory: {} }, city }), []);
 });
 
 test('save migration adds season/world fields without losing old data', () => {
