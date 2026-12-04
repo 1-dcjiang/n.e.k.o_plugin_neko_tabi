@@ -96,6 +96,7 @@ HostBridge {
 | `economy` | 货币、库存、买卖、特价 |
 | `save` | schema、迁移、离线摘要 |
 | `ui` | HUD、请求/邀请、建造、商店、手记 |
+| `world3d` | Three.js 地形/水面/天空/房屋/植被/角色占位、相机、扫帚飞行、尾迹、传送实景 |
 
 ### 保留的 majo 系统
 
@@ -126,7 +127,7 @@ src/
   app/          启动、主循环、模式切换
   core/         事件、输入、存档、工具、i18n
   world/        地形、天空、水面、植被、建筑、道具、天气
-  render/       后期、画质、LOD
+  render/       后期、画质、LOD、Three.js 世界切片
   player/       主人移动、飞行、相机、交互
   catgirl/      需求、情感、想法、活动、决策、寻路
   companion/    跟随、Q 版、呼唤、buff 接口
@@ -142,8 +143,12 @@ src/
   ui/           HUD、面板、请求、建造、商店、手记
   plugin/       HostBridge、mock 后端、宿主适配
 data/
-  world.json, activities.json, items.json,
+  world-slice.json, terrain.bin, activities.json, items.json,
   parts.json, furniture.json, shops.json, teleports.json
+assets/
+  manifest.json, models/...
+vendor/
+  three/three.module.js, three.core.js, addons/...
 ```
 
 ## 7. 数据与存档

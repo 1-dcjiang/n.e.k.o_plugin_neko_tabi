@@ -11,7 +11,12 @@ const LOC = {
 };
 
 const canvas = document.getElementById('view');
-const ctx = canvas?.getContext('2d');
+let ctx = null;
+
+function context() {
+  if (!ctx) ctx = canvas?.getContext('2d');
+  return ctx;
+}
 
 function colorFor(band) {
   if (band === 'night') return ['#1a2340', '#35476b', '#20304a'];
@@ -21,6 +26,7 @@ function colorFor(band) {
 }
 
 export function draw(G) {
+  const ctx = context();
   if (!ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = window.innerWidth;

@@ -3,13 +3,15 @@ export const companionSystem = {
   name: 'companion',
   mode: 'observation',
   form: 'normal',
-  pos: { x: 0, z: 2 },
+  pos: { x: 300, y: 0, z: 298 },
   command: 'follow',
 
   init(G) {
     this.mode = G.mode;
-    this.pos.x = G.catgirl?.position?.().x ?? 0;
-    this.pos.z = G.catgirl?.position?.().z ?? 2;
+    const p = G.catgirl?.position?.() || { x: 300, z: 298 };
+    this.pos.x = p.x;
+    this.pos.z = p.z;
+    this.pos.y = G.world?.heightAt(p.x, p.z) ?? 0;
     G.companion = this;
   },
 
@@ -29,12 +31,15 @@ export const companionSystem = {
         const k = 1 - Math.exp(-6 * dt);
         this.pos.x += (tx - this.pos.x) * k;
         this.pos.z += (tz - this.pos.z) * k;
+        const ground = G.world?.heightAt(this.pos.x, this.pos.z) ?? 0;
+        this.pos.y = G.player.flying ? G.player.pos.y + 0.85 : ground + (this.form === 'qpet' ? 0.05 : 0);
       }
     } else {
       this.form = 'normal';
-      const p = G.catgirl?.position?.() || { x: 0, z: 2 };
+      const p = G.catgirl?.position?.() || { x: 300, z: 298 };
       this.pos.x = p.x;
       this.pos.z = p.z;
+      this.pos.y = G.world?.heightAt(p.x, p.z) ?? 0;
     }
   },
 
@@ -42,6 +47,6 @@ export const companionSystem = {
   commandStay() { this.command = 'stay'; },
 
   snapshot() {
-    return { form: this.form, command: this.command, x: this.pos.x, z: this.pos.z };
+    return { form: this.form, command: this.command, x: this.pos.x, y: this.pos.y, z: this.pos.z };
   },
 };

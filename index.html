@@ -6,6 +6,14 @@
   <meta name="color-scheme" content="light dark">
   <title>Nekotabi</title>
   <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
 </head>
 <body>
   <canvas id="view" aria-label="world"></canvas>
@@ -19,6 +27,9 @@
       </div>
       <div class="clock" id="clock">--:--</div>
     </header>
+
+    <div id="hint" data-i18n="hint.observation"></div>
+    <div id="interact-prompt"></div>
 
     <section class="panel cat">
       <div class="row"><span data-i18n="hud.activity"></span><b id="cat-activity">--</b></div>
@@ -36,6 +47,7 @@
       <button id="request-walk" data-i18n="button.walk"></button>
       <button id="pet" data-i18n="button.pet"></button>
       <button id="pack" data-i18n="button.pack"></button>
+      <button id="unpack" data-i18n="button.unpack"></button>
       <button id="save" data-i18n="button.save"></button>
     </div>
 

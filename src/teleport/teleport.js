@@ -23,8 +23,18 @@ export const teleportSystem = {
   use(G, id) {
     const n = this.nodes.find((x) => x.id === id);
     if (!n || !n.unlocked) return false;
-    if (G.player) { G.player.pos.x = n.x; G.player.pos.z = n.z; }
-    if (G.companion) { G.companion.pos.x = n.x + 1; G.companion.pos.z = n.z + 1; }
+    if (G.player) {
+      G.player.pos.x = n.x;
+      G.player.pos.z = n.z;
+      G.player.pos.y = G.world?.heightAt(n.x, n.z) ?? 0;
+      G.player.flying = false;
+    }
+    if (G.companion) {
+      G.companion.pos.x = n.x + 1;
+      G.companion.pos.z = n.z + 1;
+      G.companion.pos.y = G.world?.heightAt(n.x + 1, n.z + 1) ?? 0;
+    }
+    G.log(G.t('log.teleport', { name: n.name }));
     return true;
   },
 

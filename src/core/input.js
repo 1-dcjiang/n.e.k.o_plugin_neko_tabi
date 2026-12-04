@@ -4,6 +4,9 @@ export function createInput() {
   const pressed = new Set();
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
+    if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+      if (!e.target?.closest?.('input, textarea, select')) e.preventDefault();
+    }
     keys.add(e.code);
     pressed.add(e.code);
   });

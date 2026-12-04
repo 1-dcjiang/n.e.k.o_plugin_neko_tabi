@@ -1,0 +1,4 @@
+# Keep third-party vendor files byte-identical; skip whitespace checks.
+vendor/** -whitespace
+assets/** -whitespace
+data/terrain.bin binary

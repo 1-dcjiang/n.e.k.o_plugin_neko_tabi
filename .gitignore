@@ -36,4 +36,5 @@ test-lab/
 _scratch/
 screenshots/
 captures/
+.terrain-bake-*/
 *.tmp

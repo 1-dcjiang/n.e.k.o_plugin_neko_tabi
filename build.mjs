@@ -11,7 +11,7 @@ fs.mkdirSync(out, { recursive: true });
 for (const item of ['index.html', 'styles.css', 'systems.manifest.json']) {
   fs.copyFileSync(path.join(root, item), path.join(out, item));
 }
-for (const item of ['src', 'data', 'locales']) {
+for (const item of ['src', 'data', 'locales', 'assets', 'vendor']) {
   fs.cpSync(path.join(root, item), path.join(out, item), { recursive: true });
 }
 console.log('built -> dist/');

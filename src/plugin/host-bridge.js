@@ -31,6 +31,12 @@ export function createMockHost(G) {
         case 'homestead.pack':
           G.homestead?.pack(G);
           return { ok: true };
+        case 'homestead.unpack': {
+          const home = G.world?.data?.home || { x: 300, z: 292 };
+          G.homestead?.unpack(G, home.x, home.z);
+          G.log(G.t('log.unpack'));
+          return { ok: true };
+        }
         case 'teleport.unlock':
           return { ok: G.teleport?.unlock(G, action.id) ?? false };
         case 'teleport.use':

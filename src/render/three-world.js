@@ -1,0 +1,727 @@
+// Three.js world slice: terrain, water, sky, props, avatars and wake particles.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
+
+const MODEL_IDS = {
+  house: 'bld_house_fantasy',
+  fence: 'bld_fence_picket',
+  lantern: 'bld_stone_lantern_white',
+  bench: 'prop_bench',
+  barrel: 'prop_barrel_small',
+  crate: 'prop_crate_big',
+  broom: 'prop_broom',
+  cat: 'ani_cat',
+  pine: 'tree_pine_1',
+  broadleaf: 'tree_broadleaf_1',
+  maple: 'tree_maple_1',
+  cherry: 'tree_cherry_2',
+  willow: 'tree_willow_1',
+  giant: 'tree_giant_ancient',
+  bush: 'plant_bush_1',
+  flower: 'plant_flower_2',
+  grass: 'plant_grass_1',
+};
+
+const MODELS = {
+  house: 'assets/models/structures/bld_house_fantasy.glb',
+  fence: 'assets/models/structures/bld_fence_picket.glb',
+  lantern: 'assets/models/structures/bld_stone_lantern_white.glb',
+  bench: 'assets/models/refined/prop_bench.glb',
+  barrel: 'assets/models/refined/prop_barrel_small.glb',
+  crate: 'assets/models/refined/prop_crate_big.glb',
+  broom: 'assets/models/props/prop_broom.glb',
+  cat: 'assets/models/refined/ani_cat.glb',
+  pine: 'assets/models/nature/trees/tree_pine_1.glb',
+  broadleaf: 'assets/models/nature/trees/tree_broadleaf_1.glb',
+  maple: 'assets/models/nature/trees/tree_maple_1.glb',
+  cherry: 'assets/models/nature/trees/tree_cherry_2.glb',
+  willow: 'assets/models/nature/trees/tree_willow_1.glb',
+  giant: 'assets/models/nature/trees/tree_giant_ancient.glb',
+  bush: 'assets/models/nature/plants/plant_bush_1.glb',
+  flower: 'assets/models/nature/plants/plant_flower_2.glb',
+  grass: 'assets/models/nature/plants/plant_grass_1.glb',
+};
+
+const SKY = {
+  night: { top: 0x111a33, bottom: 0x2b3b5b, fog: 0x1b2740, sun: 0x8ba2d6, hemi: 0.22 },
+  evening: { top: 0x7c8fbd, bottom: 0xf0b58f, fog: 0xd8a88c, sun: 0xffc58a, hemi: 0.75 },
+  morning: { top: 0xa9d6ee, bottom: 0xf4e8cf, fog: 0xcfe2e8, sun: 0xfff1cf, hemi: 1.15 },
+  forenoon: { top: 0x9fd0ec, bottom: 0xe8f2f4, fog: 0xcfe2e8, sun: 0xfff7df, hemi: 1.25 },
+  noon: { top: 0x9fd0ec, bottom: 0xe8f2f4, fog: 0xcfe2e8, sun: 0xffffff, hemi: 1.3 },
+  afternoon: { top: 0xa9d6ee, bottom: 0xe8f2f4, fog: 0xcfe2e8, sun: 0xfff0ce, hemi: 1.2 },
+};
+
+const _v = new THREE.Vector3();
+const _v2 = new THREE.Vector3();
+
+function randFactory(seed = 90210) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function makeCatgirl() {
+  const g = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({ color: 0xffe3d2, roughness: 0.8 });
+  const dress = new THREE.MeshStandardMaterial({ color: 0x6d5b8e, roughness: 0.75 });
+  const hair = new THREE.MeshStandardMaterial({ color: 0x3b3347, roughness: 0.9 });
+  const pink = new THREE.MeshStandardMaterial({ color: 0xf0a6bd, roughness: 0.8 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.58, 4, 10), dress);
+  body.position.y = 0.82;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), skin);
+  head.position.y = 1.48;
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), hair);
+  hairCap.position.y = 1.52;
+  const earL = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.24, 5), pink);
+  earL.position.set(-0.2, 1.72, 0);
+  earL.rotation.z = -0.2;
+  const earR = earL.clone();
+  earR.position.x = 0.2;
+  earR.rotation.z = 0.2;
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.8, 6), pink);
+  tail.position.set(0, 0.78, -0.3);
+  tail.rotation.x = 0.8;
+  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.34, 3, 6), skin);
+  legL.position.set(-0.15, 0.28, 0);
+  const legR = legL.clone();
+  legR.position.x = 0.15;
+  for (const m of [body, head, hairCap, earL, earR, tail, legL, legR]) {
+    m.castShadow = true;
+    m.receiveShadow = true;
+    g.add(m);
+  }
+  g.userData.tail = tail;
+  g.userData.head = head;
+  return g;
+}
+
+function makeOwner() {
+  const g = new THREE.Group();
+  const cloth = new THREE.MeshStandardMaterial({ color: 0x384863, roughness: 0.8 });
+  const skin = new THREE.MeshStandardMaterial({ color: 0xf1d0b5, roughness: 0.85 });
+  const hair = new THREE.MeshStandardMaterial({ color: 0x2d2a33, roughness: 0.9 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.33, 0.72, 4, 10), cloth);
+  body.position.y = 0.98;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 12), skin);
+  head.position.y = 1.66;
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), hair);
+  hairCap.position.y = 1.72;
+  const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.58, 1.15, 10, 1, true), cloth);
+  cloak.position.y = 0.78;
+  for (const m of [body, head, hairCap, cloak]) {
+    m.castShadow = true;
+    m.receiveShadow = true;
+    g.add(m);
+  }
+  const broom = new THREE.Group();
+  broom.position.set(0.28, 0.58, 0.08);
+  broom.rotation.z = -0.18;
+  g.add(broom);
+  g.userData.broom = broom;
+  return g;
+}
+
+class Wake {
+  constructor(scene) {
+    this.max = 420;
+    this.cursor = 0;
+    this.parts = Array.from({ length: this.max }, () => ({ life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, color: new THREE.Color() }));
+    this.positions = new Float32Array(this.max * 3);
+    this.colors = new Float32Array(this.max * 3);
+    this.geometry = new THREE.BufferGeometry();
+    this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
+    this.geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
+    this.material = new THREE.PointsMaterial({
+      size: 0.24, vertexColors: true, transparent: true, opacity: 0.9,
+      depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+    });
+    this.points = new THREE.Points(this.geometry, this.material);
+    this.points.frustumCulled = false;
+    scene.add(this.points);
+  }
+
+  spawn(x, y, z, color, power = 1) {
+    const p = this.parts[this.cursor];
+    this.cursor = (this.cursor + 1) % this.max;
+    p.life = 0.55 + Math.random() * 0.5;
+    p.maxLife = p.life;
+    p.x = x + (Math.random() - 0.5) * 0.4;
+    p.y = y + Math.random() * 0.25;
+    p.z = z + (Math.random() - 0.5) * 0.4;
+    p.vx = (Math.random() - 0.5) * 0.9 * power;
+    p.vy = (0.5 + Math.random() * 0.9) * power;
+    p.vz = (Math.random() - 0.5) * 0.9 * power;
+    p.color.setHex(color);
+  }
+
+  update(dt) {
+    for (let i = 0; i < this.max; i++) {
+      const p = this.parts[i];
+      const o = i * 3;
+      if (p.life > 0) {
+        p.life -= dt;
+        p.vy -= 1.6 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+        const k = Math.max(0, p.life / (p.maxLife || 1));
+        this.positions[o] = p.x;
+        this.positions[o + 1] = p.y;
+        this.positions[o + 2] = p.z;
+        this.colors[o] = p.color.r * k;
+        this.colors[o + 1] = p.color.g * k;
+        this.colors[o + 2] = p.color.b * k;
+      } else {
+        this.positions[o + 1] = -1000;
+        this.colors[o] = this.colors[o + 1] = this.colors[o + 2] = 0;
+      }
+    }
+    this.geometry.attributes.position.needsUpdate = true;
+    this.geometry.attributes.color.needsUpdate = true;
+  }
+}
+
+export const world3dSystem = {
+  name: 'world3d',
+  ready: false,
+  prompt: null,
+  elapsed: 0,
+
+  async init(G) {
+    this.G = G;
+    G.world3d = this;
+    try {
+      await this.setup(G);
+      this.ready = true;
+    } catch (err) {
+      G.reportError('world3d', err);
+    }
+  },
+
+  async setup(G) {
+    this.canvas = document.getElementById('view');
+    if (!this.canvas) throw new Error('missing canvas');
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0xa9d6ee);
+    this.scene.fog = new THREE.Fog(0xcfe2e8, 120, 620);
+    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1800);
+    this.camera.position.set(300, 50, 340);
+    this.scene.add(this.camera);
+
+    this.hemi = new THREE.HemisphereLight(0xcfe4ff, 0x516443, 1.15);
+    this.scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xfff3d6, 2.1);
+    this.sun.position.set(380, 460, 360);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.camera.near = 1;
+    this.sun.shadow.camera.far = 700;
+    this.sun.shadow.camera.left = -120;
+    this.sun.shadow.camera.right = 120;
+    this.sun.shadow.camera.top = 120;
+    this.sun.shadow.camera.bottom = -120;
+    this.sun.shadow.bias = -0.0004;
+    this.scene.add(this.sun);
+    this.scene.add(this.sun.target);
+
+    this.buildTerrain(G);
+    this.buildWater(G);
+    this.buildStars();
+    this.buildAvatars();
+    this.wake = new Wake(this.scene);
+    this.buildRain();
+    this.bindInput();
+    this.yaw = 0.7;
+    this.pitch = 0.38;
+    this.dist = 15;
+    this.camTarget = new THREE.Vector3(300, 36, 300);
+    this.lastPlayer = { x: G.player?.pos.x || 300, z: G.player?.pos.z || 314 };
+    this.homeGroup = new THREE.Group();
+    this.scene.add(this.homeGroup);
+    this.townGroup = new THREE.Group();
+    this.scene.add(this.townGroup);
+    this.nodeGroup = new THREE.Group();
+    this.scene.add(this.nodeGroup);
+
+    await this.loadModels(G);
+    this.placeHome(G);
+    this.placeTown(G);
+    this.placeVegetation(G);
+    this.placeNodes(G);
+    this.updateSky(G);
+  },
+
+  buildTerrain(G) {
+    const d = G.world?.data;
+    const heights = G.world?.heights;
+    if (!d || !heights) throw new Error('terrain data missing');
+    const w = d.width;
+    const h = d.height;
+    const pos = new Float32Array(w * h * 3);
+    const col = new Float32Array(w * h * 3);
+    const c = new THREE.Color();
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        const x = d.bounds.x0 + i * d.step;
+        const z = d.bounds.z0 + j * d.step;
+        const y = heights[j * w + i];
+        const o = (j * w + i) * 3;
+        pos[o] = x; pos[o + 1] = y; pos[o + 2] = z;
+        const hx = (heights[j * w + Math.min(w - 1, i + 1)] - heights[j * w + Math.max(0, i - 1)]) / (2 * d.step);
+        const hz = (heights[Math.min(h - 1, j + 1) * w + i] - heights[Math.max(0, j - 1) * w + i]) / (2 * d.step);
+        const slope = Math.hypot(hx, hz);
+        const region = G.world.regionAt(x, z);
+        if (y < 0.8) c.setHex(0xcdbb8b);
+        else if (y > 76) c.setHex(0xdde7ef);
+        else if (slope > 0.95) c.setHex(0x77746d);
+        else if (region.kind === 'forest') c.setHex(0x4e7c50);
+        else if (region.kind === 'meadow') c.setHex(0x83b966);
+        else if (region.kind === 'town') c.setHex(0x8f9366);
+        else c.setHex(0x6f9f62);
+        c.offsetHSL(0, 0, (Math.sin(x * 0.13) + Math.cos(z * 0.11)) * 0.025);
+        col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b;
+      }
+    }
+    const idx = new Uint32Array((w - 1) * (h - 1) * 6);
+    let k = 0;
+    for (let j = 0; j < h - 1; j++) {
+      for (let i = 0; i < w - 1; i++) {
+        const a = j * w + i;
+        const b = a + 1;
+        const c2 = a + w;
+        const d2 = c2 + 1;
+        idx[k++] = a; idx[k++] = c2; idx[k++] = b;
+        idx[k++] = b; idx[k++] = c2; idx[k++] = d2;
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.computeVertexNormals();
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    this.terrain = new THREE.Mesh(geo, mat);
+    this.terrain.receiveShadow = true;
+    this.scene.add(this.terrain);
+  },
+
+  buildWater(G) {
+    const d = G.world.data;
+    const geo = new THREE.PlaneGeometry(d.bounds.x1 - d.bounds.x0, d.bounds.z1 - d.bounds.z0);
+    geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshPhongMaterial({
+      color: 0x5ea9c7, transparent: true, opacity: 0.78, shininess: 90,
+      specular: 0xd7f4ff, depthWrite: false,
+    });
+    this.water = new THREE.Mesh(geo, mat);
+    this.water.position.set((d.bounds.x0 + d.bounds.x1) / 2, 0.08, (d.bounds.z0 + d.bounds.z1) / 2);
+    this.water.receiveShadow = true;
+    this.scene.add(this.water);
+  },
+
+  buildStars() {
+    const n = 500;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const e = 0.2 + Math.random() * 1.2;
+      const r = 900;
+      pos[i * 3] = Math.cos(a) * Math.cos(e) * r;
+      pos[i * 3 + 1] = Math.sin(e) * r;
+      pos[i * 3 + 2] = Math.sin(a) * Math.cos(e) * r;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.stars = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0.9, depthWrite: false, fog: false }));
+    this.stars.visible = false;
+    this.scene.add(this.stars);
+  },
+
+  buildAvatars() {
+    this.owner = makeOwner();
+    this.catgirl = makeCatgirl();
+    this.scene.add(this.owner, this.catgirl);
+    this.qpet = null;
+    this.qpetMixer = null;
+  },
+
+  buildRain() {
+    const n = 500;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 40;
+      pos[i * 3 + 1] = Math.random() * 24;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 40;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.rain = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xbfdcff, size: 0.12, transparent: true, opacity: 0.55, depthWrite: false }));
+    this.rain.visible = false;
+    this.scene.add(this.rain);
+  },
+
+  async loadModels(G) {
+    this.loader = new GLTFLoader();
+    this.manifest = {};
+    try {
+      const res = await fetch('assets/manifest.json');
+      if (res.ok) this.manifest = await res.json();
+    } catch { /* optional */ }
+    this.models = {};
+    const entries = Object.entries(MODELS);
+    const results = await Promise.allSettled(entries.map(async ([key, url]) => {
+      const gltf = await this.loader.loadAsync(url);
+      return { key, gltf };
+    }));
+    for (const r of results) {
+      if (r.status !== 'fulfilled') continue;
+      const { key, gltf } = r.value;
+      const meta = this.manifest[MODEL_IDS[key]] || {};
+      gltf.scene.traverse((o) => {
+        if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = true; }
+      });
+      this.models[key] = { scene: gltf.scene, animations: gltf.animations, scale: meta.scale || 1 };
+    }
+    if (this.models.cat) {
+      this.qpet = cloneSkeleton(this.models.cat.scene);
+      this.qpet.scale.setScalar(2.1);
+      this.qpet.visible = false;
+      this.qpet.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      this.scene.add(this.qpet);
+      this.qpetMixer = new THREE.AnimationMixer(this.qpet);
+      const idle = this.models.cat.animations.find((a) => /Idle/i.test(a.name));
+      if (idle) this.qpetMixer.clipAction(idle).play();
+    }
+    if (this.models.broom) {
+      const broom = this.models.broom.scene.clone(true);
+      broom.scale.setScalar(this.models.broom.scale || 1);
+      broom.rotation.x = Math.PI / 2;
+      this.owner.userData.broom.add(broom);
+    }
+  },
+
+  addClone(parent, key, x, y, z, scale = 1, rot = 0) {
+    const src = this.models[key];
+    if (!src) return null;
+    const obj = src.scene.clone(true);
+    obj.scale.setScalar(scale);
+    obj.position.set(x, y, z);
+    obj.rotation.y = rot;
+    parent.add(obj);
+    return obj;
+  },
+
+  placeHome(G) {
+    const h = G.world.data.home;
+    const y = G.world.heightAt(h.x, h.z);
+    const site = G.homestead?.site || h;
+    this.homeGroup.position.set(site.x, y, site.z);
+    const houseScale = (this.models.house?.scale || 1.9) * 1.05;
+    this.addClone(this.homeGroup, 'house', 0, 0, 0, houseScale, Math.PI);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      const fx = Math.cos(a) * 13;
+      const fz = Math.sin(a) * 13;
+      const fy = G.world.heightAt(site.x + fx, site.z + fz) - y;
+      const fence = this.addClone(this.homeGroup, 'fence', fx, fy, fz, this.models.fence?.scale || 1, -a + Math.PI / 2);
+      if (fence && i === 0) fence.visible = false;
+    }
+    this.addClone(this.homeGroup, 'bench', 5, G.world.heightAt(site.x + 5, site.z + 6) - y, 6, 0.6, 0.5);
+    this.addClone(this.homeGroup, 'lantern', -6, G.world.heightAt(site.x - 6, site.z + 6) - y, 6, 0.75, 0);
+    this.addClone(this.homeGroup, 'barrel', 8, G.world.heightAt(site.x + 8, site.z - 2) - y, -2, 0.7, 0.3);
+    this.addClone(this.homeGroup, 'crate', 7, G.world.heightAt(site.x + 7, site.z - 4) - y, -4, 1, 0.8);
+    this.addClone(this.homeGroup, 'barrel', 9, G.world.heightAt(site.x + 9, site.z - 4) - y, -4, 0.6, 1.2);
+    this.homeGroup.visible = !G.homestead?.packed;
+  },
+
+  placeTown(G) {
+    const t = G.world.data.regions.find((r) => r.kind === 'town') || { x: 205, z: -125 };
+    const y = G.world.heightAt(t.x, t.z);
+    const houses = [
+      [-14, 4, 1.3, 0.4], [8, -10, 1.1, 2.1], [14, 8, 1.2, -0.8],
+      [-4, -18, 1.0, 1.2], [-22, -8, 1.0, 2.7],
+    ];
+    for (const [dx, dz, s, rot] of houses) {
+      this.addClone(this.townGroup, 'house', dx, G.world.heightAt(t.x + dx, t.z + dz) - y, dz, (this.models.house?.scale || 1.9) * s, rot);
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      this.addClone(this.townGroup, 'lantern', Math.cos(a) * 9, G.world.heightAt(t.x + Math.cos(a) * 9, t.z + Math.sin(a) * 9) - y, Math.sin(a) * 9, 0.75, 0);
+    }
+    this.townGroup.position.set(t.x, y, t.z);
+  },
+
+  placeVegetation(G) {
+    const d = G.world.data;
+    const rand = randFactory(77123);
+    const treeKinds = ['pine', 'broadleaf', 'maple', 'cherry'];
+    const homes = G.world.data.home;
+    const town = d.regions.find((r) => r.kind === 'town');
+    const nodes = G.teleport?.nodes || [];
+    const isFree = (x, z, r = 0) => {
+      if (G.world.isWater(x, z)) return false;
+      if (Math.hypot(x - homes.x, z - homes.z) < 28 + r) return false;
+      if (town && Math.hypot(x - town.x, z - town.z) < 34 + r) return false;
+      return !nodes.some((n) => Math.hypot(x - n.x, z - n.z) < 8 + r);
+    };
+    for (let i = 0; i < 140; i++) {
+      const x = d.bounds.x0 + rand() * (d.bounds.x1 - d.bounds.x0);
+      const z = d.bounds.z0 + rand() * (d.bounds.z1 - d.bounds.z0);
+      if (!isFree(x, z, 2)) continue;
+      const region = G.world.regionAt(x, z);
+      const key = region.kind === 'forest' ? treeKinds[(rand() * treeKinds.length) | 0] : (rand() < 0.35 ? 'cherry' : 'broadleaf');
+      const s = 0.8 + rand() * 0.55;
+      this.addClone(this.scene, key, x, G.world.heightAt(x, z), z, s, rand() * Math.PI * 2);
+    }
+    const fx = d.regions.find((r) => r.kind === 'forest') || { x: 410, z: 205 };
+    this.addClone(this.scene, 'giant', fx.x, G.world.heightAt(fx.x, fx.z), fx.z, 0.9, 0.4);
+    this.addClone(this.scene, 'willow', 168, G.world.heightAt(168, 366), 366, 1.1, 0.8);
+    this.addClone(this.scene, 'willow', 142, G.world.heightAt(142, 374), 374, 0.95, 1.6);
+    for (let i = 0; i < 90; i++) {
+      const x = d.bounds.x0 + rand() * (d.bounds.x1 - d.bounds.x0);
+      const z = d.bounds.z0 + rand() * (d.bounds.z1 - d.bounds.z0);
+      if (!isFree(x, z, 1)) continue;
+      const region = G.world.regionAt(x, z);
+      if (region.kind !== 'meadow' && region.kind !== 'home') continue;
+      this.addClone(this.scene, 'flower', x, G.world.heightAt(x, z), z, 0.8 + rand() * 0.7, rand() * 6);
+    }
+    for (let i = 0; i < 150; i++) {
+      const x = d.bounds.x0 + rand() * (d.bounds.x1 - d.bounds.x0);
+      const z = d.bounds.z0 + rand() * (d.bounds.z1 - d.bounds.z0);
+      if (!isFree(x, z, 0.5) || G.world.isWater(x, z)) continue;
+      this.addClone(this.scene, rand() < 0.6 ? 'grass' : 'bush', x, G.world.heightAt(x, z), z, 0.8 + rand() * 0.6, rand() * 6);
+    }
+  },
+
+  placeNodes(G) {
+    const rings = [];
+    for (const node of G.teleport?.nodes || []) {
+      const y = G.world.heightAt(node.x, node.z);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(2.2, 0.12, 8, 32),
+        new THREE.MeshBasicMaterial({ color: node.unlocked ? 0x8ef0c9 : 0x5c6c74, transparent: true, opacity: 0.9 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(node.x, y + 0.18, node.z);
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.5, 5.5, 8, 1, true),
+        new THREE.MeshBasicMaterial({ color: node.unlocked ? 0x8ef0c9 : 0x5c6c74, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide })
+      );
+      beam.position.set(node.x, y + 2.8, node.z);
+      this.nodeGroup.add(ring, beam);
+      rings.push({ ring, beam, node });
+    }
+    this.rings = rings;
+  },
+
+  bindInput() {
+    let dragging = false;
+    let lx = 0;
+    let ly = 0;
+    this.canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lx = e.clientX;
+      ly = e.clientY;
+      this.canvas.setPointerCapture?.(e.pointerId);
+    });
+    this.canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      this.yaw -= (e.clientX - lx) * 0.005;
+      this.pitch = Math.max(-0.15, Math.min(1.15, this.pitch + (e.clientY - ly) * 0.004));
+      lx = e.clientX;
+      ly = e.clientY;
+    });
+    const up = () => { dragging = false; };
+    this.canvas.addEventListener('pointerup', up);
+    this.canvas.addEventListener('pointercancel', up);
+    this.canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      this.dist = Math.max(4, Math.min(42, this.dist + Math.sign(e.deltaY) * 1.6));
+    }, { passive: false });
+    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    window.addEventListener('resize', () => {
+      this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+      this.camera.aspect = window.innerWidth / window.innerHeight;
+      this.camera.updateProjectionMatrix();
+    });
+  },
+
+  update(G, dt) {
+    if (!this.ready) return;
+    this.elapsed += dt;
+    if (G.input?.take?.('Tab')) G.modes?.set(G.mode === 'observation' ? 'avatar' : 'observation');
+    if (G.mode === 'avatar') G.player.moveYaw = this.yaw;
+
+    this.updateCamera(G, dt);
+    this.updateAvatars(G, dt);
+    this.updateNodes(G, dt);
+    this.updateHome(G);
+    this.updateWake(G, dt);
+    this.updateSky(G);
+    this.updateRain(G, dt);
+    this.updateInteraction(G);
+    this.qpetMixer?.update(dt);
+  },
+
+  render(G) {
+    if (!this.ready) return;
+    this.renderer.render(this.scene, this.camera);
+  },
+
+  updateCamera(G, dt) {
+    const target = G.mode === 'avatar' ? G.player?.pos : G.companion?.pos;
+    if (!target) return;
+    const ty = (target.y ?? G.world?.heightAt(target.x, target.z) ?? 0) + (G.mode === 'avatar' ? 1.35 : 1.0);
+    _v.set(target.x, ty, target.z);
+    const k = 1 - Math.exp(-8 * dt);
+    this.camTarget.lerp(_v, k);
+    const cp = Math.cos(this.pitch);
+    this.camera.position.set(
+      this.camTarget.x + Math.sin(this.yaw) * cp * this.dist,
+      this.camTarget.y + Math.sin(this.pitch) * this.dist + 1.2,
+      this.camTarget.z + Math.cos(this.yaw) * cp * this.dist
+    );
+    const floor = (G.world?.heightAt(this.camera.position.x, this.camera.position.z) ?? 0) + 1.1;
+    if (this.camera.position.y < floor) this.camera.position.y = floor;
+    this.camera.lookAt(this.camTarget);
+    this.sun.position.set(this.camTarget.x + 160, this.camTarget.y + 260, this.camTarget.z + 120);
+    this.sun.target.position.copy(this.camTarget);
+    this.sun.target.updateMatrixWorld();
+  },
+
+  updateAvatars(G, dt) {
+    const p = G.player?.pos;
+    if (p) {
+      this.owner.position.set(p.x, p.y, p.z);
+      this.owner.rotation.y = G.player.yaw;
+      this.owner.visible = G.mode === 'avatar';
+      const flying = !!G.player.flying;
+      this.owner.userData.broom.visible = flying;
+      if (flying) this.owner.position.y += Math.sin(this.elapsed * 3) * 0.08;
+    }
+    const c = G.companion?.pos;
+    if (c) {
+      const q = G.companion?.form === 'qpet';
+      const qReady = !!this.qpet;
+      this.catgirl.visible = !q || !qReady;
+      this.catgirl.scale.setScalar(q && !qReady ? 0.62 : 1);
+      this.catgirl.position.set(c.x, (c.y ?? G.world.heightAt(c.x, c.z)) + 0.02, c.z);
+      this.catgirl.rotation.y = G.mode === 'avatar' && p ? Math.atan2(p.x - c.x, p.z - c.z) : this.catgirl.rotation.y;
+      this.catgirl.userData.tail.rotation.z = Math.sin(this.elapsed * 2.2) * 0.18;
+      this.catgirl.position.y += Math.sin(this.elapsed * 2.4) * 0.025;
+      if (this.qpet) {
+        this.qpet.visible = q;
+        this.qpet.position.set(c.x, (c.y ?? G.world.heightAt(c.x, c.z)) + 0.02, c.z);
+        this.qpet.rotation.y = G.mode === 'avatar' && p ? Math.atan2(p.x - c.x, p.z - c.z) : this.catgirl.rotation.y;
+      }
+    }
+  },
+
+  updateNodes(G, dt) {
+    for (const r of this.rings || []) {
+      r.ring.rotation.z += dt * (r.node.unlocked ? 1.2 : 0.35);
+      r.beam.material.opacity = r.node.unlocked ? 0.16 + Math.sin(this.elapsed * 2) * 0.05 : 0.1;
+      const unlocked = !!r.node.unlocked;
+      r.ring.material.color.setHex(unlocked ? 0x8ef0c9 : 0x5c6c74);
+      r.beam.material.color.setHex(unlocked ? 0x8ef0c9 : 0x5c6c74);
+    }
+  },
+
+  updateHome(G) {
+    if (!G.homestead) return;
+    this.homeGroup.visible = !G.homestead.packed;
+    if (!G.homestead.packed) {
+      const s = G.homestead.site;
+      const y = G.world.heightAt(s.x, s.z);
+      this.homeGroup.position.set(s.x, y, s.z);
+    }
+  },
+
+  updateWake(G, dt) {
+    const p = G.player?.pos;
+    if (!p) return;
+    const dx = p.x - this.lastPlayer.x;
+    const dz = p.z - this.lastPlayer.z;
+    this.lastPlayer.x = p.x;
+    this.lastPlayer.z = p.z;
+    const speed = Math.hypot(dx, dz) / Math.max(dt, 0.001);
+    const ground = G.world.heightAt(p.x, p.z);
+    if (G.player.flying && p.y - ground < 8 && speed > 3) {
+      const surface = G.world.surfaceAt(p.x, p.z);
+      const color = surface === 'water' ? 0xbff2ff : surface === 'meadow' ? 0xffd0e6 : 0x9fe38a;
+      const power = Math.min(2.2, 0.8 + speed / 20);
+      const backX = p.x - (dx / Math.max(speed, 0.001)) * 1.2;
+      const backZ = p.z - (dz / Math.max(speed, 0.001)) * 1.2;
+      this.wake.spawn(backX, ground + 0.2, backZ, color, power);
+      if (G.input.isDown('ShiftLeft') && speed > 16) this.wake.spawn(backX, ground + 0.35, backZ, 0xffdd88, 1.4);
+    }
+    this.wake.update(dt);
+  },
+
+  updateSky(G) {
+    const band = G.time?.band || 'afternoon';
+    const s = SKY[band] || SKY.afternoon;
+    this.scene.background.setHex(s.top);
+    this.scene.fog.color.setHex(s.fog);
+    this.hemi.intensity = s.hemi;
+    this.sun.color.setHex(s.sun);
+    this.sun.intensity = band === 'night' ? 0.35 : 2.1;
+    this.stars.visible = band === 'night';
+    if (this.stars.visible) this.stars.rotation.y += 0.0002;
+  },
+
+  updateRain(G, dt) {
+    const raining = G.time?.weather === 'rain';
+    this.rain.visible = raining;
+    if (!raining) return;
+    this.rain.position.set(this.camTarget.x, this.camTarget.y + 10, this.camTarget.z);
+    const pos = this.rain.geometry.attributes.position.array;
+    for (let i = 0; i < pos.length; i += 3) {
+      pos[i + 1] -= dt * 18;
+      if (pos[i + 1] < -2) pos[i + 1] = 24;
+    }
+    this.rain.geometry.attributes.position.needsUpdate = true;
+  },
+
+  updateInteraction(G) {
+    if (G.mode !== 'avatar') { this.prompt = null; this._promptKey = null; return; }
+    const p = G.player?.pos;
+    if (!p) return;
+    let best = null;
+    let bestD = 6;
+    for (const n of G.teleport?.nodes || []) {
+      const d = Math.hypot(p.x - n.x, p.z - n.z);
+      if (d < bestD) { bestD = d; best = n; }
+    }
+    if (best) {
+      const key = `${best.id}:${best.unlocked ? 1 : 0}`;
+      if (this._promptKey !== key) {
+        this._promptKey = key;
+        this.prompt = G.t(best.unlocked ? 'interact.use' : 'interact.unlock', { name: best.name });
+      }
+      if (G.input.take('KeyE')) {
+        if (best.unlocked) G.teleport.use(G, best.id);
+        else G.teleport.unlock(G, best.id);
+      }
+      return;
+    }
+    this._promptKey = null;
+    this.prompt = null;
+    if (G.input.take('KeyE')) {
+      const home = G.world.data.home;
+      if (Math.hypot(p.x - home.x, p.z - home.z) < 18) G.log(G.t('log.homeNear'));
+    }
+  },
+};

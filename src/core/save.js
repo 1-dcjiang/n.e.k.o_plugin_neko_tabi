@@ -1,16 +1,16 @@
 // Versioned save data and localStorage persistence.
-const SAVE_KEY = 'nekotabi.save.v1';
-const VERSION = 1;
+const SAVE_KEY = 'nekotabi.save.v2';
+const VERSION = 2;
 
 export function defaultSave() {
   return {
     version: VERSION,
     mode: 'observation',
     time: { day: 1, secondsOfDay: 8 * 3600, weather: 'sunny', weatherUntil: 0 },
-    owner: { x: 2, z: 6, yaw: 0, flying: false },
+    owner: { x: 300, z: 314, yaw: 0, flying: false },
     catgirl: null,
     teleport: { unlocked: ['home_gate'] },
-    homestead: { packed: true, site: { x: 0, z: 0, yaw: 0 }, shellId: 'starter' },
+    homestead: { packed: false, site: { x: 300, z: 292, yaw: 0 }, shellId: 'starter' },
     economy: { coins: 30, inventory: {} },
     settings: { timeScale: 1 },
   };

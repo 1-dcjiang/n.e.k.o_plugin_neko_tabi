@@ -14,6 +14,8 @@ export const uiSystem = {
       catNeeds: document.getElementById('cat-needs'),
       owner: document.getElementById('owner-status'),
       log: document.getElementById('log-list'),
+      hint: document.getElementById('hint'),
+      prompt: document.getElementById('interact-prompt'),
       obs: document.getElementById('mode-observation'),
       ava: document.getElementById('mode-avatar'),
     };
@@ -40,6 +42,9 @@ export const uiSystem = {
     });
     document.getElementById('pack')?.addEventListener('click', () => {
       G.host?.dispatch({ type: 'homestead.pack' });
+    });
+    document.getElementById('unpack')?.addEventListener('click', () => {
+      G.host?.dispatch({ type: 'homestead.unpack' });
     });
     document.getElementById('save')?.addEventListener('click', async () => {
       await G.host?.dispatch({ type: 'save' });
@@ -76,5 +81,12 @@ export const uiSystem = {
       : G.t('hud.invisible');
     this.el.obs?.classList.toggle('on', G.mode === 'observation');
     this.el.ava?.classList.toggle('on', G.mode === 'avatar');
+    const hintKey = G.mode === 'avatar' ? (G.player?.flying ? 'hint.fly' : 'hint.avatar') : 'hint.observation';
+    if (this.el.hint) this.el.hint.textContent = G.t(hintKey);
+    const prompt = G.world3d?.prompt || '';
+    if (this.el.prompt) {
+      this.el.prompt.textContent = prompt;
+      this.el.prompt.classList.toggle('on', !!prompt);
+    }
   },
 };

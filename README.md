@@ -6,7 +6,15 @@
 
 ## 当前状态
 
-**文档阶段。** 还没有开始写游戏代码；所有实现必须以本目录的文档为准，讨论定稿后再动手。
+**可运行的大世界切片。** 已接入 Three.js 地形、水面、天空、房屋、树木花草、主人与猫娘占位模型、扫帚飞行、低空尾迹、传送法阵和可打包小屋。猫娘 AI、建造、城镇经济仍是接口骨架，后续按文档切片推进。
+
+本地运行：
+
+```text
+python tools/dev_server.py --port 5190
+```
+
+打开 `http://127.0.0.1:5190/`。观察模式拖动鼠标环视；Tab 切换化身；WASD 移动；F 骑扫帚；Space/C 升降；E 靠近法阵解锁或传送。
 
 ## 一句话玩法
 
@@ -29,11 +37,13 @@
 ## 目录
 
 ```text
-Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正式测试
+Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正式测试、运行时资产
   docs/                    ← 设计与开发文档
-  src/                     ← 游戏源码（后续创建）
+  src/                     ← 游戏源码
   tests/                   ← 正式测试（后续创建）
-  assets/                  ← 运行时资产清单与必要的小文件（后续创建）
+  assets/                  ← 运行时资产与 manifest
+  data/                    ← 世界切片、活动、传送与商店数据
+  vendor/                  ← Three.js 与 GLTFLoader（保留 MIT）
 ```
 
 素材源文件、一次性测试、截图、实验脚本放在外层工作区（路径由本地环境决定，不写进代码或文档）：
@@ -61,6 +71,8 @@ Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正�
 | [docs/07-ASSETS-LICENSING.md](docs/07-ASSETS-LICENSING.md) | 代码/素材许可、IP 隔离、导入与署名 |
 | [docs/08-ROADMAP.md](docs/08-ROADMAP.md) | 阶段、里程碑、交付物 |
 | [docs/09-QA-RISKS.md](docs/09-QA-RISKS.md) | 验收、性能预算、风险 |
+| [docs/10-GAMEPLAY-EXPANSION.md](docs/10-GAMEPLAY-EXPANSION.md) | 大世界切片、猫娘生活、家园、城镇与旅行扩展 |
+| [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) | 作者署名、分支、提交、推送与令牌安全 |
 | [docs/DEVELOPMENT-REQUIREMENTS.md](docs/DEVELOPMENT-REQUIREMENTS.md) | 开发要求、仓库纪律、测试与提交规则 |
 | [AGENTS.md](AGENTS.md) | 给 AI 协作者的紧凑规则 |
 
@@ -72,15 +84,17 @@ Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正�
 
 ## 许可
 
-新项目代码的许可证待定（建议 Apache-2.0，待确认）。引用的第三方代码与素材按各自许可保留声明：
+新项目代码采用 Apache-2.0。引用的第三方代码与素材按各自许可保留声明：
 
-- majo 代码 MIT；其素材多数 CC0，部分 CC-BY；角色模型、角色立绘不使用；配乐与部分生成贴图待确认或替换。
-- 不包含《魔女之旅》的角色、地名、剧情、标题或未授权素材。
+- majo 代码 MIT；作者已同意使用现有地图与项目素材扩展玩法；CC0/CC-BY 逐项署名。
+- 角色模型、角色立绘、角色衣装卡、原作字标与《魔女之旅》IP 继续排除。
+- 18 段原创配乐与非角色生成贴图在授权范围内使用，保留曲名/作者/来源。
 
 完整规则见 [docs/07-ASSETS-LICENSING.md](docs/07-ASSETS-LICENSING.md)。
 
 ## 下一步
 
-1. 评审并冻结 `docs/` 文档。
-2. 按 `docs/08-ROADMAP.md` 的 Phase 0 建工程骨架、插件桥接接口与参考项目审计。
-3. 未经明确批准，不开始写游戏代码。
+1. 浏览器实机验收 3D 切片，修资源/相机/碰撞问题。
+2. 接猫娘生活扩展与共同活动，补家具摆放、菜地与院子。
+3. 接灯镇商店、货币、房产与猫娘自主购物。
+4. 持续补测试、素材审计和性能预算；提交前按 `docs/GIT-WORKFLOW.md` 检查。

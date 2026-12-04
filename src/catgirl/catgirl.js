@@ -1,14 +1,14 @@
 // Catgirl needs, mood, ideas and autonomous activity choice.
 const NEED_KEYS = ['hunger', 'energy', 'mood', 'hygiene', 'social'];
 const LOCATIONS = {
-  home_kitchen: { x: 6, z: -2 },
-  home_living: { x: 0, z: 2 },
-  home_bed: { x: -5, z: -1 },
-  home_bath: { x: 6, z: 4 },
-  yard: { x: 0, z: 12 },
-  meadow: { x: 70, z: -45 },
-  lake: { x: -75, z: 55 },
-  shop: { x: 140, z: 15 },
+  home_kitchen: { x: 305, z: 292 },
+  home_living: { x: 300, z: 298 },
+  home_bed: { x: 295, z: 290 },
+  home_bath: { x: 308, z: 286 },
+  yard: { x: 300, z: 306 },
+  meadow: { x: 210, z: 280 },
+  lake: { x: 180, z: 376 },
+  shop: { x: 205, z: -110 },
 };
 
 export const catgirlSystem = {

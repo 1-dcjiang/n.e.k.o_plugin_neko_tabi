@@ -1,0 +1,350 @@
+{
+  "tree_pine_1": {
+    "file": "models/nature/trees/tree_pine_1.glb",
+    "type": "model",
+    "license": "CC0",
+    "author": "Kay Lousberg (KayKit)",
+    "source": "KayKit Forest Nature Pack 1.0 FREE, https://kaylousberg.itch.io/kaykit-forest",
+    "scale": 1,
+    "size": [
+      3.04,
+      8,
+      3.04
+    ],
+    "tris": 404,
+    "materials": [
+      "trunk",
+      "leaves"
+    ],
+    "clips": [],
+    "notes": "stacked-cone fir. Staged in metres, y-up, base on y=0 (trees/willows: trunk at x/z origin; others bbox-centred). Colour class materials carry COLOR_0 grey shading ramp: set material.color to re-colour."
+  },
+  "tree_broadleaf_1": {
+    "file": "models/nature/trees/tree_broadleaf_1.glb",
+    "type": "model",
+    "license": "CC0",
+    "author": "Kay Lousberg (KayKit)",
+    "source": "KayKit Forest Nature Pack 1.0 FREE, https://kaylousberg.itch.io/kaykit-forest",
+    "scale": 1,
+    "size": [
+      5.35,
+      7,
+      5.47
+    ],
+    "tris": 530,
+    "materials": [
+      "trunk",
+      "leaves"
+    ],
+    "clips": [],
+    "notes": "round toon canopy, side puff. Staged in metres, y-up, base on y=0 (trees/willows: trunk at x/z origin; others bbox-centred). Colour class materials carry COLOR_0 grey shading ramp: set material.color to re-colour."
+  },
+  "tree_maple_1": {
+    "file": "models/nature/trees/tree_maple_1.glb",
+    "type": "model",
+    "license": "CC-BY 3.0",
+    "author": "Poly by Google",
+    "source": "Poly Pizza (Poly by Google, CC-BY 3.0), https://poly.pizza/m/8OfF21t6NMa",
+    "scale": 1,
+    "size": [
+      10.78,
+      9,
+      6.6
+    ],
+    "tris": 1096,
+    "materials": [
+      "trunk",
+      "leaves"
+    ],
+    "clips": [],
+    "notes": "Poly by Google \"Maple tree\" (CC-BY), red leaves / brown trunk split by hue; rotate / recolour per land. Staged in metres, y-up, base on y=0 (trees/willows: trunk at x/z origin; others bbox-centred). Colour class materials carry COLOR_0 grey shading ramp: set material.color to re-colour."
+  },
+  "tree_cherry_2": {
+    "file": "models/nature/trees/tree_cherry_2.glb",
+    "type": "model",
+    "license": "CC0",
+    "author": "Kay Lousberg (KayKit)",
+    "source": "KayKit Forest Nature Pack 1.0 FREE, https://kaylousberg.itch.io/kaykit-forest",
+    "scale": 1,
+    "size": [
+      5.29,
+      6,
+      5.29
+    ],
+    "tris": 978,
+    "materials": [
+      "trunk",
+      "leaves"
+    ],
+    "clips": [],
+    "notes": "flat umbrella crown recoloured pink (sakura / niwaki look). Staged in metres, y-up, base on y=0 (trees/willows: trunk at x/z origin; others bbox-centred). Colour class materials carry COLOR_0 grey shading ramp: set material.color to re-colour."
+  },
+  "tree_willow_1": {
+    "file": "models/nature/trees/tree_willow_1.glb",
+    "type": "model",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "Quaternius Ultimate Nature Pack, https://quaternius.com/packs/ultimatenature.html",
+    "scale": 1,
+    "size": [
+      3.92,
+      7,
+      5.91
+    ],
+    "tris": 1044,
+    "materials": [
+      "trunk",
+      "leaves_dark"
+    ],
+    "clips": [],
+    "notes": "weeping willow, drooping crown. Staged in metres, y-up, base on y=0 (trees/willows: trunk at x/z origin; others bbox-centred). Colour class materials carry COLOR_0 grey shading ramp: set material.color to re-colour."
+  },
+  "tree_giant_ancient": {
+    "file": "models/nature/trees/tree_giant_ancient.glb",
+    "type": "model",
+    "license": "CC0",
+    "author": "Kay Lousberg (KayKit)",
+    "source": "KayKit Forest Nature Pack 1.0 FREE, https://kaylousberg.itch.io/kaykit-forest",
+    "scale": 1,
+    "size": [
+      21.39,
+      22,
+      17.57
+    ],
+    "tris": 1748,
+    "materials": [
+      "trunk",
+      "leaves"
+    ],
+    "clips": [],
+    "notes": "gnarled multi-tier canopy; place sparingly as the giant ancient tree (22 m). Staged in metres, y-up, base on y=0 (trees/willows: trunk at x/z origin; others bbox-centred). Colour class materials carry COLOR_0 grey shading ramp: set material.color to re-colour."
+  },
+  "plant_bush_1": {
+    "file": "models/nature/plants/plant_bush_1.glb",
+    "type": "model",
+    "license": "CC0",
+    "author": "Kay Lousberg (KayKit)",
+    "source": "KayKit Forest Nature Pack 1.0 FREE, https://kaylousberg.itch.io/kaykit-forest",
+    "scale": 1,
+    "size": [
+      1.8,
+      1.14,
+      1.8
+    ],
+    "tris": 168,
+    "materials": [
+      "leaves"
+    ],
+    "clips": [],
+    "notes": "low round bush. Staged in metres, y-up, base on y=0 (trees/willows: trunk at x/z origin; others bbox-centred). Colour class materials carry COLOR_0 grey shading ramp: set material.color to re-colour."
+  },
+  "plant_flower_2": {
+    "file": "models/nature/plants/plant_flower_2.glb",
+    "type": "model",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "Quaternius Ultimate Crops Pack, https://quaternius.com/packs/ultimatecrops.html",
+    "scale": 1,
+    "size": [
+      0.28,
+      0.79,
+      0.28
+    ],
+    "tris": 184,
+    "materials": [
+      "petal",
+      "stem"
+    ],
+    "clips": [],
+    "notes": "tall blue flower (petal + stem). Staged in metres, y-up, base on y=0 (trees/willows: trunk at x/z origin; others bbox-centred). Colour class materials carry COLOR_0 grey shading ramp: set material.color to re-colour."
+  },
+  "plant_grass_1": {
+    "file": "models/nature/plants/plant_grass_1.glb",
+    "type": "model",
+    "license": "CC0",
+    "author": "Kay Lousberg (KayKit)",
+    "source": "KayKit Forest Nature Pack 1.0 FREE, https://kaylousberg.itch.io/kaykit-forest",
+    "scale": 1,
+    "size": [
+      0.4,
+      0.9,
+      0.39
+    ],
+    "tris": 132,
+    "materials": [
+      "leaves"
+    ],
+    "clips": [],
+    "notes": "tall grass tuft. Staged in metres, y-up, base on y=0 (trees/willows: trunk at x/z origin; others bbox-centred). Colour class materials carry COLOR_0 grey shading ramp: set material.color to re-colour."
+  },
+  "bld_house_fantasy": {
+    "type": "model",
+    "file": "models/structures/bld_house_fantasy.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Fantasy House — https://poly.pizza/m/BH2XHWUNmF",
+    "scale": 1.9174,
+    "size": [
+      4.111,
+      6.5,
+      5.098
+    ],
+    "tris": 5758,
+    "materials": [
+      "Wood",
+      "Wood_Side",
+      "Plaster",
+      "Wood_Light",
+      "Windows",
+      "RoofTiles",
+      "Stone_Light",
+      "Stone_Dark"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~4.11 x 6.50 x 5.10 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load. half-timbered house, teal roof"
+  },
+  "bld_fence_picket": {
+    "type": "model",
+    "file": "models/structures/bld_fence_picket.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Fence — https://poly.pizza/m/U7g0Wxpt63",
+    "scale": 0.50933,
+    "size": [
+      3,
+      0.598,
+      0.084
+    ],
+    "tris": 324,
+    "materials": [
+      "Brown"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~3.00 x 0.60 x 0.08 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "bld_stone_lantern_white": {
+    "type": "model",
+    "file": "models/structures/bld_stone_lantern_white.glb",
+    "license": "CC-BY-3.0",
+    "author": "Flopsi",
+    "source": "poly.pizza Japanese Stone Lamp — https://poly.pizza/m/5gZfOZIW92k",
+    "attribution": "\"Japanese Stone Lamp\" by Flopsi (https://poly.pizza/m/5gZfOZIW92k), licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)",
+    "scale": 0.72442,
+    "size": [
+      0.668,
+      2.2,
+      0.647
+    ],
+    "tris": 432,
+    "materials": [
+      "mat21"
+    ],
+    "clips": [],
+    "notes": "material: stone; real-world size ~0.67 x 2.20 x 0.65 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "prop_bench": {
+    "type": "model",
+    "file": "models/refined/prop_bench.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "Quaternius Fantasy Props MegaKit — https://quaternius.com/packs/fantasypropsmegakit.html",
+    "scale": 0.57623,
+    "size": [
+      1.6,
+      0.307,
+      0.308
+    ],
+    "tris": 1616,
+    "materials": [
+      "MI_Trim_Furniture",
+      "MI_Trim_Metal"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~1.60 x 0.31 x 0.31 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "prop_broom": {
+    "type": "model",
+    "file": "models/props/prop_broom.glb",
+    "license": "CC0",
+    "author": "Kay Lousberg (KayKit)",
+    "source": "KayKit Mystery Monthly Series 5 — https://kaylousberg.itch.io/",
+    "scale": 0.60388,
+    "size": [
+      0.313,
+      1.5,
+      0.294
+    ],
+    "tris": 640,
+    "materials": [
+      "witch"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~0.31 x 1.50 x 0.29 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load. Pack is paid on itch.io but its page states CC0; free to use/redistribute."
+  },
+  "prop_barrel_small": {
+    "type": "model",
+    "file": "models/refined/prop_barrel_small.glb",
+    "license": "CC0",
+    "author": "Kay Lousberg (KayKit)",
+    "source": "KayKit Dungeon Remastered — https://kaylousberg.itch.io/kaykit-dungeon-remastered",
+    "scale": 0.68785,
+    "size": [
+      0.689,
+      0.7,
+      0.689
+    ],
+    "tris": 3312,
+    "materials": [
+      "texture"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~0.69 x 0.70 x 0.69 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "prop_crate_big": {
+    "type": "model",
+    "file": "models/refined/prop_crate_big.glb",
+    "license": "CC0",
+    "author": "Kay Lousberg (KayKit)",
+    "source": "KayKit Medieval Hexagon Pack — https://kaylousberg.itch.io/kaykit-medieval-hexagon",
+    "scale": 4.28571,
+    "size": [
+      0.9,
+      0.9,
+      0.9
+    ],
+    "tris": 2112,
+    "materials": [
+      "hexagons_medieval"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~0.90 x 0.90 x 0.90 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "ani_cat": {
+    "file": "models/refined/ani_cat.glb",
+    "type": "model",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza (Quaternius, CC0 1.0) https://poly.pizza/m/qKICY6xla2",
+    "scale": 1,
+    "size": [
+      0.304,
+      0.432,
+      0.5
+    ],
+    "tris": 2448,
+    "materials": [
+      "AtlasMaterial"
+    ],
+    "clips": [
+      "AnimalArmature|AnimalArmature|AnimalArmature|Death",
+      "AnimalArmature|AnimalArmature|AnimalArmature|Headbutt",
+      "AnimalArmature|AnimalArmature|AnimalArmature|Idle",
+      "AnimalArmature|AnimalArmature|AnimalArmature|Idle_Eating",
+      "AnimalArmature|AnimalArmature|AnimalArmature|Jump_Loop",
+      "AnimalArmature|AnimalArmature|AnimalArmature|Jump_Start",
+      "AnimalArmature|AnimalArmature|AnimalArmature|Run",
+      "AnimalArmature|AnimalArmature|AnimalArmature|Walk"
+    ],
+    "notes": "Scale already baked into a wrapper node Root (model is in metres, grounded, centred). Clip names are matched by clip-name substring, e.g. 'Idle' (full names in clips[]). Clip use: idle=Idle, move=Run, attack=Headbutt, death=Death."
+  }
+}

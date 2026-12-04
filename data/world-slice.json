@@ -1,0 +1,92 @@
+{
+  "id": "lake-meadow",
+  "bounds": {
+    "x0": -500,
+    "z0": -300,
+    "x1": 900,
+    "z1": 650
+  },
+  "step": 4,
+  "width": 351,
+  "height": 239,
+  "minHeight": -2.4000000953674316,
+  "maxHeight": 96.43216705322266,
+  "spawn": {
+    "x": 300,
+    "z": 314,
+    "yaw": 0
+  },
+  "home": {
+    "x": 300,
+    "z": 292,
+    "yaw": 0
+  },
+  "regions": [
+    {
+      "id": "home",
+      "name": "家",
+      "x": 300,
+      "z": 292,
+      "r": 70,
+      "kind": "home"
+    },
+    {
+      "id": "meadow",
+      "name": "花甸",
+      "x": 170,
+      "z": 285,
+      "r": 92,
+      "kind": "meadow"
+    },
+    {
+      "id": "lake",
+      "name": "镜湖",
+      "x": 120,
+      "z": 410,
+      "r": 185,
+      "kind": "water"
+    },
+    {
+      "id": "glowwood",
+      "name": "萤木林",
+      "x": 410,
+      "z": 205,
+      "r": 105,
+      "kind": "forest"
+    },
+    {
+      "id": "town",
+      "name": "灯镇",
+      "x": 205,
+      "z": -125,
+      "r": 80,
+      "kind": "town"
+    }
+  ],
+  "teleports": [
+    {
+      "id": "home_gate",
+      "name": "家门口",
+      "x": 312,
+      "z": 312
+    },
+    {
+      "id": "meadow_stone",
+      "name": "草甸石",
+      "x": 210,
+      "z": 280
+    },
+    {
+      "id": "lake_dock",
+      "name": "湖岸木台",
+      "x": 180,
+      "z": 380
+    },
+    {
+      "id": "town_gate",
+      "name": "镇口",
+      "x": 205,
+      "z": -110
+    }
+  ]
+}

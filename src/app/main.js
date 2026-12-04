@@ -32,7 +32,10 @@ async function boot() {
     setTimeout(() => bootEl.remove(), 500);
   }
 
-  startLoop(G, draw);
+  startLoop(G, (game) => {
+    if (game.world3d?.ready) game.world3d.render(game);
+    else draw(game);
+  });
   setInterval(() => saveGame(G), 20000);
   window.addEventListener('beforeunload', () => saveGame(G));
   window.NEKOTABI = G;

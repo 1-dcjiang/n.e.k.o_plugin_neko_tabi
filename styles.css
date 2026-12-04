@@ -18,6 +18,9 @@ body { font: 13px/1.5 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
 button { pointer-events: auto; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; cursor: pointer; backdrop-filter: blur(8px); }
 button.on { background: var(--ink); color: #fff; }
 .clock { margin-left: auto; font-variant-numeric: tabular-nums; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+#hint { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); pointer-events: none; color: var(--ink); background: rgba(255, 250, 242, .58); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; backdrop-filter: blur(6px); white-space: nowrap; }
+#interact-prompt { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); pointer-events: none; color: #fff; background: rgba(44, 42, 54, .72); border-radius: 999px; padding: 5px 14px; backdrop-filter: blur(6px); white-space: nowrap; opacity: 0; transition: opacity .15s; }
+#interact-prompt.on { opacity: 1; }
 .panel { pointer-events: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; backdrop-filter: blur(10px); align-self: start; }
 .cat { grid-column: 1; }
 .owner { grid-column: 3; }
