@@ -24,7 +24,6 @@ const MODEL_IDS = {
   crate: 'prop_crate_big',
   broom: 'prop_broom',
   cat: 'ani_cat',
-  catgirl: 'catgirl',
   pine: 'tree_pine_1',
   broadleaf: 'tree_broadleaf_1',
   maple: 'tree_maple_1',
@@ -57,7 +56,6 @@ const MODELS = {
   crate: 'assets/models/refined/prop_crate_big.glb',
   broom: 'assets/models/props/prop_broom.glb',
   cat: 'assets/models/refined/ani_cat.glb',
-  catgirl: 'assets/models/characters/catgirl.glb',
   pine: 'assets/models/nature/trees/tree_pine_1.glb',
   broadleaf: 'assets/models/nature/trees/tree_broadleaf_1.glb',
   maple: 'assets/models/nature/trees/tree_maple_1.glb',
@@ -300,6 +298,7 @@ export const world3dSystem = {
     this.scene.add(this.nodeGroup);
 
     await this.loadModels(G);
+    await this.loadCatgirlSprite(G);
     this.placeHome(G);
     this.placeMarket(G);
     this.placeTown(G);
@@ -550,21 +549,6 @@ export const world3dSystem = {
       const idle = this.models.cat.animations.find((a) => /Idle/i.test(a.name));
       if (idle) this.qpetMixer.clipAction(idle).play();
     }
-    if (this.models.catgirl) {
-      this.catgirlModel = cloneSkeleton(this.models.catgirl.scene);
-      this.catgirlModel.visible = false;
-      this.catgirlModel.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      this.scene.add(this.catgirlModel);
-      this.catgirlMixer = new THREE.AnimationMixer(this.catgirlModel);
-      this.catgirlActions = {};
-      for (const clip of this.models.catgirl.animations || []) {
-        this.catgirlActions[clip.name] = this.catgirlMixer.clipAction(clip);
-      }
-      this.catgirlState = '';
-      this.setCatgirlAction('idle');
-      const broomNode = this.catgirlModel.getObjectByName('broom');
-      if (broomNode) broomNode.visible = false;
-    }
     if (this.models.broom) {
       const broom = this.models.broom.scene.clone(true);
       broom.scale.setScalar(this.models.broom.scale || 1);
@@ -573,14 +557,16 @@ export const world3dSystem = {
     }
   },
 
-  setCatgirlAction(name) {
-    if (!this.catgirlActions || this.catgirlState === name) return;
-    const next = this.catgirlActions[name] || this.catgirlActions.idle;
-    if (!next) return;
-    const prev = this.catgirlActions[this.catgirlState];
-    if (prev) prev.fadeOut(0.18);
-    next.reset().setEffectiveWeight(1).fadeIn(0.18).play();
-    this.catgirlState = name;
+  async loadCatgirlSprite(G) {
+    try {
+      const { createCatgirlSprite } = await import('./catgirl-sprite.js');
+      this.catgirlSprite = await createCatgirlSprite({
+        scene: this.scene,
+        maxAnisotropy: this.renderer.capabilities.getMaxAnisotropy(),
+      });
+    } catch (err) {
+      G.reportError('world3d:catgirl-sprite', err);
+    }
   },
 
   addClone(parent, key, x, y, z, scale = 1, rot = 0) {
@@ -928,17 +914,18 @@ export const world3dSystem = {
         : (G.mode === 'avatar' && p ? Math.atan2(p.x - c.x, p.z - c.z) : this.catgirlFace || 0);
       this.catgirlFace = face;
       const cgY = c.y ?? G.world.heightAt(c.x, c.z);
-      if (this.catgirlModel) {
-        this.catgirlModel.visible = !q;
-        this.catgirlModel.position.set(c.x, cgY + 0.02, c.z);
-        this.catgirlModel.rotation.y = face;
-        if (!q) {
-          const state = G.player?.flying ? 'fly' : catSpeed > 4 ? 'run' : catSpeed > 0.25 ? 'walk' : 'idle';
-          this.setCatgirlAction(state);
+      const showSprite = !!this.catgirlSprite && !q;
+      if (this.catgirlSprite) {
+        if (showSprite) {
+          this.catgirlSprite.update({
+            x: c.x, y: cgY, z: c.z, face,
+            speed: catSpeed, dt, camera: this.camera,
+          });
+        } else {
+          this.catgirlSprite.hide();
         }
-        if (this.catgirlMixer) this.catgirlMixer.update(dt);
       }
-      this.catgirl.visible = this.catgirlModel ? false : (!q || !qReady);
+      this.catgirl.visible = showSprite ? false : (!q || !qReady);
       this.catgirl.scale.setScalar(q && !qReady ? 0.62 : 1);
       this.catgirl.position.set(c.x, cgY + 0.02, c.z);
       this.catgirl.rotation.y = face;
