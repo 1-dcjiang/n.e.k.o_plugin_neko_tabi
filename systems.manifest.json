@@ -1,0 +1,15 @@
+[
+  { "name": "world", "path": "src/world/world.js", "export": "worldSystem" },
+  { "name": "player", "path": "src/player/player.js", "export": "playerSystem" },
+  { "name": "time", "path": "src/time/time.js", "export": "timeSystem" },
+  { "name": "catgirl", "path": "src/catgirl/catgirl.js", "export": "catgirlSystem" },
+  { "name": "companion", "path": "src/companion/companion.js", "export": "companionSystem" },
+  { "name": "teleport", "path": "src/teleport/teleport.js", "export": "teleportSystem" },
+  { "name": "homestead", "path": "src/homestead/homestead.js", "export": "homesteadSystem" },
+  { "name": "build", "path": "src/build/build.js", "export": "buildSystem" },
+  { "name": "interior", "path": "src/interior/interior.js", "export": "interiorSystem" },
+  { "name": "interact", "path": "src/interact/interact.js", "export": "interactSystem" },
+  { "name": "city", "path": "src/city/city.js", "export": "citySystem" },
+  { "name": "economy", "path": "src/economy/economy.js", "export": "economySystem" },
+  { "name": "ui", "path": "src/ui/ui.js", "export": "uiSystem" }
+]

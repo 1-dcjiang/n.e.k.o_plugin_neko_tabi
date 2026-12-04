@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Nekotabi</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="view" aria-label="world"></canvas>
+
+  <main id="hud">
+    <header class="bar">
+      <div class="brand" data-i18n="title">Nekotabi</div>
+      <div class="mode-switch">
+        <button id="mode-observation" class="on" data-i18n="mode.observation"></button>
+        <button id="mode-avatar" data-i18n="mode.avatar"></button>
+      </div>
+      <div class="clock" id="clock">--:--</div>
+    </header>
+
+    <section class="panel cat">
+      <div class="row"><span data-i18n="hud.activity"></span><b id="cat-activity">--</b></div>
+      <div class="row"><span data-i18n="hud.needs"></span><b id="cat-needs">--</b></div>
+      <div class="row"><span data-i18n="hud.mode"></span><b id="mode-label">--</b></div>
+      <div class="row"><span data-i18n="hud.weather"></span><b id="weather">--</b></div>
+    </section>
+
+    <section class="panel owner">
+      <div class="row"><span data-i18n="hud.owner"></span><b id="owner-status">--</b></div>
+    </section>
+
+    <div class="actions">
+      <button id="request-eat" data-i18n="button.eat"></button>
+      <button id="request-walk" data-i18n="button.walk"></button>
+      <button id="pet" data-i18n="button.pet"></button>
+      <button id="pack" data-i18n="button.pack"></button>
+      <button id="save" data-i18n="button.save"></button>
+    </div>
+
+    <section class="log">
+      <div class="log-title" data-i18n="hud.log"></div>
+      <ol id="log-list"></ol>
+    </section>
+  </main>
+
+  <div id="boot" data-i18n="boot.loading"></div>
+  <script type="module" src="./src/app/main.js"></script>
+</body>
+</html>

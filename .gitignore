@@ -1,0 +1,39 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# logs / caches
+*.log
+.cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+
+# Node / build
+node_modules/
+dist/
+release/
+.tmp/
+*.tsbuildinfo
+
+# Python env
+.venv/
+venv/
+.env
+.env.*
+
+# runtime saves / local data
+data/saves/
+data/dev-saves/
+server/data/
+*.local.json
+
+# test / scratch output (the outer workspace also holds these)
+test-lab/
+_scratch/
+screenshots/
+captures/
+*.tmp

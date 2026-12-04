@@ -1,0 +1,80 @@
+// HUD, action buttons and journal log.
+export const uiSystem = {
+  name: 'ui',
+  acc: 0,
+
+  init(G) {
+    this.G = G;
+    G.ui = this;
+    this.el = {
+      clock: document.getElementById('clock'),
+      weather: document.getElementById('weather'),
+      modeLabel: document.getElementById('mode-label'),
+      catActivity: document.getElementById('cat-activity'),
+      catNeeds: document.getElementById('cat-needs'),
+      owner: document.getElementById('owner-status'),
+      log: document.getElementById('log-list'),
+      obs: document.getElementById('mode-observation'),
+      ava: document.getElementById('mode-avatar'),
+    };
+    for (const el of document.querySelectorAll('[data-i18n]')) {
+      el.textContent = G.t(el.dataset.i18n);
+    }
+    document.title = G.t('title');
+    this.bind(G);
+    G.events.on('log', ({ text }) => this.addLog(text));
+  },
+
+  bind(G) {
+    this.el.obs?.addEventListener('click', () => G.modes?.set('observation'));
+    this.el.ava?.addEventListener('click', () => G.modes?.set('avatar'));
+    document.getElementById('request-eat')?.addEventListener('click', () => {
+      G.host?.dispatch({ type: 'catgirl.request', activity: 'cook' });
+    });
+    document.getElementById('request-walk')?.addEventListener('click', () => {
+      G.host?.dispatch({ type: 'catgirl.request', activity: 'walk_meadow' });
+    });
+    document.getElementById('pet')?.addEventListener('click', () => {
+      if (G.catgirl) G.catgirl.relationship.intimacy = Math.min(100, G.catgirl.relationship.intimacy + 1);
+      G.log(G.t('log.pet'));
+    });
+    document.getElementById('pack')?.addEventListener('click', () => {
+      G.host?.dispatch({ type: 'homestead.pack' });
+    });
+    document.getElementById('save')?.addEventListener('click', async () => {
+      await G.host?.dispatch({ type: 'save' });
+      G.log(G.t('log.saved'));
+    });
+  },
+
+  addLog(text) {
+    if (!this.el?.log) return;
+    const li = document.createElement('li');
+    li.textContent = text;
+    this.el.log.prepend(li);
+    while (this.el.log.children.length > 12) this.el.log.lastElementChild.remove();
+  },
+
+  update(G, dt) {
+    this.acc += dt;
+    if (this.acc < 0.15) return;
+    this.acc = 0;
+    if (!this.el?.clock) return;
+    const t = G.time;
+    this.el.clock.textContent = `${G.t(`band.${t.band}`)} ${t.clock()} · D${t.day}`;
+    this.el.weather.textContent = G.t(`weather.${t.weather}`);
+    this.el.modeLabel.textContent = G.t(`mode.${G.mode}`);
+    const a = G.catgirl?.activity;
+    this.el.catActivity.textContent = a ? a.name : '--';
+    const n = G.catgirl?.needs;
+    this.el.catNeeds.textContent = n
+      ? G.t('hud.needsValue', { hunger: Math.round(n.hunger), energy: Math.round(n.energy), mood: Math.round(n.mood) })
+      : '--';
+    const p = G.player?.pos;
+    this.el.owner.textContent = G.mode === 'avatar' && p
+      ? `${p.x.toFixed(0)}, ${p.z.toFixed(0)}${G.player.flying ? ` · ${G.t('hud.flying')}` : ''}`
+      : G.t('hud.invisible');
+    this.el.obs?.classList.toggle('on', G.mode === 'observation');
+    this.el.ava?.classList.toggle('on', G.mode === 'avatar');
+  },
+};

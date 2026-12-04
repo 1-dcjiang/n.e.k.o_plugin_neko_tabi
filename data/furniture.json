@@ -1,0 +1,7 @@
+[
+  { "id": "bed", "name": "床", "size": [1.4, 0.6, 2], "interaction": "sleep" },
+  { "id": "table", "name": "桌子", "size": [1.2, 0.75, 0.8], "interaction": "eat" },
+  { "id": "sofa", "name": "沙发", "size": [2, 0.8, 0.9], "interaction": "sit" },
+  { "id": "tv", "name": "电视", "size": [1.2, 0.9, 0.2], "interaction": "watch" },
+  { "id": "tub", "name": "浴缸", "size": [1.6, 0.6, 0.8], "interaction": "bath" }
+]

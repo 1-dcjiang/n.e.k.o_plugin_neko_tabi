@@ -1,0 +1,19 @@
+{
+  "name": "nekotabi",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Nekotabi — catgirl open-world companion plugin",
+  "scripts": {
+    "dev": "python tools/dev_server.py --port 5190",
+    "build": "node build.mjs",
+    "release": "node build.mjs --release"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

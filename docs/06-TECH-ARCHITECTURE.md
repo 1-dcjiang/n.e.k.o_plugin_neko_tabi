@@ -1,0 +1,224 @@
+# 06 · 技术架构
+
+## 1. 底座决定
+
+- 新项目 **Nekotabi** 是独立的 N.E.K.O 插件仓库。
+- 世界、地形、天空、水面、植被、飞行、魔法、尾迹粒子、存档与验收工具，以 `majo-no-tabitabi` 2.1.0（MIT）为参考；代码按本项目结构重写或移植，保留 MIT 声明。
+- `neko_cabinworld` 只作为插件写法参考（`plugin.toml`、`/runs`、Python 状态机、每用户存档、面板权限），不作为底座。
+- 旧 `neko_world` 不再使用代码结构，只保留房屋交互/家具合并/接触阴影和飞行手感的设计参考。
+
+参考项目（仓库外，只读；本地路径由环境决定，不写进代码或文档）：
+
+- `majo-no-tabitabi-main`（`majo-no-tabitabi` 2.1.0）
+- `neko_cabinworld`
+
+## 2. 技术栈
+
+| 层 | 选型 |
+|---|---|
+| 渲染 | Three.js 0.187 |
+| 物理 | `@dimforge/rapier3d-compat` 0.21 |
+| 构建 | esbuild（`build.mjs`），输出静态 `dist/` |
+| 前端 | 原生 HTML/CSS/JS，无框架 |
+| 后端（后续） | Python 3.10+，N.E.K.O 插件 SDK |
+| 存档 | 版本化 JSON；前端本地 + 后端每用户目录 |
+| 时间 | 1:1 真实时间，前端时钟；后端接入后由后端校准 |
+
+- 运行时插件不依赖 Node；Node 只用于开发构建。
+- 构建产物是静态文件，符合插件市场“不接收二进制”的约束。
+- 不新增运行时依赖，除非在 `DEVELOPMENT-REQUIREMENTS.md` 评审通过。
+
+## 3. 插件边界
+
+### 现在（开发阶段）
+
+- 纯前端游戏 + 本地 mock 后端。
+- 本地调试页可由静态服务器或 Python dev server 提供。
+- 存档写本地（IndexedDB/localStorage 或本地 JSON），接口与未来后端一致。
+
+### 以后（宿主接入）
+
+```text
+plugin.toml
+  plugin.id = "neko_tabi"
+  entry = "<python module>:NekoTabiPlugin"
+  ui.panel → static/index.html
+  permissions: state:read, action:call, @llm_tool
+```
+
+- 前端只同源请求宿主 `/runs`（或插件自己的 API）。
+- Python 负责：时间推进、权威状态、每用户存档、经济结算、离线摘要、工具回执。
+- 不写宿主记忆库、对话数据库、角色记忆卡；猫娘台词由宿主当前人设生成，插件只返回事实和 `summary`。
+- 不截屏、不注入键鼠、不启动外部进程、不使用 DLL。
+- 存档只写插件 `data_path("saves")`。
+
+### HostBridge 接口
+
+前端与后端之间只通过这组接口通信：
+
+```text
+HostBridge {
+  init(): Promise<Snapshot>
+  getSnapshot(): Snapshot
+  dispatch(action: Action): Promise<ActionResult>
+  subscribe(cb): unsubscribe
+  save(): Promise<void>
+  getHostProfile(): HostProfile | null
+}
+```
+
+- 本地 mock 实现同一接口，方便前端开发。
+- action 必须可序列化；前端不直接改权威状态。
+- 后端接入时替换实现，不改游戏逻辑。
+
+## 4. 系统架构
+
+沿用 majo 的 `G` 上下文 + `systems.manifest.json`：
+
+- 清单顺序 = 初始化顺序 = 更新顺序。
+- 系统把公开 API 挂到 `G` 上（`G.catgirl`、`G.companion`、`G.time`、`G.teleport`…）。
+- 跨系统访问使用可选链，系统缺席不崩。
+- `update()` 不抛异常、不每帧分配、不遍历整场景。
+
+### 新增系统
+
+| 系统 | 职责 |
+|---|---|
+| `time` | 1:1 时钟、时段、日期、天气调度 |
+| `catgirl` | 需求/情感/想法/活动/决策/存档 |
+| `companion` | 跟随、Q 版形态、呼唤/留下、buff/协助接口 |
+| `teleport` | 法阵节点、解锁、传送、汇合 |
+| `homestead` | 小屋打包/选址/展开/收回、房产 |
+| `build` | 模块化部件、放置、校验、撤销 |
+| `interior` | 室内场景、房间、家具摆放 |
+| `interact` | 交互锚点、提示、射线/距离 |
+| `city` | 商店/摊位/NPC/房产锚点 |
+| `economy` | 货币、库存、买卖、特价 |
+| `save` | schema、迁移、离线摘要 |
+| `ui` | HUD、请求/邀请、建造、商店、手记 |
+
+### 保留的 majo 系统
+
+`world`（地形/天空/水面/植被/地貌/建筑/道具/生活）、`player`（步行/扫帚/攀爬/游泳/气力）、`elements`/`spells`/`fx`（魔法与特效）、`craft`（可选）、`physics`、`render`、`core`。
+
+### 删除/替换
+
+- `story`/`questdefs`/`episodes`/对白：替换为 Nekotabi 自己的数据。
+- 角色模型/立绘：不使用；换成自有角色。
+- 魔女之旅地名/称号/UI 文案：全部改名重写。
+
+## 5. 模式与控制器
+
+```text
+ModeController
+  ├─ ObservationMode   自由镜头、请求、共同活动
+  └─ AvatarMode        主人移动/飞行、猫娘跟随、Q 版
+```
+
+- 模式切换只改输入/镜头/形态/UI，不重建世界。
+- 猫娘形态由 `CompanionSystem` 根据“化身模式 + 是否离开家”决定。
+- 请求/邀请通过 `InteractionSystem` + `CatgirlAgent` 队列。
+
+## 6. 模块划分
+
+```text
+src/
+  app/          启动、主循环、模式切换
+  core/         事件、输入、存档、工具、i18n
+  world/        地形、天空、水面、植被、建筑、道具、天气
+  render/       后期、画质、LOD
+  player/       主人移动、飞行、相机、交互
+  catgirl/      需求、情感、想法、活动、决策、寻路
+  companion/    跟随、Q 版、呼唤、buff 接口
+  time/         时钟、时段、天气调度
+  teleport/     法阵、解锁、传送
+  homestead/    小屋、房产、打包/展开
+  build/        部件目录、放置、校验、撤销
+  interior/     室内场景、房间、家具
+  interact/     交互锚点、提示
+  city/         商店、NPC、房产锚点
+  economy/      货币、库存、买卖
+  save/         schema、迁移、摘要
+  ui/           HUD、面板、请求、建造、商店、手记
+  plugin/       HostBridge、mock 后端、宿主适配
+data/
+  world.json, activities.json, items.json,
+  parts.json, furniture.json, shops.json, teleports.json
+```
+
+## 7. 数据与存档
+
+```text
+Save {
+  version,
+  time: { epoch, playTime, weatherSeed },
+  mode,
+  owner: { position, yaw, inventory? },
+  catgirl: {
+    location, mode, activityId, activityStartedAt, activityUntil,
+    needs, emotion, ideas, relationship, recentEvents,
+    unlockedTeleports, lastSummary, log
+  },
+  properties: [Property...],
+  currentPropertyId,
+  teleport: { unlocked: [nodeId...] },
+  economy: { coins, inventory, shopStock, transactions[] },
+  world: { flags },
+  settings
+}
+```
+
+- 所有字段有默认值；旧档必须能读。
+- 版本号 + 迁移函数；破坏性变更必须写迁移。
+- 活动/想法/家具/部件用 id 引用数据表，不存函数或绝对路径。
+- 离线摘要最多保留 3–5 条。
+
+## 8. 两层模拟
+
+- `SimulationSystem` 维护活动区与远处状态。
+- 活动区：真实实体、寻路、动画、交互。
+- 远处：地点占用 + 活动 + 时间；按 5–15 分钟步长推进。
+- 玩家进入远处区域：具体化；失败则回退到最近合法点。
+- 离线：时间跳跃 + 摘要；上限 7 天。
+
+## 9. 渲染与性能
+
+- 沿用 majo 的画质分级（low/med/high/mobile）与动态分辨率。
+- 世界材质共用天空/雾/光照 uniform；新物体接入同一管线。
+- 室内独立场景/光照；出门切回世界。
+- 静态几何合并；重复物件实例化；远处 LOD/剔除。
+- 建造 ghost 不写深度；家具合并只在静态/保存时做。
+- 预算见 `09-QA-RISKS.md`。
+
+## 10. 构建与发布
+
+```text
+node build.mjs            # dist/（开发）
+node build.mjs --release  # minified + assets
+```
+
+- 插件发布时把 `dist/` + `plugin.toml` + Python 后端打包。
+- 资源清单 `assets/manifest.json`：id/path/author/license/source。
+- 构建注入版本号、资源字节数、构建哈希（参考 majo）。
+- 不把参考项目、测试脚本、截图、源素材打进发布包。
+
+## 11. 参考映射
+
+| 需求 | 参考 |
+|---|---|
+| 地形/天空/水面/植被 | `majo/src/world/*`、`src/render/*` |
+| 飞行/步行/攀爬/游泳 | `majo/src/player/*`、`src/actors/*`、`src/physics/*` |
+| 魔法/元素/特效 | `majo/src/elements/*`、`src/spells/*`、`src/fx/*` |
+| 低空尾迹粒子 | `majo/src/world/broom-wake.js`、`broom-air-trail.js`、`flora/wake-field.js`、`water/flight-wake.js` |
+| 系统清单/构建 | `majo/systems.manifest.json`、`build.mjs` |
+| 验收工具 | `majo/tools/acceptance/*`、`tools/play.mjs` |
+| 插件写法 | `neko_cabinworld/plugin.toml`、`__init__.py`、`docs/HOST-INTEGRATION.md` |
+
+## 12. 技术红线
+
+- 不直接复制 majo 的 story/角色/地名/UI 文案。
+- 不把 majo 的 13 个角色模型、8 张立绘、18 段原创配乐带进项目。
+- 不在代码里写死玩家可见文本；进入 `locales/` 或数据表。
+- 不每帧分配对象；不在 `update()` 抛异常。
+- 不绕过存档 schema 直接改字段。
+- 不把测试脚本/截图/临时文件提交进仓库。

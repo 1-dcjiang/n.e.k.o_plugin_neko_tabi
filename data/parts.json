@@ -1,0 +1,6 @@
+[
+  { "id": "wall_basic", "name": "木墙", "kind": "wall", "size": [2, 2.4, 0.16] },
+  { "id": "floor_basic", "name": "木地板", "kind": "floor", "size": [2, 0.12, 2] },
+  { "id": "roof_basic", "name": "坡屋顶", "kind": "roof", "size": [2.4, 0.2, 2.4] },
+  { "id": "door_basic", "name": "木门", "kind": "door", "size": [0.9, 2, 0.12] }
+]

@@ -1,0 +1,157 @@
+// Catgirl needs, mood, ideas and autonomous activity choice.
+const NEED_KEYS = ['hunger', 'energy', 'mood', 'hygiene', 'social'];
+const LOCATIONS = {
+  home_kitchen: { x: 6, z: -2 },
+  home_living: { x: 0, z: 2 },
+  home_bed: { x: -5, z: -1 },
+  home_bath: { x: 6, z: 4 },
+  yard: { x: 0, z: 12 },
+  meadow: { x: 70, z: -45 },
+  lake: { x: -75, z: 55 },
+  shop: { x: 140, z: 15 },
+};
+
+export const catgirlSystem = {
+  name: 'catgirl',
+  activities: [],
+  needs: { hunger: 70, energy: 80, mood: 70, hygiene: 80, social: 60 },
+  mood: { happy: 50, calm: 60, excited: 30, lonely: 20, tired: 20 },
+  activity: null,
+  activityUntil: 0,
+  location: 'home_living',
+  ideas: [],
+  relationship: { trust: 10, intimacy: 5 },
+  recent: [],
+  _acc: 0,
+  _decide: 4,
+
+  async init(G) {
+    const res = await fetch('data/activities.json');
+    if (!res.ok) throw new Error(`activities.json: ${res.status}`);
+    this.activities = await res.json();
+    const saved = G.state?.catgirl;
+    if (saved) {
+      for (const k of NEED_KEYS) this.needs[k] = this.clamp(saved.needs?.[k] ?? this.needs[k]);
+      for (const k of Object.keys(this.mood)) this.mood[k] = this.clamp(saved.mood?.[k] ?? this.mood[k]);
+      this.activity = saved.activity || null;
+      this.activityUntil = Number(saved.activityUntil) || 0;
+      this.location = saved.location || 'home_living';
+      this.ideas = Array.isArray(saved.ideas) ? saved.ideas : [];
+      for (const k of Object.keys(this.relationship)) {
+        this.relationship[k] = this.clamp(saved.relationship?.[k] ?? this.relationship[k]);
+      }
+      this.recent = Array.isArray(saved.recent) ? saved.recent : [];
+    }
+    if (this.activity?.id) this.activity = this.activities.find((a) => a.id === this.activity.id) || null;
+    G.catgirl = this;
+    if (!this.activity || (G.time?.now ?? 0) >= this.activityUntil) this.choose(G);
+  },
+
+  clamp(v) {
+    return Math.max(0, Math.min(100, Number(v) || 0));
+  },
+
+  update(G, dt) {
+    this._acc += dt;
+    if (this._acc < 1) return;
+    this._acc = 0;
+    this.decay(dt);
+    const now = G.time?.now ?? 0;
+    if (this.activity && now >= this.activityUntil) this.finish(G);
+    if (!this.activity || now >= this.activityUntil) {
+      this._decide -= 1;
+      if (this._decide <= 0) { this._decide = 8; this.choose(G); }
+    }
+  },
+
+  decay(dt) {
+    this.needs.hunger -= 0.0016 * dt;
+    this.needs.energy -= 0.0012 * dt;
+    this.needs.mood -= 0.0008 * dt;
+    this.needs.hygiene -= 0.0009 * dt;
+    this.needs.social -= 0.0007 * dt;
+    for (const k of NEED_KEYS) this.needs[k] = Math.max(0, Math.min(100, this.needs[k]));
+  },
+
+  score(activity, G) {
+    let s = activity.base || 0;
+    const n = activity.needs || {};
+    const band = G.time?.band || 'afternoon';
+    const tags = activity.tags || [];
+    const bandTag = { morning: 'morning', forenoon: 'day', noon: 'day', afternoon: 'day', evening: 'evening', night: 'night' }[band];
+    if (n.hunger) s += n.hunger * (1 - this.needs.hunger / 100);
+    if (n.energy) s += n.energy > 0 ? n.energy * (1 - this.needs.energy / 100) : 1;
+    if (n.mood) s += n.mood * (1 - this.needs.mood / 100);
+    if (n.hygiene) s += n.hygiene * (1 - this.needs.hygiene / 100);
+    if (n.social) s += n.social * (1 - this.needs.social / 100);
+    if (bandTag && tags.includes(bandTag)) s += 8;
+    if (tags.includes('night') && band !== 'night') s -= 18;
+    if (tags.includes('evening') && band !== 'evening' && band !== 'night') s -= 6;
+    if (tags.includes('morning') && band !== 'morning') s -= 4;
+    if (tags.includes('day') && band === 'night') s -= 10;
+    if (activity.id === 'sleep' && band === 'night') s += 12;
+    if (activity.id === 'sleep' && band !== 'night' && this.needs.energy > 35) s -= 25;
+    if (G.time?.weather === 'rain' && tags.includes('outdoor')) s -= 6;
+    if (activity.id === this.activity?.id) s -= 4;
+    return s + Math.random() * 1.5;
+  },
+
+  choose(G) {
+    if (!this.activities.length) return;
+    let best = null;
+    let bestScore = -Infinity;
+    for (const a of this.activities) {
+      const s = this.score(a, G);
+      if (s > bestScore) { bestScore = s; best = a; }
+    }
+    if (best) this.start(G, best);
+  },
+
+  start(G, activity) {
+    this.activity = activity;
+    this.location = activity.location;
+    this.activityUntil = (G.time?.now ?? 0) + activity.duration;
+    this.recent.push({ id: activity.id, name: activity.name, at: G.time?.now ?? 0 });
+    if (this.recent.length > 8) this.recent.shift();
+    G.events.emit('catgirl:activity', { id: activity.id, name: activity.name });
+  },
+
+  finish(G) {
+    const a = this.activity;
+    if (!a) return;
+    for (const [k, v] of Object.entries(a.needs || {})) {
+      this.needs[k] = Math.max(0, Math.min(100, (this.needs[k] ?? 0) + v));
+    }
+    G.log(G.t('log.activityDone', { name: a.name }));
+    this.activity = null;
+    this.choose(G);
+  },
+
+  request(G, id) {
+    if (!this.activities.length) return { ok: false, reply: G.t('reply.notReady') };
+    const target = this.activities.find((a) => a.id === id) || this.activities.find((a) => a.tags?.includes(id));
+    if (!target) return { ok: false, reply: G.t('reply.noActivity') };
+    if (this.activity && this.activity.id !== target.id) {
+      return { ok: false, reply: G.t('reply.busy', { name: this.activity.name }) };
+    }
+    this.start(G, target);
+    return { ok: true, reply: G.t('reply.ok', { name: target.name }) };
+  },
+
+  position() {
+    return LOCATIONS[this.location] || LOCATIONS.home_living;
+  },
+
+  snapshot() {
+    return {
+      needs: this.needs,
+      mood: this.mood,
+      activity: this.activity ? { id: this.activity.id, name: this.activity.name } : null,
+      activityUntil: this.activityUntil,
+      location: this.location,
+      ideas: this.ideas,
+      relationship: this.relationship,
+      recent: this.recent,
+    };
+  },
+};

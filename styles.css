@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light;
+  --ink: #2c2a36;
+  --muted: #6e6a7c;
+  --paper: rgba(255, 250, 242, .86);
+  --line: rgba(44, 42, 54, .12);
+  --accent: #e79ab3;
+  --blue: #7fb6d9;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #dfeaf2; color: var(--ink); }
+body { font: 13px/1.5 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#hud { position: fixed; inset: 0; pointer-events: none; padding: 14px; display: grid; grid-template-columns: 240px 1fr 280px; grid-template-rows: auto 1fr auto; gap: 12px; }
+.bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; pointer-events: auto; }
+.brand { font-weight: 700; letter-spacing: .08em; }
+.mode-switch { display: flex; gap: 6px; }
+button { pointer-events: auto; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; cursor: pointer; backdrop-filter: blur(8px); }
+button.on { background: var(--ink); color: #fff; }
+.clock { margin-left: auto; font-variant-numeric: tabular-nums; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+.panel { pointer-events: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; backdrop-filter: blur(10px); align-self: start; }
+.cat { grid-column: 1; }
+.owner { grid-column: 3; }
+.row { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.row span { color: var(--muted); }
+.actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-self: end; }
+.log { grid-column: 3; align-self: end; pointer-events: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; max-height: 30vh; overflow: auto; backdrop-filter: blur(10px); }
+.log-title { color: var(--muted); margin-bottom: 4px; }
+.log ol { margin: 0; padding-left: 18px; }
+.log li { margin: 2px 0; }
+#boot { position: fixed; inset: 0; display: grid; place-items: center; background: #dfeaf2; color: var(--muted); letter-spacing: .1em; transition: opacity .4s; }
+#boot.done { opacity: 0; pointer-events: none; }
+@media (max-width: 760px) {
+  #hud { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto; }
+  .owner, .log { grid-column: 1; }
+  .log { max-height: 24vh; }
+}

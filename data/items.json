@@ -1,0 +1,5 @@
+[
+  { "id": "bread", "name": "面包", "price": 8, "kind": "food", "needs": { "hunger": 20 } },
+  { "id": "milk", "name": "牛奶", "price": 6, "kind": "food", "needs": { "hunger": 10, "mood": 3 } },
+  { "id": "flower", "name": "小花", "price": 4, "kind": "gift", "needs": { "mood": 6 } }
+]

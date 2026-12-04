@@ -1,0 +1,6 @@
+[
+  { "id": "home_gate", "name": "家门", "x": 0, "z": 16, "radius": 3, "unlocked": true },
+  { "id": "meadow_stone", "name": "草甸石阵", "x": 80, "z": -60, "radius": 3, "unlocked": false },
+  { "id": "lake_dock", "name": "湖边木台", "x": -90, "z": 70, "radius": 3, "unlocked": false },
+  { "id": "town_gate", "name": "城镇入口", "x": 160, "z": 20, "radius": 3, "unlocked": false }
+]
