@@ -17,6 +17,8 @@ const MODEL_IDS = {
   well: 'bld_well_roofed',
   signpost: 'bld_signpost',
   guardTower: 'bld_guard_tower',
+  watchTower: 'bld_watch_tower_stone',
+  sawmill: 'bld_sawmill',
   bench: 'prop_bench',
   barrel: 'prop_barrel_small',
   crate: 'prop_crate_big',
@@ -48,6 +50,8 @@ const MODELS = {
   well: 'assets/models/structures/bld_well_roofed.glb',
   signpost: 'assets/models/structures/bld_signpost.glb',
   guardTower: 'assets/models/structures/bld_guard_tower.glb',
+  watchTower: 'assets/models/structures/bld_watch_tower_stone.glb',
+  sawmill: 'assets/models/structures/bld_sawmill.glb',
   bench: 'assets/models/refined/prop_bench.glb',
   barrel: 'assets/models/refined/prop_barrel_small.glb',
   crate: 'assets/models/refined/prop_crate_big.glb',
@@ -82,12 +86,12 @@ const SEASONS = {
 };
 
 const WEATHERS = {
-  sunny: { fogNear: 120, fogFar: 620, sun: 1, hemi: 1, exposure: 1.05, stars: 1 },
-  cloudy: { fogNear: 100, fogFar: 480, sun: 0.7, hemi: 1.05, exposure: 0.95, stars: 0.4 },
-  rain: { fogNear: 60, fogFar: 320, sun: 0.4, hemi: 0.9, exposure: 0.82, stars: 0 },
-  wind: { fogNear: 110, fogFar: 560, sun: 0.95, hemi: 1.02, exposure: 1, stars: 0.8 },
-  fog: { fogNear: 24, fogFar: 140, sun: 0.5, hemi: 1.15, exposure: 0.85, stars: 0 },
-  snow: { fogNear: 50, fogFar: 300, sun: 0.55, hemi: 1, exposure: 0.9, stars: 0 },
+  sunny: { fogNear: 120, fogFar: 1800, sun: 1, hemi: 1, exposure: 1.05, stars: 1 },
+  cloudy: { fogNear: 100, fogFar: 1400, sun: 0.7, hemi: 1.05, exposure: 0.95, stars: 0.4 },
+  rain: { fogNear: 60, fogFar: 900, sun: 0.4, hemi: 0.9, exposure: 0.82, stars: 0 },
+  wind: { fogNear: 110, fogFar: 1600, sun: 0.95, hemi: 1.02, exposure: 1, stars: 0.8 },
+  fog: { fogNear: 24, fogFar: 280, sun: 0.5, hemi: 1.15, exposure: 0.85, stars: 0 },
+  snow: { fogNear: 50, fogFar: 800, sun: 0.55, hemi: 1, exposure: 0.9, stars: 0 },
 };
 
 const _v = new THREE.Vector3();
@@ -257,8 +261,8 @@ export const world3dSystem = {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0xa9d6ee);
-    this.scene.fog = new THREE.Fog(0xcfe2e8, 120, 620);
-    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1800);
+    this.scene.fog = new THREE.Fog(0xcfe2e8, 120, 1800);
+    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 6000);
     this.camera.position.set(300, 50, 340);
     this.scene.add(this.camera);
 
@@ -340,6 +344,7 @@ export const world3dSystem = {
         else if (region.kind === 'forest') c.setHex(0x4e7c50);
         else if (region.kind === 'meadow') c.setHex(0x83b966);
         else if (region.kind === 'town') c.setHex(0x8f9366);
+        else if (region.kind === 'rock') c.setHex(0x8a8b85);
         else c.setHex(0x6f9f62);
         c.offsetHSL(0, 0, (Math.sin(x * 0.13) + Math.cos(z * 0.11)) * 0.025);
         col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b;
@@ -643,6 +648,7 @@ export const world3dSystem = {
     const town = d.regions.find((r) => r.kind === 'town');
     const nodes = G.teleport?.nodes || [];
     const landmarks = G.world?.landmarks || [];
+    const scatter = {};
     const isFree = (x, z, r = 0) => {
       if (G.world.isWater(x, z)) return false;
       if (Math.hypot(x - homes.x, z - homes.z) < 28 + r) return false;
@@ -650,32 +656,75 @@ export const world3dSystem = {
       if (landmarks.some((item) => Math.hypot(x - item.x, z - item.z) < 9 + r)) return false;
       return !nodes.some((n) => Math.hypot(x - n.x, z - n.z) < 8 + r);
     };
-    for (let i = 0; i < 140; i++) {
-      const x = d.bounds.x0 + rand() * (d.bounds.x1 - d.bounds.x0);
-      const z = d.bounds.z0 + rand() * (d.bounds.z1 - d.bounds.z0);
+    const put = (key, x, z, scale, rot) => {
+      if (!this.models[key]) return;
+      (scatter[key] ??= []).push({ x, z, y: G.world.heightAt(x, z), scale, rot });
+    };
+    const pick = (bias = 0.5) => {
+      if (rand() < bias) {
+        return { x: -500 + rand() * 1400, z: -300 + rand() * 950 };
+      }
+      return {
+        x: d.bounds.x0 + rand() * (d.bounds.x1 - d.bounds.x0),
+        z: d.bounds.z0 + rand() * (d.bounds.z1 - d.bounds.z0),
+      };
+    };
+
+    for (let i = 0; i < 900; i++) {
+      const { x, z } = pick(0.45);
       if (!isFree(x, z, 2)) continue;
       const region = G.world.regionAt(x, z);
       const key = region.kind === 'forest' ? treeKinds[(rand() * treeKinds.length) | 0] : (rand() < 0.35 ? 'cherry' : 'broadleaf');
-      const s = 0.8 + rand() * 0.55;
-      this.addClone(this.scene, key, x, G.world.heightAt(x, z), z, s, rand() * Math.PI * 2);
+      put(key, x, z, 0.8 + rand() * 0.55, rand() * Math.PI * 2);
     }
     const fx = d.regions.find((r) => r.kind === 'forest') || { x: 410, z: 205 };
-    this.addClone(this.scene, 'giant', fx.x, G.world.heightAt(fx.x, fx.z), fx.z, 0.9, 0.4);
-    this.addClone(this.scene, 'willow', 168, G.world.heightAt(168, 366), 366, 1.1, 0.8);
-    this.addClone(this.scene, 'willow', 142, G.world.heightAt(142, 374), 374, 0.95, 1.6);
-    for (let i = 0; i < 90; i++) {
-      const x = d.bounds.x0 + rand() * (d.bounds.x1 - d.bounds.x0);
-      const z = d.bounds.z0 + rand() * (d.bounds.z1 - d.bounds.z0);
+    put('giant', fx.x, fx.z, 0.9, 0.4);
+    put('willow', 168, 366, 1.1, 0.8);
+    put('willow', 142, 374, 0.95, 1.6);
+    for (let i = 0; i < 260; i++) {
+      const { x, z } = pick(0.9);
       if (!isFree(x, z, 1)) continue;
       const region = G.world.regionAt(x, z);
       if (region.kind !== 'meadow' && region.kind !== 'home') continue;
-      this.addClone(this.scene, 'flower', x, G.world.heightAt(x, z), z, 0.8 + rand() * 0.7, rand() * 6);
+      put('flower', x, z, 0.8 + rand() * 0.7, rand() * 6);
     }
-    for (let i = 0; i < 150; i++) {
-      const x = d.bounds.x0 + rand() * (d.bounds.x1 - d.bounds.x0);
-      const z = d.bounds.z0 + rand() * (d.bounds.z1 - d.bounds.z0);
-      if (!isFree(x, z, 0.5) || G.world.isWater(x, z)) continue;
-      this.addClone(this.scene, rand() < 0.6 ? 'grass' : 'bush', x, G.world.heightAt(x, z), z, 0.8 + rand() * 0.6, rand() * 6);
+    for (let i = 0; i < 1200; i++) {
+      const { x, z } = pick(0.5);
+      if (!isFree(x, z, 0.5)) continue;
+      put(rand() < 0.6 ? 'grass' : 'bush', x, z, 0.8 + rand() * 0.6, rand() * 6);
+    }
+    this.buildVegetationInstances(scatter);
+  },
+
+  buildVegetationInstances(scatter) {
+    const up = new THREE.Vector3(0, 1, 0);
+    const p = new THREE.Vector3();
+    const q = new THREE.Quaternion();
+    const s = new THREE.Vector3();
+    const m = new THREE.Matrix4();
+    for (const [key, items] of Object.entries(scatter)) {
+      const model = this.models[key];
+      if (!items.length || !model) continue;
+      model.scene.updateMatrixWorld(true);
+      model.scene.traverse((mesh) => {
+        if (!mesh.isMesh) return;
+        const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, items.length);
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          p.set(item.x, item.y, item.z);
+          q.setFromAxisAngle(up, item.rot);
+          s.setScalar(item.scale * (model.scale || 1));
+          m.compose(p, q, s);
+          m.multiply(mesh.matrixWorld);
+          inst.setMatrixAt(i, m);
+        }
+        inst.instanceMatrix.needsUpdate = true;
+        inst.computeBoundingSphere();
+        inst.castShadow = key !== 'flower' && key !== 'grass' && key !== 'bush';
+        inst.receiveShadow = true;
+        inst.name = `veg:${key}`;
+        this.scene.add(inst);
+      });
     }
   },
 

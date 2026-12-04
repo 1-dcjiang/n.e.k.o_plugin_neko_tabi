@@ -12,8 +12,8 @@ const arg = (name, fallback) => {
 const ref = path.resolve(root, arg('majo', '../majo-no-tabitabi-main'));
 const outData = path.join(root, 'data', 'world');
 fs.mkdirSync(outData, { recursive: true });
-const bounds = { x0: -500, z0: -300, x1: 900, z1: 650 };
-const step = 4;
+const bounds = { x0: -2450, z0: -2450, x1: 2450, z1: 2450 };
+const step = 8;
 const width = Math.round((bounds.x1 - bounds.x0) / step) + 1;
 const height = Math.round((bounds.z1 - bounds.z0) / step) + 1;
 const home = { x: 300, z: 292, yaw: 0 };
@@ -22,6 +22,10 @@ const teleports = [
   { id: 'meadow_stone', name: '草甸石', x: 210, z: 280 },
   { id: 'lake_dock', name: '湖岸木台', x: 180, z: 380 },
   { id: 'town_gate', name: '镇口', x: 205, z: -110 },
+  { id: 'west_way', name: '西丘路标', x: -1500, z: 300 },
+  { id: 'north_way', name: '北岭风门', x: -20, z: -540 },
+  { id: 'east_way', name: '东岸渡口', x: 1900, z: 60 },
+  { id: 'south_way', name: '南岬路口', x: -380, z: 560 },
 ];
 
 const tmp = fs.mkdtempSync(path.join(root, '.terrain-bake-'));
@@ -73,6 +77,10 @@ try {
       { id: 'lake', name: '镜湖', x: 120, z: 410, r: 185, kind: 'water' },
       { id: 'glowwood', name: '萤木林', x: 410, z: 205, r: 105, kind: 'forest' },
       { id: 'town', name: '灯镇', x: 205, z: -125, r: 80, kind: 'town' },
+      { id: 'west_hills', name: '西丘', x: -1500, z: 300, r: 520, kind: 'grass' },
+      { id: 'north_ridge', name: '北岭', x: -20, z: -540, r: 420, kind: 'rock' },
+      { id: 'east_shore', name: '东岸', x: 1900, z: 60, r: 520, kind: 'grass' },
+      { id: 'south_cape', name: '南岬', x: -380, z: 560, r: 420, kind: 'grass' },
     ],
     teleports,
   }, null, 2));

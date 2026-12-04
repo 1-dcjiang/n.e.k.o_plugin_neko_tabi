@@ -134,7 +134,7 @@ src/
   app/          启动、主循环、模式切换
   core/         事件、输入、存档、工具、i18n
   world/        地形、天空、水面、植被、建筑、道具、天气
-  render/       后期、画质、LOD、Three.js 世界切片
+  render/       后期、画质、LOD、Three.js 世界
   player/       主人移动、飞行、相机、交互
   catgirl/      需求、情感、想法、活动、决策、寻路
   companion/    跟随、Q 版、呼唤、buff 接口
