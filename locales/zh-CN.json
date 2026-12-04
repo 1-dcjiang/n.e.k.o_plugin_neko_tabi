@@ -98,6 +98,8 @@
   "log.pet": "猫娘蹭了蹭你的手",
   "log.catgirlReply": "猫娘：{reply}",
   "log.saved": "已保存",
+  "log.weather": "天气转{name}。",
+  "log.season": "季节换了：{name}。",
   "log.offlineAway": "你离开了{duration}。",
   "log.offlineDid": "猫娘这段时间：{list}。",
   "log.offlineNow": "她现在在{name}。",

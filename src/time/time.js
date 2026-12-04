@@ -64,6 +64,8 @@ export const timeSystem = {
     this.weatherUntil = Number(t.weatherUntil) || 0;
     this.sync(G);
     if (!Number.isFinite(this.weatherUntil) || this.weatherUntil <= this.now) this.rollWeather();
+    this._season = this.season;
+    this._weather = this.weather;
     G.time = this;
   },
 
@@ -91,6 +93,21 @@ export const timeSystem = {
     for (let i = 0; i < 2000 && this.now >= this.weatherUntil; i++) this.rollWeather();
     if (this.now >= this.weatherUntil) this.weatherUntil = this.now + 3600;
     this.sync(G);
+    this.announce(G);
+  },
+
+  announce(G) {
+    if (!G?.log) return;
+    const season = this.season;
+    if (this._season !== undefined && season !== this._season) {
+      G.log(G.t('log.season', { name: G.t(`season.${season}`) }));
+    }
+    this._season = season;
+    const weather = this.weather;
+    if (this._weather !== undefined && weather !== this._weather) {
+      G.log(G.t('log.weather', { name: G.t(`weather.${weather}`) }));
+    }
+    this._weather = weather;
   },
 
   seasonAt(now = this.now) {

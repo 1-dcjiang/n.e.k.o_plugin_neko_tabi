@@ -121,6 +121,37 @@ test('catgirl prefers seasonal activities and avoids snow outdoors', () => {
   assert.ok(catgirl.score(garden, G) < spring);
 });
 
+test('time writes weather and season changes into the journal', () => {
+  const G = fakeGame();
+  const lines = [];
+  G.log = (text) => lines.push(text);
+  time.calendar = calendar;
+  time.scale = 1;
+  time.now = 6 * 3600;
+  time.weather = 'sunny';
+  time.weatherUntil = time.now + 2 * 3600;
+  delete time._weather;
+  delete time._season;
+  time.sync(G);
+  time.announce(G);
+  assert.deepEqual(lines, [], 'loading the game must not announce the starting weather');
+  time.advanceBy(3 * 3600, G);
+  assert.deepEqual(lines, ['log.weather'], 'a weather roll should be written once');
+  assert.notEqual(time.weather, 'sunny');
+  lines.length = 0;
+  time.weather = 'sunny';
+  time.weatherUntil = time.now + 10 * DAY;
+  time.sync(G);
+  time.announce(G);
+  lines.length = 0;
+  time.now = calendar.seasonDays * DAY - 60;
+  time.weatherUntil = time.now + 10 * DAY;
+  time.sync(G);
+  time.advanceBy(120, G);
+  assert.deepEqual(lines, ['log.season'], 'crossing a season boundary should be written once');
+  assert.equal(time.season, 'summer');
+});
+
 test('save migration adds season/world fields without losing old data', () => {
   const save = defaultSave();
   assert.deepEqual(save.world, { discovered: [] });
