@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nekotabi · UI 与玩法大纲</title>
+<link rel="stylesheet" href="./styles.css" />
+<style>
+  body.board { overflow: auto; background: linear-gradient(180deg, #e6f4fa 0%, #fff8ec 62%, #f7ede2 100%); }
+  .board-wrap { max-width: 1320px; margin: 0 auto; padding: 30px 26px 64px; }
+  .board-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 28px; padding: 6px 0 22px; border-bottom: 1px solid rgba(36, 50, 61, .12); }
+  .board-kicker { color: #5e8aa6; font-size: 12px; letter-spacing: .3em; }
+  .board-head h1 { margin: 6px 0 0; color: #24536d; font-size: clamp(30px, 4vw, 46px); line-height: 1.05; letter-spacing: .02em; }
+  .board-head p { margin: 10px 0 0; max-width: 640px; color: #527b93; font-size: 13px; line-height: 1.8; }
+  .board-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; align-self: center; }
+  .board-tabs button { background: rgba(255, 253, 247, .78); border-color: rgba(36, 151, 217, .18); color: #356b88; }
+  .board-tabs button.on { background: linear-gradient(135deg, #40c5f1, #2497d9); border-color: transparent; color: #fff; }
+  .board-link { align-self: center; color: #25658d; text-decoration: none; border-bottom: 1px dashed rgba(36, 151, 217, .5); padding-bottom: 2px; }
+  .board-panel { display: none; padding-top: 26px; }
+  .board-panel.on { display: block; }
+  .board-note { margin: 0 0 14px; color: #6d7d88; font-size: 12px; letter-spacing: .04em; }
+  .mock-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 22px; border: 1px solid rgba(36, 50, 61, .14); box-shadow: 0 24px 60px rgba(46, 86, 108, .18); background: #cfe8f5; }
+  .mock-art { position: absolute; inset: 0; background: url("./assets/ui/title-bg.svg") center / cover no-repeat; }
+  .mock-frame::after { content: ""; position: absolute; inset: 0 46% 0 0; background: linear-gradient(90deg, rgba(247, 252, 255, .9), rgba(247, 252, 255, .48) 60%, transparent); pointer-events: none; }
+  .mock-title-menu { position: absolute; left: 7%; top: 50%; z-index: 2; width: 44%; transform: translateY(-50%); }
+  .mock-title-menu .k { color: #5e8aa6; font-size: clamp(8px, .9vw, 12px); letter-spacing: .3em; }
+  .mock-wordmark { margin-top: 6px; color: #24536d; font-size: clamp(30px, 5.6vw, 80px); font-weight: 800; line-height: .9; letter-spacing: .03em; }
+  .mock-wordmark small { display: block; margin-top: 6px; color: #5e8aa6; font-size: .2em; font-weight: 500; letter-spacing: .4em; }
+  .mock-title-menu p { margin: 10px 0 0; color: #527b93; font-size: clamp(8px, .9vw, 13px); line-height: 1.7; }
+  .mock-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .mock-buttons span { display: inline-block; padding: .55em 1.2em; border-radius: 999px; font-size: clamp(8px, .85vw, 12px); letter-spacing: .06em; border: 1px solid rgba(36, 151, 217, .28); color: #25658d; background: rgba(255, 255, 255, .72); }
+  .mock-buttons span.p { color: #fff; border-color: transparent; background: linear-gradient(135deg, #40c5f1, #2497d9); }
+  .mock-title-menu .n { margin-top: 12px; color: #9fb0ba; font-size: clamp(7px, .75vw, 10px); letter-spacing: .06em; }
+  .mock-footer { position: absolute; left: 7%; bottom: 4%; z-index: 2; color: #7fa3b7; font-size: clamp(7px, .75vw, 10px); }
+  .mock-tag { position: absolute; right: 14px; top: 14px; z-index: 3; padding: 4px 10px; border-radius: 999px; background: rgba(255, 253, 247, .82); color: #527b93; font-size: 10px; letter-spacing: .08em; }
+  .mock-hud::after { display: none; }
+  .mock-hud .mock-art { filter: saturate(.9) brightness(.95); }
+  .mock-hud .mock-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 40, 55, .08), rgba(20, 40, 55, .24)); }
+  .mock-top { position: absolute; left: 24px; right: 24px; top: 18px; z-index: 2; display: flex; align-items: center; gap: 12px; color: #fff; text-shadow: 0 2px 10px rgba(20, 40, 55, .5); font-size: 11px; letter-spacing: .08em; }
+  .mock-top b { font-size: 13px; letter-spacing: .1em; }
+  .mock-seg { display: inline-flex; gap: 4px; margin-left: 6px; }
+  .mock-seg span { padding: 3px 9px; border-radius: 999px; background: rgba(255, 253, 247, .55); color: #24536d; font-size: 10px; }
+  .mock-seg span.on { background: #2497d9; color: #fff; }
+  .mock-clock { margin-left: auto; padding: 3px 9px; border-radius: 999px; background: rgba(255, 253, 247, .78); color: #24323d; font-size: 10px; font-variant-numeric: tabular-nums; }
+  .mock-place { position: absolute; left: 26px; top: 54px; z-index: 2; color: #fff; font-size: 12px; letter-spacing: .2em; text-shadow: 0 2px 10px rgba(20, 40, 55, .55); }
+  .mock-chips { position: absolute; left: 24px; bottom: 22px; z-index: 2; display: flex; flex-direction: column; gap: 6px; }
+  .mock-chip { padding: 6px 12px; border-radius: 999px; background: rgba(255, 253, 247, .86); color: #24323d; font-size: 10px; letter-spacing: .06em; box-shadow: 0 8px 20px rgba(40, 70, 90, .16); }
+  .mock-chip.alt { color: #6d7d88; }
+  .mock-chip i { display: inline-block; width: 4px; height: 4px; border-radius: 99px; background: #40c5f1; margin: 0 6px; vertical-align: middle; }
+  .mock-panel { position: absolute; z-index: 2; width: 22%; min-width: 150px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 253, 247, .88); border: 1px solid rgba(36, 50, 61, .1); box-shadow: 0 10px 24px rgba(40, 70, 90, .14); font-size: 10px; color: #24323d; }
+  .mock-panel.cat { left: 24px; top: 82px; }
+  .mock-panel.owner { right: 24px; top: 82px; }
+  .mock-row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+  .mock-row span { color: #6d7d88; }
+  .mock-log { position: absolute; right: 24px; bottom: 102px; z-index: 2; width: 26%; min-width: 180px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 253, 247, .88); border: 1px solid rgba(36, 50, 61, .1); box-shadow: 0 10px 24px rgba(40, 70, 90, .14); font-size: 10px; color: #24323d; }
+  .mock-log b { display: block; color: #6d7d88; font-weight: 500; margin-bottom: 4px; }
+  .mock-log div { padding: 1px 0; }
+  .mock-hint { position: absolute; right: 24px; bottom: 24px; z-index: 2; width: 26%; min-width: 180px; padding: 8px 12px; border-radius: 14px; background: rgba(255, 253, 247, .8); color: #6d7d88; font-size: 9px; line-height: 1.8; letter-spacing: .04em; box-shadow: 0 10px 24px rgba(40, 70, 90, .12); }
+  .mock-prompt { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); z-index: 3; padding: 7px 16px; border-radius: 999px; background: rgba(36, 50, 61, .74); color: #fff; font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+  .mock-toast { position: absolute; left: 50%; top: 17%; transform: translateX(-50%); z-index: 3; padding: 7px 16px; border-radius: 999px; background: rgba(255, 253, 247, .94); color: #24323d; font-size: 10px; letter-spacing: .06em; box-shadow: 0 10px 24px rgba(40, 70, 90, .16); }
+  .board-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .board-card { background: rgba(255, 253, 247, .82); border: 1px solid rgba(36, 50, 61, .1); border-radius: 18px; padding: 16px 18px; box-shadow: 0 14px 34px rgba(40, 70, 90, .1); }
+  .board-card h3 { margin: 0 0 6px; color: #24536d; font-size: 15px; letter-spacing: .04em; }
+  .board-card .badge { display: inline-block; margin-bottom: 8px; padding: 2px 8px; border-radius: 999px; font-size: 9px; letter-spacing: .08em; color: #25658d; background: rgba(64, 197, 241, .16); }
+  .board-card .badge.skeleton { color: #8a6d3b; background: rgba(240, 196, 110, .22); }
+  .board-card .badge.plan { color: #6d7d88; background: rgba(109, 125, 136, .12); }
+  .board-card p, .board-card li { color: #527b93; font-size: 12px; line-height: 1.75; }
+  .board-card ul { margin: 6px 0 0; padding-left: 16px; }
+  .board-card li { margin: 2px 0; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 20px; color: #25658d; font-size: 12px; }
+  .flow span { padding: 6px 12px; border-radius: 999px; background: rgba(255, 253, 247, .8); border: 1px solid rgba(36, 151, 217, .16); }
+  .flow em { color: #9fb0ba; font-style: normal; }
+  .board-foot { margin-top: 28px; color: #7fa3b7; font-size: 11px; }
+  @media (max-width: 760px) {
+    .board-wrap { padding: 18px 14px 40px; }
+    .board-tabs { margin-left: 0; }
+    .mock-title-menu { width: 58%; }
+    .mock-panel { display: none; }
+    .mock-log { display: none; }
+    .mock-hint { width: 40%; }
+  }
+</style>
+</head>
+<body class="board">
+<div class="board-wrap">
+  <header class="board-head">
+    <div>
+      <div class="board-kicker">NEKOTABI · 猫旅</div>
+      <h1>UI 与玩法大纲</h1>
+      <p>这是可直接打开的设计展示页，不需要进入 3D 世界。两套界面：标题页与游戏内 HUD；下方是当前切片与后续玩法大纲。</p>
+    </div>
+    <nav class="board-tabs" aria-label="界面切换">
+      <button class="on" data-tab="title">标题页</button>
+      <button data-tab="hud">游戏内 HUD</button>
+      <button data-tab="outline">玩法大纲</button>
+    </nav>
+    <a class="board-link" href="./index.html">进入游戏 →</a>
+  </header>
+
+  <section class="board-panel on" data-panel="title">
+    <p class="board-note">标题页：蓝白奶油底、湖山与花瓣、字标与开始/继续入口。底图为原创 SVG。</p>
+    <div class="mock-frame">
+      <div class="mock-art"></div>
+      <div class="mock-tag">标题页</div>
+      <div class="mock-title-menu">
+        <div class="k">猫娘 · 旅途 · 湖风与花瓣</div>
+        <div class="mock-wordmark">Nekotabi<small>猫 旅</small></div>
+        <p>带着小屋去旅行。她在湖边生活，你可以在观察中陪伴，也可以化身进入世界。</p>
+        <div class="mock-buttons"><span class="p">开始旅行</span><span>继续上次</span><span>UI / 玩法大纲</span></div>
+        <div class="n">观察或化身 · 自由飞行 · 可携带小屋</div>
+      </div>
+      <div class="mock-footer">Nekotabi · 基于 N.E.K.O 宿主项目</div>
+    </div>
+  </section>
+
+  <section class="board-panel" data-panel="hud">
+    <p class="board-note">游戏内 HUD：区域名、模式/速度/海拔、猫娘状态、主人状态、手记、操作提示与交互提示。文字为示意数据。</p>
+    <div class="mock-frame mock-hud">
+      <div class="mock-art"></div>
+      <div class="mock-tag">游戏内 HUD</div>
+      <div class="mock-top">
+        <b>Nekotabi</b>
+        <span class="mock-seg"><span class="on" data-mock-mode="observation">观察</span><span data-mock-mode="avatar">化身</span></span>
+        <span class="mock-clock">08:12 · D1</span>
+      </div>
+      <div class="mock-place">花甸</div>
+      <div class="mock-panel cat">
+        <div class="mock-row"><span>当前</span><b id="mock-activity">看花</b></div>
+        <div class="mock-row"><span>需求</span><b>饿 72 · 精 80 · 心 68</b></div>
+        <div class="mock-row"><span>模式</span><b id="mock-mode">观察</b></div>
+        <div class="mock-row"><span>天气</span><b>晴</b></div>
+      </div>
+      <div class="mock-panel owner">
+        <div class="mock-row"><span>主人</span><b id="mock-owner">无形</b></div>
+      </div>
+      <div class="mock-log">
+        <b>手记</b>
+        <div>猫娘在花甸停下，闻了闻风。</div>
+        <div>新的传送法阵已点亮：花甸石。</div>
+        <div>她想起湖边坐一会儿。</div>
+      </div>
+      <div class="mock-chips">
+        <div class="mock-chip"><span id="mock-chip-mode">观察</span><i></i><span>0 m/s</span></div>
+        <div class="mock-chip alt">海拔 33 m</div>
+      </div>
+      <div class="mock-hint">拖动鼠标环视 · Tab 切换化身<br />E 靠近法阵 · F 骑扫帚</div>
+      <div class="mock-prompt">按 E 点亮法阵：花甸石</div>
+      <div class="mock-toast">猫娘蹭了蹭你的手</div>
+    </div>
+  </section>
+
+  <section class="board-panel" data-panel="outline">
+    <p class="board-note">当前切片 + 后续玩法。状态只是大纲，不代表全部已实现。</p>
+    <div class="flow">
+      <span>观察</span><em>→</em><span>邀请 / 主动邀请</span><em>→</em><span>共同活动</span><em>→</em><span>关系</span><em>→</em><span>解锁传送</span><em>→</em><span>化身出门</span><em>→</em><span>建造 / 逛街</span><em>→</em><span>回家</span>
+    </div>
+    <div class="board-grid">
+      <article class="board-card">
+        <span class="badge">已实现</span>
+        <h3>大世界切片</h3>
+        <p>镜湖与花甸 1400 × 950 m：地形、水面、天空、房屋、树木花草、灯镇边缘。</p>
+        <ul><li>步行 / 扫帚 / 加速 / 升降</li><li>低空草、花、水尾迹</li><li>四个传送法阵</li></ul>
+      </article>
+      <article class="board-card">
+        <span class="badge">已实现</span>
+        <h3>双模式</h3>
+        <p>观察模式镜头围绕猫娘；化身模式主人实体进入，猫娘出门变 Q 版跟随。</p>
+        <ul><li>Tab / HUD 切换</li><li>回家自动恢复形态</li><li>Q 版猫模型与跟随</li></ul>
+      </article>
+      <article class="board-card">
+        <span class="badge">已实现</span>
+        <h3>可携带小屋</h3>
+        <p>家台地展开小屋；打包后房屋与围栏隐藏，展开回到选址。</p>
+        <ul><li>选址坐标写存档</li><li>桌椅、木桶、木箱、石灯</li><li>后续接模块化与家具</li></ul>
+      </article>
+      <article class="board-card">
+        <span class="badge skeleton">骨架</span>
+        <h3>猫娘生活</h3>
+        <p>需求、情绪、想法、活动、关系已有数据与决策骨架。</p>
+        <ul><li>早餐、看书、浇花、散步、湖边、看电视、做饭、洗澡、睡觉</li><li>主动邀请与共同活动待接</li><li>采花、钓鱼、逛街、晒太阳待加</li></ul>
+      </article>
+      <article class="board-card">
+        <span class="badge plan">计划</span>
+        <h3>家园建造</h3>
+        <p>模块化墙、地板、屋顶、门窗、露台；室内家具自由摆放、旋转、碰撞、保存。</p>
+        <ul><li>菜地、花圃、泳池</li><li>功能件与猫娘可达互动点</li><li>一起吃饭、看电视、做饭</li></ul>
+      </article>
+      <article class="board-card">
+        <span class="badge plan">计划</span>
+        <h3>灯镇经济</h3>
+        <p>面包、食材、家具、服装、杂货与房产中介；营业时间与雨天收摊。</p>
+        <ul><li>星屑货币与背包</li><li>猫娘自主购物</li><li>买房 / 第二个家</li></ul>
+      </article>
+      <article class="board-card">
+        <span class="badge plan">计划</span>
+        <h3>旅行与发现</h3>
+        <p>传送网络扩展、地标、观景点、隐藏小径、漂流瓶、旧碑文。</p>
+        <ul><li>花种、矿石、食谱、图纸</li><li>阵雨、雾、晚霞、流星</li><li>离线摘要</li></ul>
+      </article>
+      <article class="board-card">
+        <span class="badge plan">计划</span>
+        <h3>关系与成长</h3>
+        <p>信任、默契、亲密；共同活动、礼物、回应与分离时间共同影响。</p>
+        <ul><li>关系阶段解锁邀请与话题</li><li>采集 / 烹饪 / 园艺 / 飞行熟练度</li><li>不做等级墙</li></ul>
+      </article>
+    </div>
+    <p class="board-foot">完整文字见 <code>docs/10-GAMEPLAY-EXPANSION.md</code>。这个页面只负责把界面与大纲展示出来，不需要 WebGL。</p>
+  </section>
+</div>
+<script>
+  const tabs = [...document.querySelectorAll('[data-tab]')];
+  const panels = [...document.querySelectorAll('[data-panel]')];
+  for (const tab of tabs) tab.addEventListener('click', () => {
+    for (const t of tabs) t.classList.toggle('on', t === tab);
+    for (const p of panels) p.classList.toggle('on', p.dataset.panel === tab.dataset.tab);
+  });
+  for (const btn of document.querySelectorAll('[data-mock-mode]')) {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.mockMode;
+      for (const b of document.querySelectorAll('[data-mock-mode]')) b.classList.toggle('on', b === btn);
+      const label = mode === 'avatar' ? '化身' : '观察';
+      const modeEl = document.getElementById('mock-mode');
+      const chipEl = document.getElementById('mock-chip-mode');
+      const ownerEl = document.getElementById('mock-owner');
+      if (modeEl) modeEl.textContent = label;
+      if (chipEl) chipEl.textContent = label;
+      if (ownerEl) ownerEl.textContent = mode === 'avatar' ? '300, 314' : '无形';
+    });
+  }
+</script>
+</body>
+</html>
