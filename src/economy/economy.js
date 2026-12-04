@@ -32,6 +32,26 @@ export const economySystem = {
     return { ok: true };
   },
 
+  useItem(G, itemId) {
+    if (!this.count(itemId)) return { ok: false };
+    const item = G.city?.item?.(itemId);
+    if (!item) return { ok: false };
+    this.inventory[itemId] -= 1;
+    if (!this.inventory[itemId]) delete this.inventory[itemId];
+    const catgirl = G.catgirl;
+    if (catgirl?.needs) {
+      for (const [key, value] of Object.entries(item.needs || {})) {
+        catgirl.needs[key] = catgirl.clamp((catgirl.needs[key] ?? 0) + value);
+      }
+      if (item.kind === 'gift') {
+        catgirl.relationship.intimacy = catgirl.clamp(catgirl.relationship.intimacy + 1);
+      }
+    }
+    G.log(G.t(item.kind === 'gift' ? 'shop.given' : 'shop.fed', { name: item.name }));
+    G.events.emit('economy:use', { id: itemId, kind: item.kind });
+    return { ok: true, item };
+  },
+
   count(itemId) {
     return this.inventory[itemId] || 0;
   },

@@ -115,7 +115,19 @@ export const uiSystem = {
         this.renderShop();
         this.updateCoins();
       });
-      li.append(info, buy);
+      const give = document.createElement('button');
+      give.textContent = G.t(item.kind === 'gift' ? 'shop.give' : 'shop.feed');
+      give.disabled = (G.economy?.count?.(id) ?? 0) < 1;
+      give.addEventListener('click', () => {
+        const result = G.economy?.useItem?.(G, id);
+        if (result?.ok) reportHostEvent('item_use', `把一个${item.name}给了猫娘`, ['shop']);
+        this.renderShop();
+        this.updateCoins();
+      });
+      const tools = document.createElement('div');
+      tools.className = 'shop-tools';
+      tools.append(give, buy);
+      li.append(info, tools);
       this.el.shopList.append(li);
     }
   },
