@@ -74,6 +74,8 @@ Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正�
 | [docs/08-ROADMAP.md](docs/08-ROADMAP.md) | 阶段、里程碑、交付物 |
 | [docs/09-QA-RISKS.md](docs/09-QA-RISKS.md) | 验收、性能预算、风险 |
 | [docs/10-GAMEPLAY-EXPANSION.md](docs/10-GAMEPLAY-EXPANSION.md) | 大世界切片、猫娘生活、家园、城镇与旅行扩展 |
+| [docs/11-DATA-LAYOUT.md](docs/11-DATA-LAYOUT.md) | data 目录结构、标题轮换文案格式 |
+| [docs/12-PITFALLS.md](docs/12-PITFALLS.md) | 重复踩坑与规避方式 |
 | [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) | 作者署名、分支、提交、推送与令牌安全 |
 | [docs/DEVELOPMENT-REQUIREMENTS.md](docs/DEVELOPMENT-REQUIREMENTS.md) | 开发要求、仓库纪律、测试与提交规则 |
 | [AGENTS.md](AGENTS.md) | 给 AI 协作者的紧凑规则 |

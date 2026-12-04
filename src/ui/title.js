@@ -1,5 +1,59 @@
-// Title screen: keyart parallax, petals and start/continue controls.
+// Title screen: keyart parallax, petals, rotating lines and start controls.
 import { hasSave } from '../core/save.js';
+
+function renderTitleLine(el, item) {
+  el.textContent = '';
+  item.rows.forEach((row, rowIndex) => {
+    if (rowIndex) el.append(document.createElement('br'));
+    for (const seg of row) {
+      if (!seg || typeof seg.text !== 'string') continue;
+      const span = document.createElement('span');
+      span.textContent = seg.text;
+      if (seg.accent) span.className = 'meow';
+      el.append(span);
+    }
+  });
+}
+
+async function startTitleLines(G, root) {
+  const el = root.querySelector('.title-sub');
+  if (!el) return () => {};
+  const locale = G.locale || 'zh-CN';
+  let data = null;
+  for (const url of [`data/text/title-lines.${locale}.json`, 'data/text/title-lines.zh-CN.json']) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      data = await res.json();
+      break;
+    } catch { /* try the fallback file */ }
+  }
+  const items = Array.isArray(data?.lines)
+    ? data.lines.filter((it) => Array.isArray(it?.rows) && it.rows.length > 0)
+    : [];
+  if (!items.length) return () => {};
+
+  const rotateMs = Math.max(5000, Number(data.rotateMs) || 7000);
+  let index = -1;
+  let swapTimer = 0;
+  const show = () => {
+    let next = Math.floor(Math.random() * items.length);
+    if (items.length > 1 && next === index) next = (next + 1) % items.length;
+    index = next;
+    el.classList.add('swap');
+    swapTimer = setTimeout(() => {
+      renderTitleLine(el, items[index]);
+      el.classList.remove('swap');
+    }, 220);
+  };
+  show();
+  const timer = setInterval(show, rotateMs);
+  return () => {
+    clearInterval(timer);
+    clearTimeout(swapTimer);
+    el.classList.remove('swap');
+  };
+}
 
 export function initTitle(G) {
   const root = document.getElementById('title');
@@ -15,6 +69,7 @@ export function initTitle(G) {
   G.titleOpen = true;
 
   let running = true;
+  let stopLines = () => {};
   let raf = 0;
   let width = 0;
   let height = 0;
@@ -97,6 +152,8 @@ export function initTitle(G) {
   function hide() {
     if (!running) return;
     running = false;
+    stopLines();
+    stopLines = () => {};
     G.titleOpen = false;
     cancelAnimationFrame(raf);
     root.classList.add('gone');
@@ -112,6 +169,10 @@ export function initTitle(G) {
   window.addEventListener('pointermove', onMove);
   root.addEventListener('pointerleave', onLeave);
   window.addEventListener('resize', resize);
+  startTitleLines(G, root).then((stop) => {
+    if (!running) { stop(); return; }
+    stopLines = stop;
+  });
   resize();
   raf = requestAnimationFrame(frame);
   return hide;

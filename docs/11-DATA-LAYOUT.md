@@ -1,0 +1,69 @@
+# 11 · 数据目录与文案轮换
+
+## 1. 原则
+
+- `data/` 只放运行时数据，不放代码、截图、临时文件。
+- 数据按领域放进子目录，避免根目录继续膨胀。
+- 所有路径用相对路径，不写开发机绝对路径。
+- JSON 必须是合法 UTF-8；新增字段要给默认值，不能假设旧档存在。
+- 玩家可见的界面短句放 `locales/`；可轮换的内容文案放 `data/text/`。
+
+## 2. 当前目录
+
+```text
+data/
+  activities.json
+  items.json
+  shops.json
+  parts.json
+  furniture.json
+  teleports.json
+  world-slice.json
+  terrain.bin
+  text/
+    title-lines.zh-CN.json
+```
+
+- `terrain.bin` 由 `tools/bake-terrain.mjs` 生成，不手改。
+- `text/` 是内容文案目录；后续可以加 `loading-lines.*.json`、`catgirl-lines.*.json`。
+
+## 3. 标题轮换文案
+
+`data/text/title-lines.zh-CN.json`：
+
+```json
+{
+  "rotateMs": 7000,
+  "lines": [
+    {
+      "rows": [
+        [{ "text": "和猫娘一起，住进湖边的小屋" }, { "text": "喵～", "accent": true }],
+        [{ "text": "飞过草甸，回到有灯光的家。" }]
+      ]
+    }
+  ]
+}
+```
+
+字段：
+
+- `rotateMs`：轮换间隔，最低按 5000 ms 处理；默认 7000 ms。
+- `rows`：一到两行；每行是若干文本片段。
+- `text`：片段文字，按纯文本渲染，不解析 HTML。
+- `accent`：为 `true` 时加 `.meow` 样式，用来做「喵～」的蓝色强调。
+
+加载逻辑在 `src/ui/title.js`：
+
+- 先请求 `data/text/title-lines.<locale>.json`，失败再回退 `zh-CN`。
+- 随机抽取，避免连续重复同一句。
+- 切换时先淡出 220 ms，再写入新内容。
+- 标题页关闭时清理计时器；加载失败时保留 HTML 里的默认文案。
+
+## 4. 新增数据
+
+1. 在 `data/<领域>/` 新建 JSON，文件名用小写 kebab-case，必要时加语言后缀。
+2. 先写默认值，再写内容；不要在代码里散落同一份文案。
+3. 用 `python3 -m json.tool` 或等价方式校验。
+4. `node build.mjs` 会递归复制整个 `data/`，不需要改构建脚本。
+5. 如果新增的是二进制素材，仍然要登记 `assets/manifest.json`；纯文本数据不需要素材清单。
+6. 格式发生变化时，同步更新本文件和相关设计文档。

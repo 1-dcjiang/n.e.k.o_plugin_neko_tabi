@@ -144,7 +144,8 @@ src/
   plugin/       HostBridge、mock 后端、宿主适配
 data/
   world-slice.json, terrain.bin, activities.json, items.json,
-  parts.json, furniture.json, shops.json, teleports.json
+  parts.json, furniture.json, shops.json, teleports.json,
+  text/title-lines.zh-CN.json
 assets/
   manifest.json, models/...
 vendor/

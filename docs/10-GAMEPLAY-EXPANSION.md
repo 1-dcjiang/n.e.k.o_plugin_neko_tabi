@@ -166,6 +166,7 @@
 
 - 全屏蓝白奶油背景，使用项目所有者提供的 `assets/ui/title-keyart.png`。
 - 标题区：`Nekotabi / 猫旅` 字标、一句玩法说明、开始旅行、继续上次、UI 预览。
+- 标题副文案存放在 `data/text/title-lines.<locale>.json`，默认 7 秒随机轮换，切换带 220 ms 淡出；格式见 `docs/11-DATA-LAYOUT.md`。
 - 字标与菜单左缘对齐；鼠标移动带背景视差和菜单 `rotateX/rotateY` 伪 3D 倾斜，静止一段时间后缓慢自动漂移。
 - 继续按钮只在已有 v2 存档时出现。
 - 标题页覆盖游戏画面；点击开始后淡出，镜头和输入接管。

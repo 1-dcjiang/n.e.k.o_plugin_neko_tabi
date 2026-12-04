@@ -46,7 +46,8 @@ button.primary { background: linear-gradient(135deg, var(--blue), var(--deep)); 
 #title .title-en .name-cn { color: #2f7fa7; font-size: clamp(14px, 1.5vw, 19px); font-weight: 600; letter-spacing: .3em; }
 #title .title-en .name-en { color: #6e96ad; font-size: 10px; letter-spacing: .4em; }
 #title .title-en .paw { width: 14px; height: 14px; opacity: .8; align-self: center; }
-#title .title-sub { margin-top: 14px; max-width: 440px; color: #527b93; font-size: clamp(12px, 1.25vw, 15px); line-height: 1.7; }
+#title .title-sub { margin-top: 14px; max-width: 440px; color: #527b93; font-size: clamp(12px, 1.25vw, 15px); line-height: 1.7; transition: opacity .22s ease, transform .22s ease; }
+#title .title-sub.swap { opacity: 0; transform: translateY(4px); }
 #title .title-sub .meow { color: #2497d9; font-weight: 600; }
 #title .title-actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
 #title .title-actions button { padding: 10px 22px; font-size: 15px; letter-spacing: .06em; border-color: rgba(36, 151, 217, .28); background: rgba(255, 255, 255, .74); color: #25658d; }
