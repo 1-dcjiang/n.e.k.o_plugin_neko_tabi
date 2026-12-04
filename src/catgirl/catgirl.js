@@ -44,6 +44,7 @@ export const catgirlSystem = {
     }
     if (this.activity?.id) this.activity = this.activities.find((a) => a.id === this.activity.id) || null;
     G.catgirl = this;
+    G.events.on('time:jump', ({ seconds }) => this.catchUp(G, seconds));
     if (!this.activity || (G.time?.now ?? 0) >= this.activityUntil) this.choose(G);
   },
 
@@ -54,14 +55,22 @@ export const catgirlSystem = {
   update(G, dt) {
     this._acc += dt;
     if (this._acc < 1) return;
+    const step = this._acc;
     this._acc = 0;
-    this.decay(dt);
+    this.decay(step);
     const now = G.time?.now ?? 0;
     if (this.activity && now >= this.activityUntil) this.finish(G);
     if (!this.activity || now >= this.activityUntil) {
       this._decide -= 1;
       if (this._decide <= 0) { this._decide = 8; this.choose(G); }
     }
+  },
+
+  catchUp(G, seconds) {
+    if (!Number.isFinite(seconds) || seconds <= 0) return;
+    this.decay(seconds);
+    if (this.activity && (G.time?.now ?? 0) >= this.activityUntil) this.finish(G, true);
+    if (!this.activity) this.choose(G, true);
   },
 
   decay(dt) {
@@ -91,7 +100,13 @@ export const catgirlSystem = {
     if (tags.includes('day') && band === 'night') s -= 10;
     if (activity.id === 'sleep' && band === 'night') s += 12;
     if (activity.id === 'sleep' && band !== 'night' && this.needs.energy > 35) s -= 25;
-    if (G.time?.weather === 'rain' && tags.includes('outdoor')) s -= 6;
+    const season = G.time?.season || 'spring';
+    if (activity.seasons && !activity.seasons.includes(season)) s -= 14;
+    const weather = G.time?.weather;
+    if (weather === 'rain' && tags.includes('outdoor')) s -= 8;
+    if (weather === 'snow' && tags.includes('outdoor')) s -= 14;
+    if (weather === 'fog' && tags.includes('outdoor')) s -= 5;
+    if (weather === 'wind' && tags.includes('outdoor')) s -= 2;
     if (activity.id === this.activity?.id) s -= 4;
     return s + Math.random() * 1.5;
   },

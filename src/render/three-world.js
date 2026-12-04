@@ -54,6 +54,22 @@ const SKY = {
   afternoon: { top: 0xa9d6ee, bottom: 0xe8f2f4, fog: 0xcfe2e8, sun: 0xfff0ce, hemi: 1.2 },
 };
 
+const SEASONS = {
+  spring: { tint: 0xffffff, hemiSky: 0xcfe4ff, hemiGround: 0x516443 },
+  summer: { tint: 0xfff7e0, hemiSky: 0xd8f0ff, hemiGround: 0x587a46 },
+  autumn: { tint: 0xffd9a8, hemiSky: 0xffe2c4, hemiGround: 0x6b5a3a },
+  winter: { tint: 0xdce8f2, hemiSky: 0xdfeaff, hemiGround: 0x6a7480 },
+};
+
+const WEATHERS = {
+  sunny: { fogNear: 120, fogFar: 620, sun: 1, hemi: 1, exposure: 1.05, stars: 1 },
+  cloudy: { fogNear: 100, fogFar: 480, sun: 0.7, hemi: 1.05, exposure: 0.95, stars: 0.4 },
+  rain: { fogNear: 60, fogFar: 320, sun: 0.4, hemi: 0.9, exposure: 0.82, stars: 0 },
+  wind: { fogNear: 110, fogFar: 560, sun: 0.95, hemi: 1.02, exposure: 1, stars: 0.8 },
+  fog: { fogNear: 24, fogFar: 140, sun: 0.5, hemi: 1.15, exposure: 0.85, stars: 0 },
+  snow: { fogNear: 50, fogFar: 300, sun: 0.55, hemi: 1, exposure: 0.9, stars: 0 },
+};
+
 const _v = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 
@@ -63,6 +79,10 @@ function randFactory(seed = 90210) {
     s = (s * 1664525 + 1013904223) >>> 0;
     return s / 4294967296;
   };
+}
+
+function mix(a, b, k) {
+  return a + (b - a) * k;
 }
 
 function makeCatgirl() {
@@ -245,6 +265,11 @@ export const world3dSystem = {
     this.wake = new Wake(this.scene);
     this.projectiles = [];
     this.buildRain();
+    this.buildSnow();
+    this.buildWindMotes();
+    this.weatherView = null;
+    this.weatherPrev = null;
+    this.weatherMix = 1;
     this.bindInput();
     this.yaw = 0.7;
     this.pitch = 0.38;
@@ -375,6 +400,36 @@ export const world3dSystem = {
     this.rain = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xbfdcff, size: 0.12, transparent: true, opacity: 0.55, depthWrite: false }));
     this.rain.visible = false;
     this.scene.add(this.rain);
+  },
+
+  buildSnow() {
+    const n = 620;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 52;
+      pos[i * 3 + 1] = Math.random() * 30;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 52;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.snow = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.2, transparent: true, opacity: 0.9, depthWrite: false }));
+    this.snow.visible = false;
+    this.scene.add(this.snow);
+  },
+
+  buildWindMotes() {
+    const n = 180;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 50;
+      pos[i * 3 + 1] = Math.random() * 24;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 50;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.motes = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffe1b0, size: 0.14, transparent: true, opacity: 0.7, depthWrite: false }));
+    this.motes.visible = false;
+    this.scene.add(this.motes);
   },
 
   async loadModels(G) {
@@ -646,8 +701,8 @@ export const world3dSystem = {
     this.updateNodes(G, dt);
     this.updateHome(G);
     this.updateWake(G, dt);
+    this.updateWeather(G, dt);
     this.updateSky(G);
-    this.updateRain(G, dt);
     this.updateProjectiles(dt);
     this.updateInteraction(G);
     this.qpetMixer?.update(dt);
@@ -772,26 +827,100 @@ export const world3dSystem = {
   updateSky(G) {
     const band = G.time?.band || 'afternoon';
     const s = SKY[band] || SKY.afternoon;
+    const season = SEASONS[G.time?.season] || SEASONS.spring;
+    const target = WEATHERS[G.time?.weather] || WEATHERS.sunny;
+    const from = WEATHERS[this.weatherPrev] || target;
+    const k = this.weatherMix ?? 1;
+    const weather = {
+      fogNear: mix(from.fogNear, target.fogNear, k),
+      fogFar: mix(from.fogFar, target.fogFar, k),
+      sun: mix(from.sun, target.sun, k),
+      hemi: mix(from.hemi, target.hemi, k),
+      exposure: mix(from.exposure, target.exposure, k),
+      stars: mix(from.stars, target.stars, k),
+    };
     this.scene.background.setHex(s.top);
     this.scene.fog.color.setHex(s.fog);
-    this.hemi.intensity = s.hemi;
+    this.scene.fog.near = weather.fogNear;
+    this.scene.fog.far = weather.fogFar;
+    this.hemi.color.setHex(season.hemiSky);
+    this.hemi.groundColor.setHex(season.hemiGround);
+    this.hemi.intensity = s.hemi * weather.hemi;
     this.sun.color.setHex(s.sun);
-    this.sun.intensity = band === 'night' ? 0.35 : 2.1;
-    this.stars.visible = band === 'night';
-    if (this.stars.visible) this.stars.rotation.y += 0.0002;
+    this.sun.intensity = (band === 'night' ? 0.35 : 2.1) * weather.sun;
+    this.renderer.toneMappingExposure = weather.exposure;
+    if (this.terrain?.material) this.terrain.material.color.setHex(season.tint);
+    this.stars.visible = band === 'night' && weather.stars > 0.02;
+    if (this.stars.visible) {
+      this.stars.material.opacity = weather.stars;
+      this.stars.rotation.y += 0.0002;
+    }
+    const hour = (G.time?.secondsOfDay ?? 0) / 3600;
+    const dayT = Math.max(0, Math.min(1, (hour - 6) / 12));
+    const elevation = Math.sin(Math.PI * dayT);
+    this.sun.position.set(
+      this.camTarget.x + Math.cos(Math.PI * dayT) * 220,
+      this.camTarget.y + 20 + elevation * 340,
+      this.camTarget.z + 140,
+    );
+    this.sun.target.position.copy(this.camTarget);
+    this.sun.target.updateMatrixWorld();
   },
 
-  updateRain(G, dt) {
-    const raining = G.time?.weather === 'rain';
-    this.rain.visible = raining;
-    if (!raining) return;
-    this.rain.position.set(this.camTarget.x, this.camTarget.y + 10, this.camTarget.z);
-    const pos = this.rain.geometry.attributes.position.array;
-    for (let i = 0; i < pos.length; i += 3) {
-      pos[i + 1] -= dt * 18;
-      if (pos[i + 1] < -2) pos[i + 1] = 24;
+  updateWeather(G, dt) {
+    const weather = G.time?.weather || 'sunny';
+    const season = G.time?.season || 'spring';
+    const raining = weather === 'rain';
+    const snowing = weather === 'snow';
+    const windy = weather === 'wind' || (season === 'autumn' && !raining && !snowing);
+    if (this.weatherView !== weather) {
+      this.weatherPrev = this.weatherView;
+      this.weatherView = weather;
+      this.weatherMix = this.weatherPrev ? 0 : 1;
     }
-    this.rain.geometry.attributes.position.needsUpdate = true;
+    this.weatherMix = Math.min(1, (this.weatherMix ?? 1) + dt / 4);
+    this.rain.visible = raining;
+    this.snow.visible = snowing;
+    this.motes.visible = windy;
+
+    if (raining) {
+      this.rain.position.set(this.camTarget.x, this.camTarget.y + 10, this.camTarget.z);
+      const pos = this.rain.geometry.attributes.position.array;
+      for (let i = 0; i < pos.length; i += 3) {
+        pos[i + 1] -= dt * 18;
+        if (pos[i + 1] < -2) pos[i + 1] = 24;
+      }
+      this.rain.geometry.attributes.position.needsUpdate = true;
+    }
+
+    if (snowing) {
+      this.snow.position.set(this.camTarget.x, this.camTarget.y + 12, this.camTarget.z);
+      const pos = this.snow.geometry.attributes.position.array;
+      for (let i = 0; i < pos.length; i += 3) {
+        pos[i] += Math.sin(this.elapsed * 0.8 + i) * dt * 0.35;
+        pos[i + 1] -= dt * 2.4;
+        if (pos[i + 1] < -2) {
+          pos[i + 1] = 30;
+          pos[i] = (Math.random() - 0.5) * 52;
+          pos[i + 2] = (Math.random() - 0.5) * 52;
+        }
+      }
+      this.snow.geometry.attributes.position.needsUpdate = true;
+    }
+
+    if (windy) {
+      this.motes.position.set(this.camTarget.x, this.camTarget.y + 8, this.camTarget.z);
+      const pos = this.motes.geometry.attributes.position.array;
+      for (let i = 0; i < pos.length; i += 3) {
+        pos[i] += dt * 4.2;
+        pos[i + 1] += Math.sin(this.elapsed * 1.5 + i) * dt * 0.6;
+        pos[i + 2] += dt * 1.4;
+        if (pos[i] > 26) pos[i] = -26;
+        if (pos[i + 1] > 26) pos[i + 1] = 0;
+        if (pos[i + 2] > 26) pos[i + 2] = -26;
+      }
+      this.motes.geometry.attributes.position.needsUpdate = true;
+    }
   },
 
   updateInteraction(G) {

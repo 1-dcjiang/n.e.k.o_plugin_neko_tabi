@@ -91,7 +91,7 @@ HostBridge {
 
 | 系统 | 职责 |
 |---|---|
-| `time` | 1:1 时钟、时段、日期、天气调度 |
+| `time` | 1:1 时钟、时段、日期、四季与天气调度 |
 | `catgirl` | 需求/情感/想法/活动/决策/存档 |
 | `companion` | 跟随、Q 版形态、呼唤/留下、buff/协助接口 |
 | `teleport` | 法阵节点、解锁、传送、汇合 |
@@ -138,7 +138,7 @@ src/
   player/       主人移动、飞行、相机、交互
   catgirl/      需求、情感、想法、活动、决策、寻路
   companion/    跟随、Q 版、呼唤、buff 接口
-  time/         时钟、时段、天气调度
+  time/         时钟、时段、四季、天气调度
   teleport/     法阵、解锁、传送
   homestead/    小屋、房产、打包/展开
   build/        部件目录、放置、校验、撤销
@@ -159,7 +159,8 @@ backend/
   state_store.py 插件数据目录 JSON 存储
   session.py    每用户存储 id
 data/
-  world/world-slice.json, world/terrain.bin, world/teleports.json, world/discoveries.json
+  world/world-slice.json, world/terrain.bin, world/teleports.json, world/discoveries.json,
+  world/seasons.json
   catgirl/activities.json
   economy/items.json, economy/shops.json
   home/parts.json, home/furniture.json

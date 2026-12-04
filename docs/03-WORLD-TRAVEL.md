@@ -104,11 +104,13 @@ TeleportNode {
 ## 6. 时间与天气
 
 - 1:1 真实时间；时段影响光照、天气、店铺、需求。
-- 天气：晴/云/雨/风；影响：
-  - 猫娘活动选择（下雨更想在家/商店）。
-  - 飞行手感/能见度（后续）。
+- 四季：春、夏、秋、冬，各 28 天；季节来自日期，驱动天气权重、环境色调与猫娘活动倾向。
+- 天气：晴、多云、雨、风、雾、雪；按季节权重切换，冬季才会下雪。
+- 影响：
+  - 猫娘活动选择（下雨、下雪、起雾更想在家/商店）。
+  - 飞行手感/能见度（雾天能见度降低）。
   - 农业/泳池（后续）。
-- 天气切换有过渡，不要瞬间变天。
+- 天气切换有过渡，不要瞬间变天；昼夜由太阳轨迹与天空色温连续变化。
 
 ## 7. 家与院子
 
@@ -137,8 +139,10 @@ data/world/teleports.json
   teleport node catalog
 data/world/discoveries.json
   region id, display name, first-visit reward
+data/world/seasons.json
+  seasonDays, season weather weights, weather duration ranges
 data/catgirl/activities.json
-  activity catalog, locations, durations, needs deltas
+  activity catalog, locations, durations, needs deltas, seasonal tags
 ```
 
 - 世界数据只读；运行时状态写存档。

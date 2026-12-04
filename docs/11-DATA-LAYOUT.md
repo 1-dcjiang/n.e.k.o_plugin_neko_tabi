@@ -17,6 +17,7 @@ data/
     terrain.bin
     teleports.json
     discoveries.json
+    seasons.json
   catgirl/
     activities.json
   economy/
@@ -29,7 +30,7 @@ data/
     title-lines.zh-CN.json
 ```
 
-- `world/`：地形、切片元数据、传送节点与地点发现；`terrain.bin` 由 `tools/bake-terrain.mjs` 生成，不手改。
+- `world/`：地形、切片元数据、传送节点、地点发现与季节天气；`terrain.bin` 由 `tools/bake-terrain.mjs` 生成，不手改。
 - `catgirl/`：猫娘活动目录与后续行为数据。
 - `economy/`：商品、商店与价格数据。
 - `home/`：房屋模块、家具与摆放数据。
@@ -40,6 +41,12 @@ data/
 - `id`：必须对应 `world-slice.json` 里的区域 id。
 - `name`：手记与提示里显示的地点名。
 - `reward`：首次进入时发放的星屑数量。
+
+`data/world/seasons.json`：
+
+- `seasonDays`：每个季节的天数；当前为 28，四季一轮 112 天。
+- `weather`：每种天气的 `minHours` / `maxHours`，决定停留时长。
+- `seasons[]`：季节 `id` 与天气权重；权重为 0 的天气不会在该季节出现。
 
 ## 3. 标题轮换文案
 
