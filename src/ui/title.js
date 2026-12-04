@@ -20,6 +20,7 @@ export function initTitle(G) {
   let height = 0;
   let dpr = 1;
   let last = performance.now();
+  let lastInput = performance.now();
   let mx = 0;
   let my = 0;
   let tx = 0;
@@ -47,20 +48,31 @@ export function initTitle(G) {
     const r = root.getBoundingClientRect();
     tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
     ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    lastInput = performance.now();
     if (glow) {
       glow.style.setProperty('--mx', `${e.clientX - r.left}px`);
       glow.style.setProperty('--my', `${e.clientY - r.top}px`);
     }
   }
 
+  function onLeave() {
+    tx = 0;
+    ty = 0;
+    lastInput = performance.now();
+  }
+
   function frame(now) {
     if (!running) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    if (now - lastInput > 2600) {
+      tx = Math.sin(now * 0.00019) * 0.55;
+      ty = Math.cos(now * 0.00014) * 0.34;
+    }
     mx += (tx - mx) * Math.min(1, dt * 5);
     my += (ty - my) * Math.min(1, dt * 5);
-    if (art) art.style.transform = `translate3d(${-mx * 12}px, ${-my * 8}px, 0) scale(1.06)`;
-    if (menu) menu.style.transform = `translate3d(${mx * 8}px, ${my * 5}px, 0) translateY(-50%)`;
+    if (art) art.style.transform = `translate3d(${-mx * 16}px, ${-my * 11}px, 0) scale(1.07)`;
+    if (menu) menu.style.transform = `translate3d(${mx * 10}px, ${my * 6}px, 0) translateY(-50%) rotateY(${mx * 2.4}deg) rotateX(${-my * 2}deg)`;
     if (ctx) {
       ctx.clearRect(0, 0, width, height);
       for (const p of petals) {
@@ -89,6 +101,7 @@ export function initTitle(G) {
     cancelAnimationFrame(raf);
     root.classList.add('gone');
     window.removeEventListener('pointermove', onMove);
+    root.removeEventListener('pointerleave', onLeave);
     window.removeEventListener('resize', resize);
     G.events.emit('title:start');
     setTimeout(() => { root.hidden = true; }, 700);
@@ -97,6 +110,7 @@ export function initTitle(G) {
   start?.addEventListener('click', hide);
   cont?.addEventListener('click', hide);
   window.addEventListener('pointermove', onMove);
+  root.addEventListener('pointerleave', onLeave);
   window.addEventListener('resize', resize);
   resize();
   raf = requestAnimationFrame(frame);
