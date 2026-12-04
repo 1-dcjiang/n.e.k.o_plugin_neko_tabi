@@ -12,6 +12,7 @@ export const uiSystem = {
       modeLabel: document.getElementById('mode-label'),
       catActivity: document.getElementById('cat-activity'),
       catNeeds: document.getElementById('cat-needs'),
+      catRel: document.getElementById('cat-rel'),
       owner: document.getElementById('owner-status'),
       log: document.getElementById('log-list'),
       hint: document.getElementById('hint'),
@@ -41,8 +42,7 @@ export const uiSystem = {
       G.host?.dispatch({ type: 'catgirl.request', activity: 'walk_meadow' });
     });
     document.getElementById('pet')?.addEventListener('click', () => {
-      if (G.catgirl) G.catgirl.relationship.intimacy = Math.min(100, G.catgirl.relationship.intimacy + 1);
-      G.log(G.t('log.pet'));
+      G.catgirl?.pet?.(G);
     });
     document.getElementById('pack')?.addEventListener('click', () => {
       G.host?.dispatch({ type: 'homestead.pack' });
@@ -79,6 +79,11 @@ export const uiSystem = {
     this.el.catNeeds.textContent = n
       ? G.t('hud.needsValue', { hunger: Math.round(n.hunger), energy: Math.round(n.energy), mood: Math.round(n.mood) })
       : '--';
+    if (this.el.catRel) {
+      const rel = G.catgirl?.relationship?.intimacy ?? 0;
+      const stage = G.catgirl?.relationshipStage?.() ?? 0;
+      this.el.catRel.textContent = `${G.t(`rel.${stage}`)} · ${Math.round(rel)}`;
+    }
     const p = G.player?.pos;
     this.el.owner.textContent = G.mode === 'avatar' && p
       ? `${p.x.toFixed(0)}, ${p.z.toFixed(0)}${G.player.flying ? ` · ${G.t('hud.flying')}` : ''}`

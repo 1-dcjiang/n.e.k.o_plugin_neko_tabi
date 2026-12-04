@@ -138,6 +138,33 @@ export const catgirlSystem = {
     return { ok: true, reply: G.t('reply.ok', { name: target.name }) };
   },
 
+  pet(G) {
+    const now = G.time?.now ?? 0;
+    if (this._petAt && now - this._petAt < 6) return { ok: false, reply: G.t('reply.cooldown') };
+    this._petAt = now;
+    this.needs.mood = this.clamp(this.needs.mood + 3);
+    this.needs.social = this.clamp(this.needs.social + 5);
+    this.relationship.intimacy = this.clamp(this.relationship.intimacy + 1);
+    this.relationship.trust = this.clamp(this.relationship.trust + 0.5);
+    let replyKey = 'reply.pet';
+    if (this.needs.hunger < 25) replyKey = 'reply.petHungry';
+    else if (this.needs.energy < 25) replyKey = 'reply.petTired';
+    else if (this.needs.mood > 80) replyKey = 'reply.petHappy';
+    const reply = G.t(replyKey);
+    G.log(G.t('log.catgirlReply', { reply }));
+    G.events.emit('catgirl:pet', { reply, intimacy: this.relationship.intimacy });
+    return { ok: true, reply };
+  },
+
+  relationshipStage() {
+    const v = this.relationship.intimacy;
+    if (v >= 75) return 4;
+    if (v >= 50) return 3;
+    if (v >= 25) return 2;
+    if (v >= 10) return 1;
+    return 0;
+  },
+
   position() {
     return LOCATIONS[this.location] || LOCATIONS.home_living;
   },

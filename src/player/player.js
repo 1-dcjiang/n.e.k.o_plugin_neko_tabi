@@ -25,6 +25,7 @@ export const playerSystem = {
   update(G, dt) {
     if (G.titleOpen) return;
     if (G.mode === 'avatar' && G.input?.take?.('KeyF')) this.toggleBroom(G);
+    if (G.mode === 'avatar' && G.input?.take?.('KeyR')) G.catgirl?.pet?.(G);
     if (G.mode !== 'avatar') return;
 
     const axis = this.input.axis();
