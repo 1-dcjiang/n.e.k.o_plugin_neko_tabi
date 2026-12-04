@@ -45,6 +45,11 @@ async function boot() {
 
 boot().catch((err) => {
   console.error(err);
-  const el = document.getElementById('boot');
-  if (el) el.textContent = G.t('boot.failed', { message: err.message });
+  const el = document.getElementById('boot-status') || document.getElementById('boot');
+  if (!el) return;
+  if (location.protocol === 'file:' && el.dataset.fallback) {
+    el.textContent = el.dataset.fallback;
+    return;
+  }
+  el.textContent = G.t('boot.failed', { message: err.message });
 });

@@ -23,17 +23,27 @@
     <canvas id="title-petals"></canvas>
     <div class="title-glow"></div>
     <div class="title-menu">
-      <div class="title-kicker" data-i18n="title.kicker"></div>
-      <div class="title-wordmark">Nekotabi<small data-i18n="title.cn"></small></div>
-      <div class="title-sub" data-i18n="title.sub"></div>
-      <div class="title-actions">
-        <button id="title-start" class="primary" data-i18n="title.start"></button>
-        <button id="title-continue" data-i18n="title.continue"></button>
-        <a class="title-preview" href="./ui-preview.html" target="_blank" rel="noopener" data-i18n="title.preview"></a>
+      <div class="title-kicker" data-i18n="title.kicker">猫娘 · 木屋 · 湖风与花瓣</div>
+      <img class="title-wordmark-img" src="./assets/ui/wordmark.svg" alt="Nekotabi" />
+      <div class="title-en">
+        <span class="name-cn" data-i18n="title.cn">猫旅</span>
+        <span class="name-en">NEKOTABI</span>
+        <svg class="paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <ellipse cx="12" cy="15.5" rx="5.2" ry="4.2" />
+          <circle cx="5.4" cy="9.6" r="2.5" />
+          <circle cx="10.4" cy="6.4" r="2.5" />
+          <circle cx="15.6" cy="6.6" r="2.5" />
+          <circle cx="20" cy="10.6" r="2.4" />
+        </svg>
       </div>
-      <div class="title-note" data-i18n="title.note"></div>
+      <div class="title-sub"><span data-i18n="title.sub1">和猫娘一起，住进湖边的小屋</span><span class="meow" data-i18n="title.sub1b">喵～</span><br /><span data-i18n="title.sub2">飞过草甸，回到有灯光的家。</span></div>
+      <div class="title-actions">
+        <button id="title-start" class="primary" data-i18n="title.start">开始旅行</button>
+        <button id="title-continue" data-i18n="title.continue">继续上次</button>
+        <a class="title-preview" href="./ui-preview.html" target="_blank" rel="noopener" data-i18n="title.preview">UI / 玩法大纲</a>
+      </div>
     </div>
-    <div class="title-footer"><span data-i18n="title.footer"></span></div>
+    <div class="title-footer"><span data-i18n="title.footerLeft">N.E.K.O 宿主项目</span><span data-i18n="title.footerRight">× Nekotabi 猫旅 · v0.1</span></div>
   </div>
 
   <main id="hud">
@@ -80,7 +90,33 @@
     </section>
   </main>
 
-  <div id="boot" data-i18n="boot.loading"></div>
+  <div id="boot">
+    <div class="boot-content">
+      <div class="boot-kicker" data-i18n="boot.kicker">猫娘 · 木屋 · 湖风与花瓣</div>
+      <img class="boot-wordmark" src="./assets/ui/wordmark.svg" alt="Nekotabi" />
+      <div class="boot-en">
+        <span class="name-cn" data-i18n="title.cn">猫旅</span>
+        <span class="name-en">NEKOTABI</span>
+        <svg class="paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <ellipse cx="12" cy="15.5" rx="5.2" ry="4.2" />
+          <circle cx="5.4" cy="9.6" r="2.5" />
+          <circle cx="10.4" cy="6.4" r="2.5" />
+          <circle cx="15.6" cy="6.6" r="2.5" />
+          <circle cx="20" cy="10.6" r="2.4" />
+        </svg>
+      </div>
+      <div class="boot-sub" data-i18n="boot.sub">正在打开猫旅的世界喵～</div>
+      <div class="boot-bar"><span></span></div>
+      <div class="boot-status" id="boot-status" data-i18n="boot.loading" data-fallback="请通过本地服务器打开：npm run dev">加载中…</div>
+    </div>
+    <div class="boot-version" data-i18n="title.footer">N.E.K.O 宿主项目 × Nekotabi 猫旅 · v0.1</div>
+  </div>
+  <script>
+    if (location.protocol === 'file:') {
+      const el = document.getElementById('boot-status');
+      if (el) el.textContent = '请通过本地服务器打开：npm run dev';
+    }
+  </script>
   <script type="module" src="./src/app/main.js"></script>
 </body>
 </html>

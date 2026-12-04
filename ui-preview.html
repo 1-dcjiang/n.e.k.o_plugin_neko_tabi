@@ -20,13 +20,17 @@
   .board-panel.on { display: block; }
   .board-note { margin: 0 0 14px; color: #6d7d88; font-size: 12px; letter-spacing: .04em; }
   .mock-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 22px; border: 1px solid rgba(36, 50, 61, .14); box-shadow: 0 24px 60px rgba(46, 86, 108, .18); background: #cfe8f5; }
-  .mock-art { position: absolute; inset: 0; background: url("./assets/ui/title-bg.svg") center / cover no-repeat; }
+  .mock-art { position: absolute; inset: 0; background: url("./assets/ui/title-keyart.png") center / cover no-repeat; }
   .mock-frame::after { content: ""; position: absolute; inset: 0 46% 0 0; background: linear-gradient(90deg, rgba(247, 252, 255, .9), rgba(247, 252, 255, .48) 60%, transparent); pointer-events: none; }
   .mock-title-menu { position: absolute; left: 7%; top: 50%; z-index: 2; width: 44%; transform: translateY(-50%); }
   .mock-title-menu .k { color: #5e8aa6; font-size: clamp(8px, .9vw, 12px); letter-spacing: .3em; }
-  .mock-wordmark { margin-top: 6px; color: #24536d; font-size: clamp(30px, 5.6vw, 80px); font-weight: 800; line-height: .9; letter-spacing: .03em; }
-  .mock-wordmark small { display: block; margin-top: 6px; color: #5e8aa6; font-size: .2em; font-weight: 500; letter-spacing: .4em; }
+  .mock-wordmark-img { display: block; width: 100%; height: auto; margin-top: 6px; }
+  .mock-en { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+  .mock-en .cn { color: #2f7fa7; font-size: clamp(9px, 1.1vw, 15px); font-weight: 600; letter-spacing: .3em; }
+  .mock-en .en { color: #6e96ad; font-size: clamp(6px, .7vw, 9px); letter-spacing: .4em; }
+  .mock-en .paw { width: 12px; height: 12px; opacity: .8; align-self: center; }
   .mock-title-menu p { margin: 10px 0 0; color: #527b93; font-size: clamp(8px, .9vw, 13px); line-height: 1.7; }
+  .mock-title-menu p .meow { color: #2497d9; font-weight: 600; }
   .mock-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .mock-buttons span { display: inline-block; padding: .55em 1.2em; border-radius: 999px; font-size: clamp(8px, .85vw, 12px); letter-spacing: .06em; border: 1px solid rgba(36, 151, 217, .28); color: #25658d; background: rgba(255, 255, 255, .72); }
   .mock-buttons span.p { color: #fff; border-color: transparent; background: linear-gradient(135deg, #40c5f1, #2497d9); }
@@ -34,7 +38,7 @@
   .mock-footer { position: absolute; left: 7%; bottom: 4%; z-index: 2; color: #7fa3b7; font-size: clamp(7px, .75vw, 10px); }
   .mock-tag { position: absolute; right: 14px; top: 14px; z-index: 3; padding: 4px 10px; border-radius: 999px; background: rgba(255, 253, 247, .82); color: #527b93; font-size: 10px; letter-spacing: .08em; }
   .mock-hud::after { display: none; }
-  .mock-hud .mock-art { filter: saturate(.9) brightness(.95); }
+  .mock-hud .mock-art { background-image: url("./assets/ui/transition-exit.png"); filter: saturate(.9) brightness(.95); }
   .mock-hud .mock-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 40, 55, .08), rgba(20, 40, 55, .24)); }
   .mock-top { position: absolute; left: 24px; right: 24px; top: 18px; z-index: 2; display: flex; align-items: center; gap: 12px; color: #fff; text-shadow: 0 2px 10px rgba(20, 40, 55, .5); font-size: 11px; letter-spacing: .08em; }
   .mock-top b { font-size: 13px; letter-spacing: .1em; }
@@ -59,6 +63,30 @@
   .mock-prompt { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); z-index: 3; padding: 7px 16px; border-radius: 999px; background: rgba(36, 50, 61, .74); color: #fff; font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
   .mock-toast { position: absolute; left: 50%; top: 17%; transform: translateX(-50%); z-index: 3; padding: 7px 16px; border-radius: 999px; background: rgba(255, 253, 247, .94); color: #24323d; font-size: 10px; letter-spacing: .06em; box-shadow: 0 10px 24px rgba(40, 70, 90, .16); }
   .board-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .showcase-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .showcase-card { margin: 0; }
+  .showcase-card figcaption { margin-top: 8px; color: #6d7d88; font-size: 11px; letter-spacing: .04em; }
+  .mini-frame { background-position: center; background-size: cover; background-repeat: no-repeat; }
+  .mini-frame::after { display: none; }
+  .mini-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background: radial-gradient(60% 50% at 50% 55%, rgba(255,255,255,.35), transparent 70%); }
+  .mini-kicker { color: #5e8aa6; font-size: 8px; letter-spacing: .24em; }
+  .mini-mark { width: 42%; height: auto; filter: drop-shadow(0 6px 14px rgba(36,151,217,.1)); }
+  .mini-mark.small { width: 54%; }
+  .mini-en { display: flex; align-items: baseline; gap: 4px; }
+  .mini-en .cn { color: #2f7fa7; font-size: 8px; font-weight: 600; letter-spacing: .3em; }
+  .mini-en .en { color: #7aa2b8; font-size: 6px; letter-spacing: .38em; }
+  .mini-sub { color: #648aa2; font-size: 8px; }
+  .mini-bar { width: 54%; height: 4px; border-radius: 99px; background: rgba(64,197,241,.18); overflow: hidden; }
+  .mini-bar span { display: block; width: 46%; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#9edcff,#2497d9); }
+  .mini-status { color: #6c93aa; font-size: 7px; }
+  .mini-version { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); color: #8aa9bb; font-size: 6px; letter-spacing: .08em; white-space: nowrap; }
+  .mini-card { position: absolute; left: 50%; top: 50%; width: 62%; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px; border-radius: 12px; background: rgba(255,253,247,.92); box-shadow: 0 12px 28px rgba(40,70,90,.18); color: #24536d; text-align: center; }
+  .mini-card b { font-size: 10px; letter-spacing: .08em; }
+  .mini-card span { color: #6d7d88; font-size: 8px; }
+  .mini-dots { display: flex; gap: 4px; margin-top: 2px; }
+  .mini-dots i { width: 4px; height: 4px; border-radius: 99px; background: #40c5f1; opacity: .5; }
+  .mini-dots i:nth-child(2) { opacity: .75; }
+  .mini-dots i:nth-child(3) { opacity: 1; }
   .board-card { background: rgba(255, 253, 247, .82); border: 1px solid rgba(36, 50, 61, .1); border-radius: 18px; padding: 16px 18px; box-shadow: 0 14px 34px rgba(40, 70, 90, .1); }
   .board-card h3 { margin: 0 0 6px; color: #24536d; font-size: 15px; letter-spacing: .04em; }
   .board-card .badge { display: inline-block; margin-bottom: 8px; padding: 2px 8px; border-radius: 999px; font-size: 9px; letter-spacing: .08em; color: #25658d; background: rgba(64, 197, 241, .16); }
@@ -74,6 +102,7 @@
   @media (max-width: 760px) {
     .board-wrap { padding: 18px 14px 40px; }
     .board-tabs { margin-left: 0; }
+    .showcase-grid { grid-template-columns: 1fr; }
     .mock-title-menu { width: 58%; }
     .mock-panel { display: none; }
     .mock-log { display: none; }
@@ -92,24 +121,25 @@
     <nav class="board-tabs" aria-label="界面切换">
       <button class="on" data-tab="title">标题页</button>
       <button data-tab="hud">游戏内 HUD</button>
+      <button data-tab="loading">加载 / 过场</button>
       <button data-tab="outline">玩法大纲</button>
     </nav>
     <a class="board-link" href="./index.html">进入游戏 →</a>
   </header>
 
   <section class="board-panel on" data-panel="title">
-    <p class="board-note">标题页：蓝白奶油底、湖山与花瓣、字标与开始/继续入口。底图为原创 SVG。</p>
+    <p class="board-note">标题页：蓝白奶油底、湖山与花瓣、字标与开始/继续入口。底图为 title-keyart.png。</p>
     <div class="mock-frame">
       <div class="mock-art"></div>
       <div class="mock-tag">标题页</div>
       <div class="mock-title-menu">
-        <div class="k">猫娘 · 旅途 · 湖风与花瓣</div>
-        <div class="mock-wordmark">Nekotabi<small>猫 旅</small></div>
-        <p>带着小屋去旅行。她在湖边生活，你可以在观察中陪伴，也可以化身进入世界。</p>
+        <div class="k">猫娘 · 木屋 · 湖风与花瓣</div>
+        <img class="mock-wordmark-img" src="./assets/ui/wordmark.svg" alt="Nekotabi" />
+        <div class="mock-en"><span class="cn">猫 旅</span><span class="en">NEKOTABI</span><svg class="paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><circle cx="5.4" cy="9.6" r="2.5"/><circle cx="10.4" cy="6.4" r="2.5"/><circle cx="15.6" cy="6.6" r="2.5"/><circle cx="20" cy="10.6" r="2.4"/></svg></div>
+        <p>和猫娘一起，住进湖边的小屋<span class="meow">喵～</span><br />飞过草甸，回到有灯光的家。</p>
         <div class="mock-buttons"><span class="p">开始旅行</span><span>继续上次</span><span>UI / 玩法大纲</span></div>
-        <div class="n">观察或化身 · 自由飞行 · 可携带小屋</div>
       </div>
-      <div class="mock-footer">Nekotabi · 基于 N.E.K.O 宿主项目</div>
+      <div class="mock-footer">N.E.K.O 宿主项目 × Nekotabi 猫旅 · v0.1</div>
     </div>
   </section>
 
@@ -146,6 +176,48 @@
       <div class="mock-hint">拖动鼠标环视 · Tab 切换化身<br />E 靠近法阵 · F 骑扫帚</div>
       <div class="mock-prompt">按 E 点亮法阵：花甸石</div>
       <div class="mock-toast">猫娘蹭了蹭你的手</div>
+    </div>
+  </section>
+
+  <section class="board-panel" data-panel="loading">
+    <p class="board-note">加载页与进/出房间过场，使用同一套蓝白奶油设计。加载页背景为 loading-bg，过场背景为 transition-enter / transition-exit。</p>
+    <div class="showcase-grid">
+      <figure class="showcase-card">
+        <div class="mock-frame mini-frame" style="background-image:url('./assets/ui/loading-bg.png')">
+          <div class="mini-center">
+            <div class="mini-kicker">猫娘 · 木屋 · 湖风与花瓣</div>
+            <img class="mini-mark" src="./assets/ui/wordmark.svg" alt="Nekotabi" />
+            <div class="mini-en"><span class="cn">猫 旅</span><span class="en">NEKOTABI</span></div>
+            <div class="mini-sub">正在打开猫旅的世界喵～</div>
+            <div class="mini-bar"><span></span></div>
+            <div class="mini-status">载入草甸、湖风与家具 46%</div>
+          </div>
+          <div class="mini-version">N.E.K.O 宿主项目 × Nekotabi 猫旅 · v0.1</div>
+        </div>
+        <figcaption>加载页 · loading-bg.png</figcaption>
+      </figure>
+      <figure class="showcase-card">
+        <div class="mock-frame mini-frame" style="background-image:url('./assets/ui/transition-enter.png')">
+          <div class="mini-card">
+            <img class="mini-mark small" src="./assets/ui/wordmark.svg" alt="Nekotabi · 猫旅" />
+            <b>正在进入房间</b>
+            <span>推开门，走进新的房间…</span>
+            <div class="mini-dots"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <figcaption>进房间 · transition-enter.png</figcaption>
+      </figure>
+      <figure class="showcase-card">
+        <div class="mock-frame mini-frame" style="background-image:url('./assets/ui/transition-exit.png')">
+          <div class="mini-card">
+            <img class="mini-mark small" src="./assets/ui/wordmark.svg" alt="Nekotabi · 猫旅" />
+            <b>正在走出房间</b>
+            <span>湖风从门缝里吹进来…</span>
+            <div class="mini-dots"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <figcaption>出房间 · transition-exit.png</figcaption>
+      </figure>
     </div>
   </section>
 

@@ -12,7 +12,6 @@ Nekotabi uses code, terrain layout and selected assets from the following projec
 
 The complete asset list with paths, authors, licences and sources is `assets/manifest.json`.
 
-- Catgirl model and title/HUD layout adapted from the project owner's `neko_world` project.
 - KayKit packs by Kay Lousberg — CC0. Trees, bushes, grass, broom and barrels.
 - Quaternius packs — CC0. Willow, flowers, fantasy house, fence, bench, crate and cat.
 - Poly by Google — CC BY 3.0. Maple tree (`tree_maple_1`).

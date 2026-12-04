@@ -369,12 +369,44 @@
     ],
     "notes": "catgirl with ears, halo and broom; front is +Z"
   },
-  "ui_title_bg": {
-    "file": "ui/title-bg.svg",
+  "ui_title_keyart": {
+    "file": "ui/title-keyart.png",
     "type": "texture",
     "author": "Nekotabi project owner",
     "license": "Original project asset",
-    "source": "Nekotabi title UI",
-    "notes": "original vector title backdrop"
+    "source": "Owner-provided UI design",
+    "notes": "owner-provided title keyart"
+  },
+  "ui_loading_bg": {
+    "file": "ui/loading-bg.png",
+    "type": "texture",
+    "author": "Nekotabi project owner",
+    "license": "Original project asset",
+    "source": "Owner-provided UI design",
+    "notes": "owner-provided loading background"
+  },
+  "ui_transition_enter": {
+    "file": "ui/transition-enter.png",
+    "type": "texture",
+    "author": "Nekotabi project owner",
+    "license": "Original project asset",
+    "source": "Owner-provided UI design",
+    "notes": "owner-provided enter-room transition art"
+  },
+  "ui_transition_exit": {
+    "file": "ui/transition-exit.png",
+    "type": "texture",
+    "author": "Nekotabi project owner",
+    "license": "Original project asset",
+    "source": "Owner-provided UI design",
+    "notes": "owner-provided exit-room transition art"
+  },
+  "ui_wordmark": {
+    "file": "ui/wordmark.svg",
+    "type": "texture",
+    "author": "Nekotabi project owner",
+    "license": "Original project asset",
+    "source": "Nekotabi UI",
+    "notes": "Nekotabi / 猫旅 wordmark"
   }
 }

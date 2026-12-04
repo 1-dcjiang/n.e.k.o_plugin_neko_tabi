@@ -81,8 +81,8 @@ Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正�
 ## 参考项目
 
 - `majo-no-tabitabi-main`（`majo-no-tabitabi` 2.1.0，MIT）：仓库外的只读参考。世界、地形、天空、水面、植被、飞行、魔法、尾迹粒子、存档与验收工具的设计参考；代码按本项目结构重写或移植，保留 MIT 声明。
-- `neko_cabinworld`：项目所有者自有的旧插件，只参考 `plugin.toml`、`/runs`、Python 状态机、每用户存档的写法；不复制代码或 Yui 资产，不需要另行授权。
-- `neko_world`：项目所有者自有的旧项目；复用标题页/游戏内 HUD 的蓝白奶油布局与猫娘模型，不需要另行授权。
+- `neko_cabinworld`：项目所有者自有的旧插件，只参考 `plugin.toml`、`/runs`、Python 状态机、每用户存档的写法。
+- `neko_world`：项目所有者自有的旧项目，复用标题页/游戏内 HUD 的蓝白奶油布局与猫娘模型。
 
 ## 许可
 
@@ -91,7 +91,6 @@ Nekotabi/                  ← 当前 git 仓库；只放源码、文档、正�
 - majo 代码 MIT；作者已同意使用现有地图与项目素材扩展玩法；CC0/CC-BY 逐项署名。
 - 角色模型、角色立绘、角色衣装卡、原作字标与《魔女之旅》IP 继续排除。
 - 18 段原创配乐与非角色生成贴图在授权范围内使用，保留曲名/作者/来源。
-- 猫娘模型与标题页/HUD 布局来自项目所有者自有的 `neko_world`，不需要另行授权。
 
 完整规则见 [docs/07-ASSETS-LICENSING.md](docs/07-ASSETS-LICENSING.md)。
 
