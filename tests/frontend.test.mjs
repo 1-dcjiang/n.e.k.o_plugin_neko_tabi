@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { timeSystem as time } from '../src/time/time.js';
 import { catgirlSystem as catgirl } from '../src/catgirl/catgirl.js';
 import { economySystem as economy } from '../src/economy/economy.js';
+import { citySystem as shop } from '../src/city/city.js';
 import { defaultSave, migrate } from '../src/core/save.js';
 
 const DAY = 86400;
@@ -119,6 +120,25 @@ test('catgirl prefers seasonal activities and avoids snow outdoors', () => {
   assert.ok(spring > winter);
   G.time = { season: 'spring', band: 'noon', weather: 'snow' };
   assert.ok(catgirl.score(garden, G) < spring);
+});
+
+test('shop stock is limited per day and comes back on the next day', () => {
+  const G = fakeGame();
+  G.time = { day: 3 };
+  G.city = shop;
+  shop.shops = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../data/economy/shops.json', import.meta.url)), 'utf8'));
+  shop.sold = {};
+  shop.day = G.time.day;
+  const general = shop.shops.find((s) => s.id === 'general');
+  assert.equal(shop.remaining(general, 'ribbon'), 1);
+  assert.equal(shop.take(general, 'ribbon'), true);
+  assert.equal(shop.remaining(general, 'ribbon'), 0);
+  assert.equal(shop.take(general, 'ribbon'), false);
+  assert.equal(shop.remaining(general, 'bread'), 6);
+  G.time.day = 4;
+  shop.update(G);
+  assert.equal(shop.remaining(general, 'ribbon'), 1);
+  assert.equal(shop.remaining(general, 'bread'), 6);
 });
 
 test('save migration adds season/world fields without losing old data', () => {

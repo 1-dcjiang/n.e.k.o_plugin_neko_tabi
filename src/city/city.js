@@ -11,7 +11,35 @@ export const citySystem = {
     ]);
     this.shops = shops;
     this.items = items;
+    this.sold = {};
+    this.day = G.time?.day ?? 0;
     G.city = this;
+  },
+
+  update(G) {
+    const day = G.time?.day;
+    if (!day || day === this.day) return;
+    this.day = day;
+    this.sold = {};
+    G.events.emit('city:restock', { day });
+  },
+
+  limit(shop, itemId) {
+    const value = Number(shop?.limits?.[itemId]);
+    return Number.isFinite(value) && value >= 0 ? value : Infinity;
+  },
+
+  remaining(shop, itemId) {
+    const sold = this.sold[shop?.id]?.[itemId] || 0;
+    return Math.max(0, this.limit(shop, itemId) - sold);
+  },
+
+  take(shop, itemId) {
+    if (!shop?.id) return false;
+    if (this.remaining(shop, itemId) <= 0) return false;
+    this.sold[shop.id] = this.sold[shop.id] || {};
+    this.sold[shop.id][itemId] = (this.sold[shop.id][itemId] || 0) + 1;
+    return true;
   },
 
   item(id) {
