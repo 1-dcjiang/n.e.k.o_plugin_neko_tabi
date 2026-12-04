@@ -20,12 +20,13 @@ function fakeGame() {
   };
 }
 
-test('seasons rotate every 28 days and wrap to spring', () => {
+test('seasons rotate by seasonDays and wrap to spring', () => {
   const G = fakeGame();
+  const step = calendar.seasonDays;
   time.calendar = calendar;
   time.weather = 'sunny';
   time.weatherUntil = DAY;
-  for (const [day, season] of [[1, 'spring'], [29, 'summer'], [57, 'autumn'], [85, 'winter'], [113, 'spring']]) {
+  for (const [day, season] of [[1, 'spring'], [1 + step, 'summer'], [1 + step * 2, 'autumn'], [1 + step * 3, 'winter'], [1 + step * 4, 'spring']]) {
     time.now = (day - 1) * DAY;
     time.sync(G);
     assert.equal(time.season, season);
@@ -46,7 +47,7 @@ test('weather pools follow seasons instead of a fixed chain', () => {
   assert.ok(spring.has('wind'));
   assert.ok(spring.has('fog'));
 
-  time.now = 89 * DAY + 12 * 3600;
+  time.now = 23 * DAY + 12 * 3600;
   time.weather = 'sunny';
   time.weatherUntil = time.now;
   time.sync(G);

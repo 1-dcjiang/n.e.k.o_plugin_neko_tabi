@@ -7,6 +7,16 @@ const MODEL_IDS = {
   house: 'bld_house_fantasy',
   fence: 'bld_fence_picket',
   lantern: 'bld_stone_lantern_white',
+  marketStand: 'bld_market_stand',
+  marketStalls: 'bld_market_stalls',
+  dock: 'bld_dock',
+  boat: 'bld_boat_rowing',
+  windmill: 'bld_windmill',
+  gazebo: 'bld_gazebo',
+  bellTower: 'bld_bell_tower',
+  well: 'bld_well_roofed',
+  signpost: 'bld_signpost',
+  guardTower: 'bld_guard_tower',
   bench: 'prop_bench',
   barrel: 'prop_barrel_small',
   crate: 'prop_crate_big',
@@ -28,6 +38,16 @@ const MODELS = {
   house: 'assets/models/structures/bld_house_fantasy.glb',
   fence: 'assets/models/structures/bld_fence_picket.glb',
   lantern: 'assets/models/structures/bld_stone_lantern_white.glb',
+  marketStand: 'assets/models/structures/bld_market_stand.glb',
+  marketStalls: 'assets/models/structures/bld_market_stalls.glb',
+  dock: 'assets/models/structures/bld_dock.glb',
+  boat: 'assets/models/structures/bld_boat_rowing.glb',
+  windmill: 'assets/models/structures/bld_windmill.glb',
+  gazebo: 'assets/models/structures/bld_gazebo.glb',
+  bellTower: 'assets/models/structures/bld_bell_tower.glb',
+  well: 'assets/models/structures/bld_well_roofed.glb',
+  signpost: 'assets/models/structures/bld_signpost.glb',
+  guardTower: 'assets/models/structures/bld_guard_tower.glb',
   bench: 'assets/models/refined/prop_bench.glb',
   barrel: 'assets/models/refined/prop_barrel_small.glb',
   crate: 'assets/models/refined/prop_crate_big.glb',
@@ -56,9 +76,9 @@ const SKY = {
 
 const SEASONS = {
   spring: { tint: 0xffffff, hemiSky: 0xcfe4ff, hemiGround: 0x516443 },
-  summer: { tint: 0xfff7e0, hemiSky: 0xd8f0ff, hemiGround: 0x587a46 },
-  autumn: { tint: 0xffd9a8, hemiSky: 0xffe2c4, hemiGround: 0x6b5a3a },
-  winter: { tint: 0xdce8f2, hemiSky: 0xdfeaff, hemiGround: 0x6a7480 },
+  summer: { tint: 0xfffaf0, hemiSky: 0xd8f0ff, hemiGround: 0x587a46 },
+  autumn: { tint: 0xffe4c4, hemiSky: 0xffe2c4, hemiGround: 0x6b5a3a },
+  winter: { tint: 0xe8f0f8, hemiSky: 0xdfeaff, hemiGround: 0x6a7480 },
 };
 
 const WEATHERS = {
@@ -288,6 +308,7 @@ export const world3dSystem = {
     this.placeHome(G);
     this.placeMarket(G);
     this.placeTown(G);
+    this.placeLandmarks(G);
     this.placeVegetation(G);
     this.placeNodes(G);
     this.updateSky(G);
@@ -543,6 +564,11 @@ export const world3dSystem = {
     const y = this.G.world.heightAt(shop.x, shop.z);
     const group = new THREE.Group();
     group.position.set(shop.x, y, shop.z);
+    if (this.models.marketStand) {
+      this.addClone(group, 'marketStand', 0, 0, 0, this.models.marketStand.scale || 1, 0);
+      this.market.add(group);
+      return;
+    }
     const wood = new THREE.MeshLambertMaterial({ color: 0x9b6b45 });
     const dark = new THREE.MeshLambertMaterial({ color: 0x6f4b31 });
     const cloth = new THREE.MeshLambertMaterial({ color: shop.id === 'general' ? 0x8fc6ec : 0xf0a8c4 });
@@ -594,6 +620,21 @@ export const world3dSystem = {
     this.townGroup.position.set(t.x, y, t.z);
   },
 
+  placeLandmarks(G) {
+    const items = G.world?.landmarks || [];
+    if (!items.length) return;
+    this.landmarksGroup = new THREE.Group();
+    this.scene.add(this.landmarksGroup);
+    for (const item of items) {
+      const src = this.models[item.model];
+      if (!src) continue;
+      const y = Number.isFinite(item.y) ? item.y : G.world.heightAt(item.x, item.z);
+      const scale = (src.scale || 1) * (Number(item.scale) || 1);
+      const obj = this.addClone(this.landmarksGroup, item.model, item.x, y, item.z, scale, Number(item.rot) || 0);
+      if (obj) obj.userData.landmark = item.id;
+    }
+  },
+
   placeVegetation(G) {
     const d = G.world.data;
     const rand = randFactory(77123);
@@ -601,10 +642,12 @@ export const world3dSystem = {
     const homes = G.world.data.home;
     const town = d.regions.find((r) => r.kind === 'town');
     const nodes = G.teleport?.nodes || [];
+    const landmarks = G.world?.landmarks || [];
     const isFree = (x, z, r = 0) => {
       if (G.world.isWater(x, z)) return false;
       if (Math.hypot(x - homes.x, z - homes.z) < 28 + r) return false;
       if (town && Math.hypot(x - town.x, z - town.z) < 34 + r) return false;
+      if (landmarks.some((item) => Math.hypot(x - item.x, z - item.z) < 9 + r)) return false;
       return !nodes.some((n) => Math.hypot(x - n.x, z - n.z) < 8 + r);
     };
     for (let i = 0; i < 140; i++) {

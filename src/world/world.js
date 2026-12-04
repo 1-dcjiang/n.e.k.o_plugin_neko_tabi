@@ -16,6 +16,7 @@ export const worldSystem = {
   heights: null,
   discoveries: [],
   discovered: new Set(),
+  landmarks: [],
   _acc: 0,
 
   async init(G) {
@@ -30,6 +31,12 @@ export const worldSystem = {
       this.discoveries = res.ok ? await res.json() : [];
     } catch {
       this.discoveries = [];
+    }
+    try {
+      const res = await fetch('data/world/landmarks.json');
+      this.landmarks = res.ok ? await res.json() : [];
+    } catch {
+      this.landmarks = [];
     }
     const saved = G.state?.world?.discovered;
     this.discovered = new Set(Array.isArray(saved) ? saved : []);

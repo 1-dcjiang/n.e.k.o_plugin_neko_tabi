@@ -1,5 +1,5 @@
 {
-  "seasonDays": 28,
+  "seasonDays": 7,
   "weather": {
     "sunny": { "minHours": 3, "maxHours": 7 },
     "cloudy": { "minHours": 2, "maxHours": 5 },

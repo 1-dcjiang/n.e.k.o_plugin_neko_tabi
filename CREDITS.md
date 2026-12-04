@@ -14,6 +14,8 @@ The complete asset list with paths, authors, licences and sources is `assets/man
 
 - KayKit packs by Kay Lousberg — CC0. Trees, bushes, grass, broom and barrels.
 - Quaternius packs — CC0. Willow, flowers, fantasy house, fence, bench, crate and cat.
+- Quaternius structure packs — CC0. Market stand/stalls, dock, boat, windmill, gazebo, bell tower, well, guard tower. Sources listed in `assets/manifest.json`.
+- Kenney Survival Kit — CC0. Signpost model. Source listed in `assets/manifest.json`.
 - Poly by Google — CC BY 3.0. Maple tree (`tree_maple_1`).
 - Flopsi — CC BY 3.0. Japanese stone lamp (`bld_stone_lantern_white`).
 

@@ -408,5 +408,240 @@
     "license": "Original project asset",
     "source": "Nekotabi UI",
     "notes": "Nekotabi / 猫旅 wordmark"
+  },
+  "bld_market_stand": {
+    "type": "model",
+    "file": "models/structures/bld_market_stand.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Market Stand — https://poly.pizza/m/DGIM5HGISb",
+    "scale": 2.47814,
+    "size": [
+      2.357,
+      2.6,
+      2.949
+    ],
+    "tris": 1548,
+    "materials": [
+      "RoofTiles_Red",
+      "Beige",
+      "Wood",
+      "Wood_Side"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~2.36 x 2.60 x 2.95 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load. striped awning stall"
+  },
+  "bld_market_stalls": {
+    "type": "model",
+    "file": "models/structures/bld_market_stalls.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Market Stalls — https://poly.pizza/m/PUZZ5F91OE",
+    "scale": 3.15849,
+    "size": [
+      6,
+      1.745,
+      5.896
+    ],
+    "tris": 6064,
+    "materials": [
+      "Green",
+      "Yellow",
+      "Red",
+      "Wood",
+      "Wood_Light",
+      "Gold",
+      "White"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~6.00 x 1.75 x 5.90 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load. three stalls with goods"
+  },
+  "bld_dock": {
+    "type": "model",
+    "file": "models/structures/bld_dock.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Dock — https://poly.pizza/m/MBZUZAOWew",
+    "scale": 1.32772,
+    "size": [
+      2.9,
+      4,
+      3.527
+    ],
+    "tris": 1912,
+    "materials": [
+      "Atlas"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~2.90 x 4.00 x 3.53 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "bld_windmill": {
+    "type": "model",
+    "file": "models/structures/bld_windmill.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Windmill — https://poly.pizza/m/WUbU1Nct2W",
+    "scale": 5.58579,
+    "size": [
+      7.46,
+      9,
+      5.264
+    ],
+    "tris": 1714,
+    "materials": [
+      "Walls",
+      "Main",
+      "Stone",
+      "Wood",
+      "Fabric",
+      "Stone_Light",
+      "Wood_Light"
+    ],
+    "clips": [],
+    "notes": "material: stone; real-world size ~7.46 x 9.00 x 5.26 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "bld_gazebo": {
+    "type": "model",
+    "file": "models/structures/bld_gazebo.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Gazebo — https://poly.pizza/m/xYZB1TmGMv",
+    "scale": 2.5981,
+    "size": [
+      2.694,
+      3.5,
+      3.272
+    ],
+    "tris": 698,
+    "materials": [
+      "RoofTiles_Red",
+      "Wood"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~2.69 x 3.50 x 3.27 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load. open pavilion, red roof"
+  },
+  "bld_bell_tower": {
+    "type": "model",
+    "file": "models/structures/bld_bell_tower.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Bell Tower — https://poly.pizza/m/ux44tbeQvj",
+    "scale": 1.89051,
+    "size": [
+      3.662,
+      9,
+      4.213
+    ],
+    "tris": 11799,
+    "materials": [
+      "Stone_Light",
+      "Stone_Dark",
+      "Wood",
+      "Wood_Side",
+      "Bell",
+      "Stone",
+      "Wood_Light",
+      "Windows"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~3.66 x 9.00 x 4.21 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "bld_well_roofed": {
+    "type": "model",
+    "file": "models/structures/bld_well_roofed.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Well — https://poly.pizza/m/QlqncKYxXb",
+    "scale": 1.91931,
+    "size": [
+      1.279,
+      2.4,
+      1.926
+    ],
+    "tris": 1870,
+    "materials": [
+      "Wood",
+      "Bag",
+      "RoofTiles_Red",
+      "Stone_Dark",
+      "Stone_Light"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~1.28 x 2.40 x 1.93 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "bld_signpost": {
+    "type": "model",
+    "file": "models/structures/bld_signpost.glb",
+    "license": "CC0",
+    "author": "Kenney (kenney.nl)",
+    "source": "Kenney Survival Kit — https://kenney.nl/assets/survival-kit",
+    "scale": 4.34707,
+    "size": [
+      0.931,
+      2,
+      0.187
+    ],
+    "tris": 44,
+    "materials": [
+      "colormap"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~0.93 x 2.00 x 0.19 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "bld_guard_tower": {
+    "type": "model",
+    "file": "models/structures/bld_guard_tower.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Guard Tower — https://poly.pizza/m/sbaM8I229r",
+    "scale": 1.8244,
+    "size": [
+      2.725,
+      7,
+      2.725
+    ],
+    "tris": 416,
+    "materials": [
+      "LightWood",
+      "Celing"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~2.73 x 7.00 x 2.73 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "bld_boat_rowing": {
+    "type": "model",
+    "file": "models/structures/bld_boat_rowing.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Boat — https://poly.pizza/m/5UEl54KsuC",
+    "scale": 0.49941,
+    "size": [
+      2.332,
+      1.004,
+      4.5
+    ],
+    "tris": 896,
+    "materials": [
+      "DarkWood",
+      "Wood"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~2.33 x 1.00 x 4.50 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load.",
+    "orig": "models/structures/bld_boat_rowing.glb",
+    "refined": 2,
+    "mats": {
+      "DarkWood_wood": {
+        "surface": "wood",
+        "look": {
+          "rim": 0.3
+        }
+      },
+      "Wood_wood": {
+        "surface": "wood",
+        "look": {
+          "rim": 0.3
+        }
+      }
+    }
   }
 }

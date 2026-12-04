@@ -160,7 +160,7 @@ backend/
   session.py    每用户存储 id
 data/
   world/world-slice.json, world/terrain.bin, world/teleports.json, world/discoveries.json,
-  world/seasons.json
+  world/landmarks.json, world/seasons.json
   catgirl/activities.json
   economy/items.json, economy/shops.json
   home/parts.json, home/furniture.json
