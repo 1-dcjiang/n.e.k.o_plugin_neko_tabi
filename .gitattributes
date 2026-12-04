@@ -2,3 +2,4 @@
 vendor/** -whitespace
 assets/** -whitespace
 data/world/terrain.bin binary
+*.bat text eol=crlf

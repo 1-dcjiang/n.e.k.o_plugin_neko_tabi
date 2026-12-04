@@ -95,6 +95,10 @@ Nekotabi 还在生长。地图、猫娘生活、家园建造、城镇经济和�
 
 ## 本地运行
 
+Windows 下直接双击 `start-game.bat`：它会启动本地服务器并打开游戏。
+
+也可以手动运行：
+
 ```text
 python tools/dev_server.py --port 5190
 ```
