@@ -353,7 +353,6 @@ export const world3dSystem = {
       reserved: this.referenceReserved(G),
     });
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.scene.fog = new THREE.FogExp2(0xc4dcec, 0.0008);
     console.info('[world3d] reference world layer ready');
   },
 
