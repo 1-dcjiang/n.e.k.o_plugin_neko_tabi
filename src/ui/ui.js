@@ -252,13 +252,17 @@ export const uiSystem = {
     const k = size / MAP_SPAN;
     for (const region of nearbyRegions(G, center)) {
       const at = project(region.x, region.z, center, size);
+      const known = G.world?.discovered?.has?.(region.id) ?? true;
       ctx.beginPath();
       ctx.arc(at.x, at.y, region.r * k, 0, Math.PI * 2);
       ctx.fillStyle = REGION_FILL[region.kind] || REGION_FILL.grass;
+      ctx.globalAlpha = known ? 1 : 0.4;
       ctx.fill();
       ctx.strokeStyle = 'rgba(60, 90, 110, .12)';
       ctx.lineWidth = 1;
       ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (!known) continue;
       ctx.fillStyle = 'rgba(40, 70, 90, .55)';
       ctx.font = '10px system-ui, sans-serif';
       ctx.textAlign = 'center';
