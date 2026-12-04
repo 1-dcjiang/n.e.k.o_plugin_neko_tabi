@@ -128,3 +128,27 @@
 - 现象：地图扩到 4900 m 后，树、花、草逐个 `clone()`，draw call 和内存直接失控。
 - 原因：每个克隆都是一次独立提交；参考地图的植被是按物种批量绘制的。
 - 处理：按模型和材质建 `InstancedMesh`，只保留少量批次；草花不进阴影，树保留投影。
+
+## 22. 参考世界模块自带独立的 G
+
+- 现象：把参考包的 `skySystem`、`terrainSystem` 初始化好，画面仍然停在黑屏或相机默认位置。
+- 原因：参考模块 `import { G } from '../core/game.js'`，读写的是参考项目自己的 `G`，不是本项目的 `src/core/game.js`。
+- 处理：参考包的 `G` 与游戏自己的 `G` 分开。渲染层只配置参考 `G` 的 `renderer/scene/camera/quality/env/time/player/world/state`，游戏状态继续用自己的 `G`，中间用适配层同步，不要互相覆盖。
+
+## 23. 参考后处理需要 Three.js addons
+
+- 现象：`core.js` 能加载，但第一次 render 报找不到 `EffectComposer`、`UnrealBloomPass`、`GTAOPass` 等模块。
+- 原因：参考天空的后期管线依赖 `three/addons/postprocessing/*`，仓库原本只 vendored 了 `GLTFLoader`。
+- 处理：把 `postprocessing`、`shaders`、`math/SimplexNoise.js`、`RoundedBoxGeometry` 与 `meshopt_simplifier` 一并放进 `vendor/three/addons/`，版本必须和 `vendor/three` 的 r187 对齐。
+
+## 24. 参考地形缓存的路径是相对页面的
+
+- 现象：地形一直用解析高度现场重算，启动很慢；或直接 404。
+- 原因：参考 `createDataTextureAsync()` 请求 `assets/_terrain_cache/<field>.gz`，路径相对当前 HTML，不是相对 `vendor/majo-world/core.js`。
+- 处理：缓存放在仓库根的 `assets/_terrain_cache/neko.gz`，页面在根目录打开；构建时把 `__JOURNEY_FIELD__` 定义为 `"neko"`。缓存大小必须是 `N*N*8` 字节（2560 × 2560 × RGBA half-float）。
+
+## 25. 参考建筑允许缺素材
+
+- 现象：初始化建筑系统时报 `G.assets.texture is not a function`，整批地标消失。
+- 原因：少数程序化建筑会直接调用 `G.assets.texture(id)`；`G.assets` 为空时会抛错。
+- 处理：验证页给参考 `G` 一个最小 `assets` 桩（`texture/model/raw` 都返回 `null`），让建筑退回程序化材质；不要提供 `fetchUrl`，否则地形缓存会走参考资源管线。
