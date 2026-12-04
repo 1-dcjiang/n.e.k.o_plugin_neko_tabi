@@ -243,6 +243,7 @@ export const world3dSystem = {
     this.buildStars();
     this.buildAvatars();
     this.wake = new Wake(this.scene);
+    this.projectiles = [];
     this.buildRain();
     this.bindInput();
     this.yaw = 0.7;
@@ -629,7 +630,7 @@ export const world3dSystem = {
     if (!this.ready) return;
     if (G.titleOpen) { this.updateSky(G); return; }
     this.elapsed += dt;
-    if (G.input?.take?.('Tab')) G.modes?.set(G.mode === 'observation' ? 'avatar' : 'observation');
+    if (!G.shopOpen && G.input?.pressed?.('switchMode')) G.modes?.set(G.mode === 'observation' ? 'avatar' : 'observation');
     if (G.mode === 'avatar') G.player.moveYaw = this.yaw;
 
     this.updateCamera(G, dt);
@@ -639,6 +640,7 @@ export const world3dSystem = {
     this.updateWake(G, dt);
     this.updateSky(G);
     this.updateRain(G, dt);
+    this.updateProjectiles(dt);
     this.updateInteraction(G);
     this.qpetMixer?.update(dt);
   },
@@ -754,7 +756,7 @@ export const world3dSystem = {
       const backX = p.x - (dx / Math.max(speed, 0.001)) * 1.2;
       const backZ = p.z - (dz / Math.max(speed, 0.001)) * 1.2;
       this.wake.spawn(backX, ground + 0.2, backZ, color, power);
-      if (G.input.isDown('ShiftLeft') && speed > 16) this.wake.spawn(backX, ground + 0.35, backZ, 0xffdd88, 1.4);
+      if (G.input.held?.('sprint') && speed > 16) this.wake.spawn(backX, ground + 0.35, backZ, 0xffdd88, 1.4);
     }
     this.wake.update(dt);
   },
@@ -800,7 +802,7 @@ export const world3dSystem = {
         this._promptKey = key;
         this.prompt = G.t(best.unlocked ? 'interact.use' : 'interact.unlock', { name: best.name });
       }
-      if (G.input.take('KeyE')) {
+      if (G.input.pressed?.('interact')) {
         if (best.unlocked) G.teleport.use(G, best.id);
         else G.teleport.unlock(G, best.id);
       }
@@ -816,15 +818,55 @@ export const world3dSystem = {
           this._promptKey = key;
           this.prompt = G.t(open ? 'interact.shop' : 'interact.shopClosed', { name: shop.name });
         }
-        if (open && G.input.take('KeyE')) G.ui?.openShop?.(shop.id);
+        if (open && G.input.pressed?.('interact')) G.ui?.openShop?.(shop.id);
         return;
       }
     }
     this._promptKey = null;
     this.prompt = null;
-    if (G.input.take('KeyE')) {
+    if (G.input.pressed?.('interact')) {
       const home = G.world.data.home;
       if (Math.hypot(p.x - home.x, p.z - home.z) < 18) G.log(G.t('log.homeNear'));
+    }
+  },
+
+  castAttack(G) {
+    if (!this.ready) return false;
+    const p = G.player?.pos;
+    if (!p) return false;
+    const yaw = G.player.yaw || 0;
+    const dx = Math.sin(yaw);
+    const dz = Math.cos(yaw);
+    const orb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.16, 10, 8),
+      new THREE.MeshBasicMaterial({
+        color: 0x9fe8ff, transparent: true, opacity: 0.95,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }),
+    );
+    orb.position.set(p.x + dx * 1.1, p.y + 1.25, p.z + dz * 1.1);
+    this.scene.add(orb);
+    this.projectiles.push({ mesh: orb, vx: dx * 22, vz: dz * 22, life: 0.85, max: 0.85 });
+    return true;
+  },
+
+  updateProjectiles(dt) {
+    if (!this.projectiles?.length) return;
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      const b = this.projectiles[i];
+      b.life -= dt;
+      if (b.life <= 0) {
+        this.scene.remove(b.mesh);
+        b.mesh.geometry.dispose();
+        b.mesh.material.dispose();
+        this.projectiles.splice(i, 1);
+        continue;
+      }
+      b.mesh.position.x += b.vx * dt;
+      b.mesh.position.z += b.vz * dt;
+      const k = b.life / b.max;
+      b.mesh.scale.setScalar(0.7 + k * 1.4);
+      b.mesh.material.opacity = k * 0.95;
     }
   },
 };

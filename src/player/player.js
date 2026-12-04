@@ -1,13 +1,30 @@
-// Owner avatar movement, ground snapping and broom flight.
+// Owner movement: walk, run, jump, dodge, broom flight and hover.
 import { createInput } from '../core/input.js';
+
+const WALK = 4;
+const RUN = 7;
+const FLY = 14;
+const BOOST = 26;
+const GRAVITY = 24;
+const JUMP_V = 8.5;
+const MAX_ALT = 140;
 
 export const playerSystem = {
   name: 'player',
   pos: { x: 300, y: 0, z: 314 },
   yaw: 0,
   moveYaw: 0,
-  speed: 4,
+  speed: WALK,
   flying: false,
+  sprinting: false,
+  grounded: true,
+  vy: 0,
+  dodgeT: 0,
+  dodgeCd: 0,
+  attackCd: 0,
+  dashX: 0,
+  dashZ: 1,
+  flightState: 'hover',
 
   init(G) {
     const o = G.state?.owner || {};
@@ -17,6 +34,13 @@ export const playerSystem = {
     this.yaw = o.yaw ?? 0;
     this.moveYaw = this.yaw;
     this.flying = !!o.flying;
+    this.sprinting = false;
+    this.grounded = !this.flying;
+    this.vy = 0;
+    this.dodgeT = 0;
+    this.dodgeCd = 0;
+    this.attackCd = 0;
+    this.flightState = 'hover';
     this.input = G.input || createInput();
     G.input = this.input;
     G.player = this;
@@ -24,12 +48,36 @@ export const playerSystem = {
 
   update(G, dt) {
     if (G.titleOpen || G.shopOpen) return;
-    if (G.mode === 'avatar' && G.input?.take?.('KeyF')) this.toggleBroom(G);
-    if (G.mode === 'avatar' && G.input?.take?.('KeyR')) G.catgirl?.pet?.(G);
-    if (G.mode !== 'avatar') return;
+    const input = this.input;
+    if (!input) return;
+    if (G.mode !== 'avatar') {
+      for (const action of ['jump', 'broom', 'pet', 'dodge', 'attack', 'interact', 'heal']) input.pressed(action);
+      this.sprinting = false;
+      return;
+    }
 
-    const axis = this.input.axis();
-    if (axis.x || axis.y) {
+    this.dodgeCd = Math.max(0, this.dodgeCd - dt);
+    this.attackCd = Math.max(0, this.attackCd - dt);
+    if (input.pressed('broom')) this.toggleBroom(G);
+    if (input.pressed('pet')) G.catgirl?.pet?.(G);
+    if (input.pressed('dodge')) this.tryDodge(G);
+    if (input.pressed('attack') && this.attackCd <= 0) {
+      this.attackCd = 0.32;
+      G.world3d?.castAttack?.(G);
+      G.events.emit('player:attack', { x: this.pos.x, z: this.pos.z, yaw: this.yaw });
+    }
+
+    const axis = input.axis();
+    const moving = !!(axis.x || axis.y);
+    const sprint = input.held('sprint');
+    this.sprinting = sprint && moving && !this.flying;
+    let vx = 0;
+    let vz = 0;
+    if (this.dodgeT > 0) {
+      this.dodgeT = Math.max(0, this.dodgeT - dt);
+      vx = this.dashX * 16;
+      vz = this.dashZ * 16;
+    } else if (moving) {
       const len = Math.hypot(axis.x, axis.y) || 1;
       const forward = axis.y;
       const side = axis.x;
@@ -37,38 +85,111 @@ export const playerSystem = {
       const cos = Math.cos(this.moveYaw);
       const dirX = (side * cos + forward * sin) / len;
       const dirZ = (-side * sin + forward * cos) / len;
-      const speed = this.flying ? (G.input.isDown('ShiftLeft') ? 26 : 14) : (G.input.isDown('ShiftLeft') ? 7 : this.speed);
-      this.pos.x += dirX * speed * dt;
-      this.pos.z += dirZ * speed * dt;
+      const speed = this.flying ? (sprint ? BOOST : FLY) : (sprint ? RUN : WALK);
+      vx = dirX * speed;
+      vz = dirZ * speed;
       this.yaw = Math.atan2(dirX, dirZ);
     }
 
+    this.pos.x += vx * dt;
+    this.pos.z += vz * dt;
     const b = G.world?.data?.bounds;
     if (b) {
       this.pos.x = Math.max(b.x0 + 2, Math.min(b.x1 - 2, this.pos.x));
       this.pos.z = Math.max(b.z0 + 2, Math.min(b.z1 - 2, this.pos.z));
     }
+
     const ground = G.world?.heightAt(this.pos.x, this.pos.z) ?? 0;
     if (this.flying) {
-      if (G.input.isDown('Space')) this.pos.y += 10 * dt;
-      if (G.input.isDown('KeyC')) this.pos.y -= 10 * dt;
-      this.pos.y = Math.max(ground + 0.9, Math.min(140, this.pos.y));
+      input.pressed('jump');
+      this.grounded = false;
+      this.vy = 0;
+      let state = 'hover';
+      if (input.held('jump')) { this.pos.y += 10 * dt; state = 'up'; }
+      else if (input.held('descend')) { this.pos.y -= 10 * dt; state = 'down'; }
+      if (sprint && moving) state = 'boost';
+      this.flightState = state;
+      this.pos.y = Math.max(ground + 0.9, Math.min(MAX_ALT, this.pos.y));
+      return;
+    }
+
+    if (this.grounded && input.pressed('jump')) {
+      this.vy = JUMP_V;
+      this.grounded = false;
+      this.flightState = 'air';
+      G.events.emit('player:jump', { air: false });
+    }
+    if (!this.grounded) {
+      if (input.held('jump') && this.vy < 0) {
+        this.vy = Math.max(this.vy, -3.2);
+        this.flightState = 'glide';
+      } else {
+        this.flightState = 'air';
+      }
+      this.vy -= GRAVITY * dt;
+      this.pos.y += this.vy * dt;
+      if (this.pos.y <= ground) {
+        this.pos.y = ground;
+        this.vy = 0;
+        this.grounded = true;
+        this.flightState = 'hover';
+      }
     } else {
       this.pos.y = ground;
+      this.flightState = 'hover';
     }
   },
 
   toggleBroom(G) {
+    const ground = G.world?.heightAt(this.pos.x, this.pos.z) ?? 0;
     this.flying = !this.flying;
+    this.input?.pressed?.('jump');
     if (this.flying) {
-      this.pos.y = Math.max(this.pos.y, (G.world?.heightAt(this.pos.x, this.pos.z) ?? 0) + 1.4);
+      this.pos.y = Math.max(this.pos.y, ground + 1.4);
+      this.grounded = false;
+      this.vy = 0;
+      this.flightState = 'hover';
       G.log(G.t('log.broomOn'));
     } else {
+      this.pos.y = ground;
+      this.grounded = true;
+      this.vy = 0;
+      this.flightState = 'hover';
       G.log(G.t('log.broomOff'));
     }
   },
 
-  setFlying(on) { this.flying = !!on; },
+  tryDodge(G) {
+    if (this.flying || !this.grounded || this.dodgeCd > 0) return false;
+    const axis = this.input.axis();
+    let dx = axis.x;
+    let dz = axis.y;
+    if (dx || dz) {
+      const sin = Math.sin(this.moveYaw);
+      const cos = Math.cos(this.moveYaw);
+      const x = axis.x;
+      const y = axis.y;
+      dx = x * cos + y * sin;
+      dz = -x * sin + y * cos;
+    } else {
+      dx = Math.sin(this.yaw);
+      dz = Math.cos(this.yaw);
+    }
+    const len = Math.hypot(dx, dz) || 1;
+    this.dashX = dx / len;
+    this.dashZ = dz / len;
+    this.dodgeT = 0.18;
+    this.dodgeCd = 0.85;
+    this.yaw = Math.atan2(this.dashX, this.dashZ);
+    G.events.emit('player:dodge', { x: this.dashX, z: this.dashZ });
+    return true;
+  },
+
+  setFlying(on) {
+    this.flying = !!on;
+    this.grounded = !this.flying;
+    this.vy = 0;
+  },
 
   snapshot() {
     return { x: this.pos.x, y: this.pos.y, z: this.pos.z, yaw: this.yaw, flying: this.flying };

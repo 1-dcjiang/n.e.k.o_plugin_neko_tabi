@@ -14,7 +14,7 @@
 python tools/dev_server.py --port 5190
 ```
 
-打开 `http://127.0.0.1:5190/`。观察模式拖动鼠标环视；Tab 切换化身；WASD 移动；F 骑扫帚；Space/C 升降；E 靠近法阵解锁或传送。
+打开 `http://127.0.0.1:5190/`。观察模式拖动鼠标环视；Tab 切换化身；WASD 移动、Shift 跑步、Space 跳跃；F 骑扫帚，Space/C 升降、Shift 加速、松开悬停；鼠标左键发射灵符；Q 闪避；E 交互；R 摸摸猫娘。
 
 只看界面与玩法大纲：打开 `http://127.0.0.1:5190/ui-preview.html`，不需要进入 3D 世界，也不需要 WebGL。
 

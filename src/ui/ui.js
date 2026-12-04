@@ -80,6 +80,7 @@ export const uiSystem = {
   closeShop() {
     this.shopId = null;
     this.G.shopOpen = false;
+    this.G.input?.clear?.();
     if (this.el.shop) this.el.shop.hidden = true;
   },
 
@@ -172,7 +173,9 @@ export const uiSystem = {
     if (this.el.speedChip) this.el.speedChip.textContent = G.t('hud.speed', { n: Math.round(G.world3d?.playerSpeed || 0) });
     if (this.el.altChip && focus) {
       const alt = focus.y - (G.world?.heightAt?.(focus.x, focus.z) ?? 0);
-      this.el.altChip.textContent = G.t('hud.altitude', { n: Math.round(alt) });
+      const flying = G.mode === 'avatar' && G.player?.flying;
+      const state = flying ? ` · ${G.t(`hud.flight.${G.player.flightState || 'hover'}`)}` : '';
+      this.el.altChip.textContent = G.t('hud.altitude', { n: Math.round(alt) }) + state;
     }
   },
 };
