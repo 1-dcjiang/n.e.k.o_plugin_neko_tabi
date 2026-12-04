@@ -24,6 +24,9 @@ export const catgirlSystem = {
   recent: [],
   _acc: 0,
   _decide: 4,
+  _idea: 120,
+  idea: null,
+  together: null,
 
   async init(G) {
     const res = await fetch('data/catgirl/activities.json');
@@ -62,6 +65,7 @@ export const catgirlSystem = {
       this._decide -= 1;
       if (this._decide <= 0) { this._decide = 8; this.choose(G); }
     }
+    this.tickIdea(G, dt);
   },
 
   decay(dt) {
@@ -123,8 +127,73 @@ export const catgirlSystem = {
       this.needs[k] = Math.max(0, Math.min(100, (this.needs[k] ?? 0) + v));
     }
     if (!silent) G.log(G.t('log.activityDone', { name: a.name }));
+    if (this.together === a.id) {
+      this.together = null;
+      this.relationship.intimacy = this.clamp(this.relationship.intimacy + 2);
+      this.needs.mood = this.clamp(this.needs.mood + 4);
+      if (!silent) G.log(G.t('log.together', { name: a.name }));
+    }
     this.activity = null;
     this.choose(G, silent);
+  },
+
+  tickIdea(G, dt) {
+    const now = G.time?.now ?? 0;
+    if (this.idea) {
+      if (now - (this.idea.at ?? now) < 1200) return;
+      this.idea = null;
+      this._idea = 120;
+    }
+    if (G.titleOpen) return;
+    this._idea = Math.max(0, this._idea - dt);
+    if (this._idea > 0) return;
+    this._idea = 300;
+    if (G.time?.band === 'night' || this.activity?.id === 'sleep') return;
+    if (this.relationship.intimacy < 5) return;
+    const idea = this.pickIdea();
+    if (!idea) return;
+    this.idea = { ...idea, at: now };
+    this.ideas.push({ id: idea.activityId, at: now });
+    if (this.ideas.length > 8) this.ideas.shift();
+    G.log(G.t('log.catgirlReply', { reply: G.t(idea.text) }));
+    G.events.emit('catgirl:idea', { id: idea.activityId });
+  },
+
+  pickIdea() {
+    const pool = [];
+    if (this.needs.hunger < 70) pool.push({ activityId: 'cook', text: 'idea.hunger' });
+    if (this.needs.social < 72 || this.needs.mood < 72) pool.push({ activityId: 'walk_meadow', text: 'idea.play' });
+    if (this.needs.mood < 62) pool.push({ activityId: 'sit_lake', text: 'idea.lake' });
+    if (this.needs.energy < 55) pool.push({ activityId: 'tv', text: 'idea.rest' });
+    if (!pool.length) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  },
+
+  acceptIdea(G) {
+    const idea = this.idea;
+    if (!idea) return { ok: false };
+    const target = this.activities.find((a) => a.id === idea.activityId);
+    this.idea = null;
+    if (!target) {
+      this._idea = 150;
+      return { ok: false };
+    }
+    this.start(G, target);
+    this.together = target.id;
+    this.relationship.intimacy = this.clamp(this.relationship.intimacy + 1);
+    this.needs.social = this.clamp(this.needs.social + 3);
+    G.log(G.t('log.ideaYes', { name: target.name }));
+    G.events.emit('catgirl:ideaAccepted', { id: target.id });
+    return { ok: true };
+  },
+
+  declineIdea(G) {
+    if (!this.idea) return { ok: false };
+    this.idea = null;
+    this._idea = 150;
+    G.log(G.t('log.ideaNo'));
+    G.events.emit('catgirl:ideaDeclined');
+    return { ok: true };
   },
 
   request(G, id) {
