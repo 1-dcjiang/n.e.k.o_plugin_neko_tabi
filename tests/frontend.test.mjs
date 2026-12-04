@@ -121,6 +121,24 @@ test('catgirl prefers seasonal activities and avoids snow outdoors', () => {
   assert.ok(catgirl.score(garden, G) < spring);
 });
 
+test('outdoor activities can end with a small gift in the inventory', () => {
+  const G = fakeGame();
+  G.city = { item: (id) => ({ flower: { id: 'flower', name: '小花' }, berry: { id: 'berry', name: '莓果' } })[id] || null };
+  G.economy = { addItem: (id, n) => { G.economy.added = [id, n]; return n; } };
+  catgirl.relationship = { trust: 10, intimacy: 5 };
+  catgirl.needs = { hunger: 70, energy: 70, mood: 70, hygiene: 70, social: 70 };
+
+  const rnd = Math.random;
+  Math.random = () => 0.99;
+  assert.equal(catgirl.bringGift(G, { id: 'walk_meadow', location: 'meadow', tags: ['outdoor', 'day'] }), null);
+  Math.random = () => 0;
+  assert.equal(catgirl.bringGift(G, { id: 'read', location: 'home_living', tags: ['home'] }), null);
+  assert.deepEqual(G.economy.added, undefined);
+  assert.equal(catgirl.bringGift(G, { id: 'sit_lake', location: 'lake', tags: ['outdoor'] }), 'berry');
+  assert.deepEqual(G.economy.added, ['berry', 1]);
+  Math.random = rnd;
+});
+
 test('save migration adds season/world fields without losing old data', () => {
   const save = defaultSave();
   assert.deepEqual(save.world, { discovered: [] });
