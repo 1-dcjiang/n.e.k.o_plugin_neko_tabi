@@ -173,6 +173,11 @@ export const uiSystem = {
   },
 
   update(G, dt) {
+    this.mapAcc = (this.mapAcc || 0) + dt;
+    if (this.mapAcc >= 0.08) {
+      this.mapAcc = 0;
+      this.renderMap();
+    }
     this.acc += dt;
     if (this.acc < 0.15) return;
     this.acc = 0;
@@ -230,11 +235,6 @@ export const uiSystem = {
       const flying = G.mode === 'avatar' && G.player?.flying;
       const state = flying ? ` · ${G.t(`hud.flight.${G.player.flightState || 'hover'}`)}` : '';
       this.el.altChip.textContent = G.t('hud.altitude', { n: Math.round(alt) }) + state;
-    }
-    this.mapAcc = (this.mapAcc || 0) + dt;
-    if (this.mapAcc >= 0.4) {
-      this.mapAcc = 0;
-      this.renderMap();
     }
   },
 
