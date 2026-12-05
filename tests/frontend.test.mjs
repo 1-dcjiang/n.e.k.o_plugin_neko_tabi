@@ -8,6 +8,7 @@ import { catgirlSystem as catgirl } from '../src/catgirl/catgirl.js';
 import { economySystem as economy } from '../src/economy/economy.js';
 import { homesteadSystem as homestead } from '../src/homestead/homestead.js';
 import { defaultSave, migrate } from '../src/core/save.js';
+import { teleportSystem as teleport } from '../src/teleport/teleport.js';
 
 const DAY = 86400;
 const calendar = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../data/world/seasons.json', import.meta.url)), 'utf8'));
@@ -142,6 +143,41 @@ test('unpacking the cabin moves catgirl home spots and the home gate', () => {
   assert.equal(homestead.unpack(G, 120, 400).ok, false);
   assert.deepEqual(homestead.site, { x: 140, z: 300, yaw: 0 });
   assert.deepEqual(gate, [[140, 300]]);
+});
+
+test('the home gate follows the cabin across a save and reload', async () => {
+  const nodes = [
+    { id: 'home_gate', name: '家门', x: 312, z: 312 },
+    { id: 'town_gate', name: '灯镇', x: 205, z: -110 },
+  ];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => JSON.parse(JSON.stringify(nodes)) });
+  try {
+    await teleport.init({ state: { homestead: { packed: false, site: { x: 140, z: 300, yaw: 0 } } } });
+    const gate = teleport.nodes.find((n) => n.id === 'home_gate');
+    assert.deepEqual([gate.x, gate.z], [152, 320]);
+    assert.deepEqual(
+      [teleport.nodes.find((n) => n.id === 'town_gate').x, teleport.nodes.find((n) => n.id === 'town_gate').z],
+      [205, -110],
+      'other nodes stay where the data puts them',
+    );
+
+    await teleport.init({ state: { homestead: { packed: true, site: { x: 140, z: 300, yaw: 0 } } } });
+    assert.deepEqual(
+      [teleport.nodes.find((n) => n.id === 'home_gate').x, teleport.nodes.find((n) => n.id === 'home_gate').z],
+      [312, 312],
+      'a packed cabin leaves the gate at its data position',
+    );
+
+    await teleport.init({ state: { homestead: { packed: false, site: { x: 300, z: 292, yaw: 0 } } } });
+    assert.deepEqual(
+      [teleport.nodes.find((n) => n.id === 'home_gate').x, teleport.nodes.find((n) => n.id === 'home_gate').z],
+      [312, 312],
+      'the starter site matches the data position',
+    );
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });
 
 test('save migration adds season/world fields without losing old data', () => {
