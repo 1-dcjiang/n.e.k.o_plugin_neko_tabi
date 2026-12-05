@@ -643,5 +643,77 @@
         }
       }
     }
+  },
+  "bld_watch_tower_stone": {
+    "type": "model",
+    "file": "models/structures/bld_watch_tower_stone.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Watch Tower — https://poly.pizza/m/cMxuj2gt7D",
+    "scale": 6.20147,
+    "size": [
+      5.043,
+      9,
+      5.532
+    ],
+    "tris": 3200,
+    "materials": [
+      "Stone_Light",
+      "Stone",
+      "Wood",
+      "Main",
+      "Green"
+    ],
+    "clips": [],
+    "notes": "material: stone; real-world size ~5.04 x 9.00 x 5.53 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "bld_sawmill": {
+    "type": "model",
+    "file": "models/structures/bld_sawmill.glb",
+    "license": "CC0",
+    "author": "Quaternius",
+    "source": "poly.pizza Fantasy Sawmill — https://poly.pizza/m/alxTTFjKDM",
+    "scale": 2.04588,
+    "size": [
+      9,
+      5.856,
+      6.718
+    ],
+    "tris": 4335,
+    "materials": [
+      "RoofTiles_Red",
+      "Wood",
+      "Wood_Side",
+      "DarkWood",
+      "Metal",
+      "Windows",
+      "Wood_Light",
+      "Stone_Dark"
+    ],
+    "clips": [],
+    "notes": "material: wood; real-world size ~9.00 x 5.86 x 6.72 m (x,y,z) after scale; scale is NOT baked, apply `scale` on load."
+  },
+  "catgirl_sprite": {
+    "file": "models/characters/catgirl-sprite.png",
+    "type": "sprite",
+    "author": "Nekotabi project owner",
+    "license": "Original project asset",
+    "source": "Owner-provided 16-frame 2D catgirl sprite sheet (cat-sixteen-frame-sprite.png)",
+    "frame": {
+      "width": 256,
+      "height": 280,
+      "columns": 4,
+      "rows": 4
+    },
+    "size": [
+      1.21,
+      1.32,
+      1
+    ],
+    "clips": [
+      "idle",
+      "walk"
+    ],
+    "notes": "4x4 atlas: row 0 front, row 1 back, row 2 left walk, row 3 right walk; each frame cropped and bottom-centred; used as a camera-facing billboard in game"
   }
 }
