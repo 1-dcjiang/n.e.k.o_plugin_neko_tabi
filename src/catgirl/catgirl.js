@@ -24,7 +24,7 @@ export const catgirlSystem = {
   recent: [],
   _acc: 0,
   _decide: 4,
-  _idea: 120,
+  _idea: 45,
   idea: null,
   together: null,
 
@@ -140,18 +140,19 @@ export const catgirlSystem = {
   tickIdea(G, dt) {
     const now = G.time?.now ?? 0;
     if (this.idea) {
-      if (now - (this.idea.at ?? now) < 1200) return;
+      if (now - (this.idea.at ?? now) < 240) return;
       this.idea = null;
-      this._idea = 120;
+      this._idea = 600;
     }
     if (G.titleOpen) return;
+    if (this.together) { this._idea = 120; return; }
     this._idea = Math.max(0, this._idea - dt);
     if (this._idea > 0) return;
-    this._idea = 300;
-    if (G.time?.band === 'night' || this.activity?.id === 'sleep') return;
-    if (this.relationship.intimacy < 5) return;
-    const idea = this.pickIdea();
-    if (!idea) return;
+    if (G.time?.band === 'night' || this.activity?.id === 'sleep') { this._idea = 60; return; }
+    if (this.relationship.intimacy < 5) { this._idea = 120; return; }
+    const idea = this.pickIdea(now);
+    if (!idea) { this._idea = 120; return; }
+    this._idea = 600;
     this.idea = { ...idea, at: now };
     this.ideas.push({ id: idea.activityId, at: now });
     if (this.ideas.length > 8) this.ideas.shift();
@@ -159,14 +160,16 @@ export const catgirlSystem = {
     G.events.emit('catgirl:idea', { id: idea.activityId });
   },
 
-  pickIdea() {
+  pickIdea(now) {
     const pool = [];
-    if (this.needs.hunger < 70) pool.push({ activityId: 'cook', text: 'idea.hunger' });
-    if (this.needs.social < 72 || this.needs.mood < 72) pool.push({ activityId: 'walk_meadow', text: 'idea.play' });
-    if (this.needs.mood < 62) pool.push({ activityId: 'sit_lake', text: 'idea.lake' });
-    if (this.needs.energy < 55) pool.push({ activityId: 'tv', text: 'idea.rest' });
-    if (!pool.length) return null;
-    return pool[Math.floor(Math.random() * pool.length)];
+    if (this.needs.hunger < 78) pool.push({ activityId: 'cook', text: 'idea.hunger' });
+    if (this.needs.social < 82 || this.needs.mood < 82) pool.push({ activityId: 'walk_meadow', text: 'idea.play' });
+    if (this.needs.mood < 74) pool.push({ activityId: 'sit_lake', text: 'idea.lake' });
+    if (this.needs.energy < 62) pool.push({ activityId: 'tv', text: 'idea.rest' });
+    if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
+    const last = this.ideas[this.ideas.length - 1]?.at;
+    if (last === undefined || now - last >= 600) return { activityId: 'read', text: 'idea.stay' };
+    return null;
   },
 
   acceptIdea(G) {
