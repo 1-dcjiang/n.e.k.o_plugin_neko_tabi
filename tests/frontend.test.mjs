@@ -7,7 +7,7 @@ import { timeSystem as time } from '../src/time/time.js';
 import { catgirlSystem as catgirl } from '../src/catgirl/catgirl.js';
 import { economySystem as economy } from '../src/economy/economy.js';
 import { defaultSave, migrate } from '../src/core/save.js';
-import { mapCenter, project, inWindow, nearbyRegions, nearbyMarks } from '../src/ui/minimap.js';
+import { mapCenter, project, inWindow, nearbyRegions, nearbyMarks, arrowPoints } from '../src/ui/minimap.js';
 
 const DAY = 86400;
 const calendar = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../data/world/seasons.json', import.meta.url)), 'utf8'));
@@ -148,6 +148,19 @@ test('minimap centres on the player and keeps nearby marks in view', () => {
   assert.deepEqual(nearbyRegions(G, { x: 205, z: -125 }).map((r) => r.id), ['town']);
   assert.deepEqual(nearbyMarks(G, { x: 205, z: -125 }).map((m) => m.kind), ['gate', 'shop']);
   assert.deepEqual(mapCenter({ mode: 'observation', catgirl: { position: () => ({ x: 10, z: 20 }) } }), { x: 10, z: 20 });
+});
+
+test('the minimap arrow points where the player looks', () => {
+  const size = 168;
+  const mid = size / 2;
+  const down = arrowPoints(0, size);
+  assert.ok(down.tip.y > mid + 5, 'yaw 0 looks toward +z, which is down on the map');
+  assert.ok(Math.abs(down.tip.x - mid) < 1e-9);
+  const right = arrowPoints(Math.PI / 2, size);
+  assert.ok(right.tip.x > mid + 5, 'yaw +90° looks toward +x, which is right on the map');
+  const up = arrowPoints(Math.PI, size);
+  assert.ok(up.tip.y < mid - 5, 'yaw 180° looks toward -z, which is up on the map');
+  assert.ok(down.left.x < mid - 3 && down.right.x > mid + 3, 'the arrow keeps a left and a right wing');
 });
 
 test('save migration adds season/world fields without losing old data', () => {

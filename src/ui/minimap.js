@@ -17,6 +17,25 @@ export function inWindow(x, z, center, span = MAP_SPAN) {
   return Math.abs(x - center.x) <= span / 2 && Math.abs(z - center.z) <= span / 2;
 }
 
+// Player heading in world axes; on the map +z points down, so yaw 0 aims at the bottom.
+export function forwardVector(yaw) {
+  return { x: Math.sin(yaw || 0), z: Math.cos(yaw || 0) };
+}
+
+export function arrowPoints(yaw, size) {
+  const f = forwardVector(yaw);
+  const cx = size / 2;
+  const cy = size / 2;
+  const tip = { x: cx + f.x * 7, y: cy + f.z * 7 };
+  const base = { x: cx - f.x * 2.5, y: cy - f.z * 2.5 };
+  const side = { x: -f.z * 4.5, y: f.x * 4.5 };
+  return {
+    tip,
+    left: { x: base.x + side.x, y: base.y + side.y },
+    right: { x: base.x - side.x, y: base.y - side.y },
+  };
+}
+
 export function nearbyRegions(G, center, span = MAP_SPAN) {
   const reach = span / 2;
   return (G.world?.data?.regions || []).filter((r) => Math.hypot(r.x - center.x, r.z - center.z) < reach + (r.r || 0));

@@ -1,6 +1,6 @@
 // HUD, action buttons and journal log.
 import { reportHostEvent } from '../plugin/host-events.js';
-import { MAP_SPAN, mapCenter, project, inWindow, nearbyRegions, nearbyMarks } from './minimap.js';
+import { MAP_SPAN, mapCenter, project, inWindow, nearbyRegions, nearbyMarks, arrowPoints } from './minimap.js';
 
 const REGION_FILL = {
   water: 'rgba(120, 180, 214, .55)',
@@ -295,35 +295,31 @@ export const uiSystem = {
         ctx.stroke();
       }
     }
-    if (G.mode !== 'avatar') {
-      const cat = G.catgirl?.position?.();
-      if (cat && inWindow(cat.x, cat.z, center)) {
-        const at = project(cat.x, cat.z, center, size);
-        ctx.beginPath();
-        ctx.arc(at.x, at.y, 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#d76a9a';
-        ctx.fill();
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
+    const cat = G.catgirl?.position?.();
+    if (cat && inWindow(cat.x, cat.z, center)) {
+      const at = project(cat.x, cat.z, center, size);
+      ctx.beginPath();
+      ctx.arc(at.x, at.y, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#d76a9a';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1;
+      ctx.stroke();
     }
-    ctx.save();
-    ctx.translate(size / 2, size / 2);
-    const yaw = G.mode === 'avatar' ? G.player?.yaw || 0 : 0;
-    ctx.rotate(-yaw);
-    ctx.beginPath();
-    ctx.moveTo(0, -6);
-    ctx.lineTo(4.5, 5);
-    ctx.lineTo(0, 2.5);
-    ctx.lineTo(-4.5, 5);
-    ctx.closePath();
-    ctx.fillStyle = '#2472b8';
-    ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.restore();
+    if (G.mode === 'avatar' && G.player?.pos) {
+      const arrow = arrowPoints(G.player.yaw || 0, size);
+      ctx.beginPath();
+      ctx.moveTo(arrow.tip.x, arrow.tip.y);
+      ctx.lineTo(arrow.left.x, arrow.left.y);
+      ctx.lineTo(size / 2, size / 2);
+      ctx.lineTo(arrow.right.x, arrow.right.y);
+      ctx.closePath();
+      ctx.fillStyle = '#2472b8';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
     ctx.strokeStyle = 'rgba(60, 90, 110, .18)';
     ctx.lineWidth = 1;
     ctx.strokeRect(0.5, 0.5, size - 1, size - 1);
