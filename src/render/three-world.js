@@ -24,7 +24,6 @@ const MODEL_IDS = {
   crate: 'prop_crate_big',
   broom: 'prop_broom',
   cat: 'ani_cat',
-  catgirl: 'catgirl',
   pine: 'tree_pine_1',
   broadleaf: 'tree_broadleaf_1',
   maple: 'tree_maple_1',
@@ -57,7 +56,6 @@ const MODELS = {
   crate: 'assets/models/refined/prop_crate_big.glb',
   broom: 'assets/models/props/prop_broom.glb',
   cat: 'assets/models/refined/ani_cat.glb',
-  catgirl: 'assets/models/characters/catgirl.glb',
   pine: 'assets/models/nature/trees/tree_pine_1.glb',
   broadleaf: 'assets/models/nature/trees/tree_broadleaf_1.glb',
   maple: 'assets/models/nature/trees/tree_maple_1.glb',
@@ -250,8 +248,9 @@ export const world3dSystem = {
   async setup(G) {
     this.canvas = document.getElementById('view');
     if (!this.canvas) throw new Error('missing canvas');
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.refMode = new URLSearchParams(location.search).get('world') === 'ref';
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !this.refMode, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.refMode ? 1.25 : 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -266,25 +265,15 @@ export const world3dSystem = {
     this.camera.position.set(300, 50, 340);
     this.scene.add(this.camera);
 
-    this.hemi = new THREE.HemisphereLight(0xcfe4ff, 0x516443, 1.15);
-    this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xfff3d6, 2.1);
-    this.sun.position.set(380, 460, 360);
-    this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    this.sun.shadow.camera.near = 1;
-    this.sun.shadow.camera.far = 700;
-    this.sun.shadow.camera.left = -120;
-    this.sun.shadow.camera.right = 120;
-    this.sun.shadow.camera.top = 120;
-    this.sun.shadow.camera.bottom = -120;
-    this.sun.shadow.bias = -0.0004;
-    this.scene.add(this.sun);
-    this.scene.add(this.sun.target);
+    this.hemi = null;
+    this.sun = null;
+    if (!this.refMode) this.buildLights();
 
-    this.buildTerrain(G);
-    this.buildWater(G);
-    this.buildStars();
+    if (!this.refMode) {
+      this.buildTerrain(G);
+      this.buildWater(G);
+      this.buildStars();
+    }
     this.buildAvatars();
     this.wake = new Wake(this.scene);
     this.projectiles = [];
@@ -309,13 +298,83 @@ export const world3dSystem = {
     this.scene.add(this.nodeGroup);
 
     await this.loadModels(G);
+    await this.loadCatgirlSprite(G);
     this.placeHome(G);
     this.placeMarket(G);
     this.placeTown(G);
     this.placeLandmarks(G);
-    this.placeVegetation(G);
+    if (!this.refMode) this.placeVegetation(G);
     this.placeNodes(G);
-    this.updateSky(G);
+    if (this.refMode) {
+      try {
+        await this.setupReferenceWorld(G);
+      } catch (err) {
+        G.reportError('world3d:reference', err);
+        this.refMode = false;
+        this.ref = null;
+        this.buildLights();
+        this.buildTerrain(G);
+        this.buildWater(G);
+        this.buildStars();
+        this.placeVegetation(G);
+        this.updateSky(G);
+      }
+    } else {
+      this.updateSky(G);
+    }
+  },
+
+  buildLights() {
+    this.hemi = new THREE.HemisphereLight(0xcfe4ff, 0x516443, 1.15);
+    this.scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xfff3d6, 2.1);
+    this.sun.position.set(380, 460, 360);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.camera.near = 1;
+    this.sun.shadow.camera.far = 700;
+    this.sun.shadow.camera.left = -120;
+    this.sun.shadow.camera.right = 120;
+    this.sun.shadow.camera.top = 120;
+    this.sun.shadow.camera.bottom = -120;
+    this.sun.shadow.bias = -0.0004;
+    this.scene.add(this.sun);
+    this.scene.add(this.sun.target);
+  },
+
+  async setupReferenceWorld(G) {
+    const { initReferenceWorld } = await import('./reference-world.js');
+    this.ref = await initReferenceWorld({
+      renderer: this.renderer,
+      scene: this.scene,
+      camera: this.camera,
+      focus: this.camTarget,
+      reserved: this.referenceReserved(G),
+    });
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.ref.update(0.016, {
+      focus: this.camTarget,
+      secondsOfDay: G.time?.secondsOfDay,
+      weather: G.time?.weather,
+    });
+    this.ref.render();
+    console.info('[world3d] reference world layer ready');
+  },
+
+  referenceReserved(G) {
+    const sites = [];
+    const home = G.world?.data?.home;
+    if (home) sites.push({ x: home.x, z: home.z, r: 38 });
+    const town = (G.world?.data?.regions || []).find((r) => r.kind === 'town');
+    if (town) sites.push({ x: town.x, z: town.z, r: 82 });
+    for (const shop of G.city?.shops || []) sites.push({ x: shop.x, z: shop.z, r: 16 });
+    for (const id of ['yard', 'meadow', 'lake', 'shop']) {
+      const spot = G.world?.locationOf?.(id);
+      if (spot) sites.push({ x: spot.x, z: spot.z, r: 14 });
+    }
+    for (const node of G.teleport?.nodes || []) sites.push({ x: node.x, z: node.z, r: 9 });
+    for (const item of G.world?.landmarks || []) sites.push({ x: item.x, z: item.z, r: 12 });
+    return sites;
   },
 
   buildTerrain(G) {
@@ -490,21 +549,6 @@ export const world3dSystem = {
       const idle = this.models.cat.animations.find((a) => /Idle/i.test(a.name));
       if (idle) this.qpetMixer.clipAction(idle).play();
     }
-    if (this.models.catgirl) {
-      this.catgirlModel = cloneSkeleton(this.models.catgirl.scene);
-      this.catgirlModel.visible = false;
-      this.catgirlModel.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      this.scene.add(this.catgirlModel);
-      this.catgirlMixer = new THREE.AnimationMixer(this.catgirlModel);
-      this.catgirlActions = {};
-      for (const clip of this.models.catgirl.animations || []) {
-        this.catgirlActions[clip.name] = this.catgirlMixer.clipAction(clip);
-      }
-      this.catgirlState = '';
-      this.setCatgirlAction('idle');
-      const broomNode = this.catgirlModel.getObjectByName('broom');
-      if (broomNode) broomNode.visible = false;
-    }
     if (this.models.broom) {
       const broom = this.models.broom.scene.clone(true);
       broom.scale.setScalar(this.models.broom.scale || 1);
@@ -513,14 +557,16 @@ export const world3dSystem = {
     }
   },
 
-  setCatgirlAction(name) {
-    if (!this.catgirlActions || this.catgirlState === name) return;
-    const next = this.catgirlActions[name] || this.catgirlActions.idle;
-    if (!next) return;
-    const prev = this.catgirlActions[this.catgirlState];
-    if (prev) prev.fadeOut(0.18);
-    next.reset().setEffectiveWeight(1).fadeIn(0.18).play();
-    this.catgirlState = name;
+  async loadCatgirlSprite(G) {
+    try {
+      const { createCatgirlSprite } = await import('./catgirl-sprite.js');
+      this.catgirlSprite = await createCatgirlSprite({
+        scene: this.scene,
+        maxAnisotropy: this.renderer.capabilities.getMaxAnisotropy(),
+      });
+    } catch (err) {
+      G.reportError('world3d:catgirl-sprite', err);
+    }
   },
 
   addClone(parent, key, x, y, z, scale = 1, rot = 0) {
@@ -778,6 +824,7 @@ export const world3dSystem = {
       this.renderer.setSize(window.innerWidth, window.innerHeight, false);
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
+      this.ref?.resize(window.innerWidth, window.innerHeight);
     });
   },
 
@@ -794,7 +841,18 @@ export const world3dSystem = {
     this.updateHome(G);
     this.updateWake(G, dt);
     this.updateWeather(G, dt);
-    this.updateSky(G);
+    if (this.ref) {
+      const focus = G.mode === 'avatar' ? G.player?.pos : G.companion?.pos;
+      this.ref.update(dt, {
+        focus: focus || this.camTarget,
+        secondsOfDay: G.time?.secondsOfDay,
+        weather: G.time?.weather,
+        season: G.time?.season,
+        hidden: G.mode === 'avatar' && !!G.player?.flying,
+      });
+    } else {
+      this.updateSky(G);
+    }
     this.updateProjectiles(dt);
     this.updateInteraction(G);
     this.qpetMixer?.update(dt);
@@ -802,6 +860,10 @@ export const world3dSystem = {
 
   render(G) {
     if (!this.ready) return;
+    if (this.ref) {
+      this.ref.render();
+      return;
+    }
     this.renderer.render(this.scene, this.camera);
   },
 
@@ -821,9 +883,11 @@ export const world3dSystem = {
     const floor = (G.world?.heightAt(this.camera.position.x, this.camera.position.z) ?? 0) + 1.1;
     if (this.camera.position.y < floor) this.camera.position.y = floor;
     this.camera.lookAt(this.camTarget);
-    this.sun.position.set(this.camTarget.x + 160, this.camTarget.y + 260, this.camTarget.z + 120);
-    this.sun.target.position.copy(this.camTarget);
-    this.sun.target.updateMatrixWorld();
+    if (this.sun) {
+      this.sun.position.set(this.camTarget.x + 160, this.camTarget.y + 260, this.camTarget.z + 120);
+      this.sun.target.position.copy(this.camTarget);
+      this.sun.target.updateMatrixWorld();
+    }
   },
 
   updateAvatars(G, dt) {
@@ -850,17 +914,18 @@ export const world3dSystem = {
         : (G.mode === 'avatar' && p ? Math.atan2(p.x - c.x, p.z - c.z) : this.catgirlFace || 0);
       this.catgirlFace = face;
       const cgY = c.y ?? G.world.heightAt(c.x, c.z);
-      if (this.catgirlModel) {
-        this.catgirlModel.visible = !q;
-        this.catgirlModel.position.set(c.x, cgY + 0.02, c.z);
-        this.catgirlModel.rotation.y = face;
-        if (!q) {
-          const state = G.player?.flying ? 'fly' : catSpeed > 4 ? 'run' : catSpeed > 0.25 ? 'walk' : 'idle';
-          this.setCatgirlAction(state);
+      const showSprite = !!this.catgirlSprite && !q;
+      if (this.catgirlSprite) {
+        if (showSprite) {
+          this.catgirlSprite.update({
+            x: c.x, y: cgY, z: c.z, face,
+            speed: catSpeed, dt, camera: this.camera,
+          });
+        } else {
+          this.catgirlSprite.hide();
         }
-        if (this.catgirlMixer) this.catgirlMixer.update(dt);
       }
-      this.catgirl.visible = this.catgirlModel ? false : (!q || !qReady);
+      this.catgirl.visible = showSprite ? false : (!q || !qReady);
       this.catgirl.scale.setScalar(q && !qReady ? 0.62 : 1);
       this.catgirl.position.set(c.x, cgY + 0.02, c.z);
       this.catgirl.rotation.y = face;
@@ -917,6 +982,7 @@ export const world3dSystem = {
   },
 
   updateSky(G) {
+    if (this.refMode) return;
     const band = G.time?.band || 'afternoon';
     const s = SKY[band] || SKY.afternoon;
     const season = SEASONS[G.time?.season] || SEASONS.spring;

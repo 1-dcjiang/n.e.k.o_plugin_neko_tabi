@@ -30,6 +30,7 @@
 - **9 张生成贴图**：授权范围内使用；但涉及角色衣装、原作字标或《魔女之旅》角色形象的条目继续排除，避免 IP 混用。
 - **角色模型、8 张角色立绘**：继续不使用。作者授权地图/素材不等于原作角色 IP 授权。
 - **《魔女之旅》角色名、地名、剧情、标题、官方图**：继续排除；Nekotabi 的命名、文本与 UI 全部原创。
+- **猫娘 2D 十六帧精灵图**：项目所有者自制（`cat-sixteen-frame-sprite.png`），切成 `assets/models/characters/catgirl-sprite.png` 作为游戏内角色表现；原 3D `catgirl.glb` 保留为备用素材，默认不再加载。
 
 授权记录不替代素材清单；每个进入仓库的文件仍必须在 `assets/manifest.json` 有 `id/path/author/license/source`。
 
