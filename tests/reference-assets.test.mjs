@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const N = 2560;
+
+test('reference terrain cache is a 2560² half-float RGBA field', () => {
+  const gz = readFileSync(path.join(root, 'assets/_terrain_cache/neko.gz'));
+  assert.equal(gz[0], 0x1f);
+  assert.equal(gz[1], 0x8b);
+  const raw = gunzipSync(gz);
+  assert.equal(raw.byteLength, N * N * 8);
+});
+
+test('reference bundle exports the world layer systems', () => {
+  const core = readFileSync(path.join(root, 'vendor/majo-world/core.js'), 'utf8');
+  for (const name of ['skySystem', 'terrainSystem', 'floraSystem', 'structuresSystem', 'world']) {
+    assert.match(core, new RegExp(`\\b${name}\\b`));
+  }
+  assert.match(core, /assets\/_terrain_cache\//);
+});
+
+test('reference post-processing addons are vendored', () => {
+  for (const rel of [
+    'vendor/three/addons/postprocessing/EffectComposer.js',
+    'vendor/three/addons/postprocessing/UnrealBloomPass.js',
+    'vendor/three/addons/postprocessing/GTAOPass.js',
+    'vendor/three/addons/postprocessing/SMAAPass.js',
+    'vendor/three/addons/postprocessing/FXAAPass.js',
+    'vendor/three/addons/shaders/GTAOShader.js',
+    'vendor/three/addons/math/SimplexNoise.js',
+    'vendor/three/addons/geometries/RoundedBoxGeometry.js',
+  ]) {
+    assert.ok(existsSync(path.join(root, rel)), rel);
+  }
+});

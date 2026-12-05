@@ -161,7 +161,7 @@ export const uiSystem = {
     if (!this.el?.clock) return;
     this.updateCoins();
     const t = G.time;
-    this.el.clock.textContent = `${G.t(`band.${t.band}`)} ${t.clock()} · D${t.day}`;
+    this.el.clock.textContent = `${G.t('hud.date', { season: G.t(`season.${t.season}`), day: t.seasonDay })} · ${G.t(`band.${t.band}`)} ${t.clock()}`;
     this.el.weather.textContent = G.t(`weather.${t.weather}`);
     this.el.modeLabel.textContent = G.t(`mode.${G.mode}`);
     const a = G.catgirl?.activity;

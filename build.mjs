@@ -8,7 +8,7 @@ const out = path.join(root, 'dist');
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
-for (const item of ['index.html', 'ui-preview.html', 'styles.css', 'systems.manifest.json']) {
+for (const item of ['index.html', 'ui-preview.html', 'ref-world.html', 'styles.css', 'systems.manifest.json']) {
   fs.copyFileSync(path.join(root, item), path.join(out, item));
 }
 for (const item of ['src', 'data', 'locales', 'assets', 'vendor']) {

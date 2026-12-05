@@ -3,5 +3,9 @@
   { "id": "meadow", "name": "花甸", "reward": 8 },
   { "id": "lake", "name": "镜湖", "reward": 8 },
   { "id": "glowwood", "name": "萤木林", "reward": 10 },
-  { "id": "town", "name": "灯镇", "reward": 12 }
+  { "id": "town", "name": "灯镇", "reward": 12 },
+  { "id": "west_hills", "name": "西丘", "reward": 15 },
+  { "id": "north_ridge", "name": "北岭", "reward": 15 },
+  { "id": "east_shore", "name": "东岸", "reward": 15 },
+  { "id": "south_cape", "name": "南岬", "reward": 15 }
 ]

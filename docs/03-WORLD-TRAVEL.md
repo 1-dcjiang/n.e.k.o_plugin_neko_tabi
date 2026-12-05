@@ -3,7 +3,7 @@
 ## 1. 世界尺度
 
 - 1 单位 = 1 米；Y 轴向上。
-- 世界范围参考 majo：约 ±2450 m，海平面 y=0；当前切片范围与实际尺寸写入 `data/world/world-slice.json`。
+- 世界范围参考 majo：约 ±2450 m，海平面 y=0；实际范围与网格尺寸写入 `data/world/world-slice.json`。
 - 坐标约定：+X 东，−Z 北；与参考项目一致，便于移植地形/飞行。
 - 地形高度、坡度、水面高度、产区、保护区由世界数据提供，AI 与建造都只读这些接口。
 
@@ -104,11 +104,13 @@ TeleportNode {
 ## 6. 时间与天气
 
 - 1:1 真实时间；时段影响光照、天气、店铺、需求。
-- 天气：晴/云/雨/风；影响：
-  - 猫娘活动选择（下雨更想在家/商店）。
-  - 飞行手感/能见度（后续）。
+- 四季：春、夏、秋、冬，各 7 天；季节来自日期，驱动天气权重、环境色调与猫娘活动倾向。
+- 天气：晴、多云、雨、风、雾、雪；按季节权重切换，冬季才会下雪。
+- 影响：
+  - 猫娘活动选择（下雨、下雪、起雾更想在家/商店）。
+  - 飞行手感/能见度（雾天能见度降低）。
   - 农业/泳池（后续）。
-- 天气切换有过渡，不要瞬间变天。
+- 天气切换有过渡，不要瞬间变天；昼夜由太阳轨迹与天空色温连续变化。
 
 ## 7. 家与院子
 
@@ -137,12 +139,17 @@ data/world/teleports.json
   teleport node catalog
 data/world/discoveries.json
   region id, display name, first-visit reward
+data/world/seasons.json
+  seasonDays, season weather weights, weather duration ranges
+data/world/landmarks.json
+  building model key, position, scale and rotation
 data/catgirl/activities.json
-  activity catalog, locations, durations, needs deltas
+  activity catalog, locations, durations, needs deltas, seasonal tags
 ```
 
 - 世界数据只读；运行时状态写存档。
-- 首次进入花甸、镜湖、萤木林、灯镇或小屋区域时记一次发现，发少量星屑并写手记；已发现列表存 `world.discovered`。
+- 灯镇用钟楼、水井、守卫塔和市场棚；湖边有木栈桥与小船；花甸有凉亭和风车；这些建筑由 `landmarks.json` 驱动，坐标改动不需要改代码。
+- 首次进入花甸、镜湖、萤木林、灯镇、小屋或西丘、北岭、东岸、南岬时记一次发现，发少量星屑并写手记；已发现列表存 `world.discovered`。
 - 新增地点/节点不改代码，只加数据。
 - 坐标/尺寸变更后跑地图验收。
 

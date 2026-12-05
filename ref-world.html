@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nekotabi · 参考世界验证</title>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1220; }
+    body { font: 13px/1.5 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: #eaf4ff; }
+    #ref-view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    #ref-boot { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: radial-gradient(60% 60% at 50% 42%, #16324a, #0a111d 72%); transition: opacity .6s ease, visibility .6s ease; }
+    #ref-boot.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .ref-boot-inner { text-align: center; max-width: 520px; padding: 0 24px; }
+    .ref-kicker { color: #7fb4d6; font-size: 11px; letter-spacing: .34em; }
+    .ref-title { margin: 10px 0 0; font-size: 26px; letter-spacing: .16em; font-weight: 600; }
+    .ref-sub { margin: 8px 0 0; color: #8fb2c8; font-size: 12px; letter-spacing: .08em; }
+    .ref-bar { width: min(52vw, 320px); height: 4px; margin: 22px auto 0; border-radius: 99px; background: rgba(127, 180, 214, .18); overflow: hidden; }
+    .ref-bar span { display: block; width: 12%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8fd6ff, #3aa7dd); animation: refbar 2.4s ease-in-out infinite; }
+    @keyframes refbar { 0% { width: 8%; margin-left: 0; } 50% { width: 46%; margin-left: 30%; } 100% { width: 8%; margin-left: 92%; } }
+    .ref-status { min-height: 18px; margin-top: 14px; color: #7fa8c4; font-size: 11px; letter-spacing: .06em; }
+    .ref-error { display: none; margin-top: 16px; padding: 10px 12px; border-radius: 10px; background: rgba(120, 30, 40, .28); border: 1px solid rgba(255, 120, 130, .35); color: #ffc9cf; font-size: 11px; text-align: left; white-space: pre-wrap; max-height: 30vh; overflow: auto; }
+    #ref-hud { position: fixed; left: 22px; bottom: 20px; z-index: 10; pointer-events: none; }
+    .ref-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; background: rgba(10, 22, 34, .56); border: 1px solid rgba(143, 214, 255, .18); color: #cfeaff; font-size: 11px; letter-spacing: .1em; backdrop-filter: blur(6px); }
+    .ref-chip + .ref-chip { margin-left: 6px; }
+    .ref-dot { width: 4px; height: 4px; border-radius: 99px; background: #6fc8f4; }
+    #ref-hint { position: fixed; right: 20px; bottom: 20px; z-index: 10; pointer-events: none; color: #a9c6da; background: rgba(10, 22, 34, .5); border: 1px solid rgba(143, 214, 255, .14); border-radius: 12px; padding: 8px 12px; font-size: 11px; letter-spacing: .06em; backdrop-filter: blur(6px); }
+    #ref-back { position: fixed; left: 20px; top: 18px; z-index: 10; color: #cfeaff; text-decoration: none; background: rgba(10, 22, 34, .5); border: 1px solid rgba(143, 214, 255, .18); border-radius: 999px; padding: 6px 14px; font-size: 11px; letter-spacing: .08em; backdrop-filter: blur(6px); }
+    #ref-back:hover { background: rgba(28, 62, 88, .7); }
+    @media (max-width: 700px) { #ref-hint { display: none; } }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="ref-view"></canvas>
+
+  <div id="ref-boot">
+    <div class="ref-boot-inner">
+      <div class="ref-kicker">NEKOTABI · WORLD LAYER</div>
+      <h1 class="ref-title">参考世界渲染验证</h1>
+      <p class="ref-sub">天空 · 地形 · 水面 · 实时昼夜</p>
+      <div class="ref-bar"><span></span></div>
+      <div class="ref-status" id="ref-status">正在读取世界数据…</div>
+      <div class="ref-error" id="ref-error"></div>
+    </div>
+  </div>
+
+  <a id="ref-back" href="./index.html">← 返回游戏</a>
+  <div id="ref-hud">
+    <span class="ref-chip"><i class="ref-dot"></i><span id="ref-region">参考世界</span></span>
+    <span class="ref-chip" id="ref-clock">--:--</span>
+  </div>
+  <div id="ref-hint">拖动旋转 · 滚轮缩放 · 双击暂停自转</div>
+
+  <script type="module" src="./src/ref-world/main.js"></script>
+</body>
+</html>

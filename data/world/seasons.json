@@ -1,0 +1,33 @@
+{
+  "seasonDays": 7,
+  "weather": {
+    "sunny": { "minHours": 3, "maxHours": 7 },
+    "cloudy": { "minHours": 2, "maxHours": 5 },
+    "rain": { "minHours": 1, "maxHours": 3 },
+    "wind": { "minHours": 2, "maxHours": 5 },
+    "fog": { "minHours": 1, "maxHours": 3 },
+    "snow": { "minHours": 1, "maxHours": 4 }
+  },
+  "seasons": [
+    {
+      "id": "spring",
+      "name": "春",
+      "weather": { "sunny": 3, "cloudy": 2, "rain": 3, "wind": 2, "fog": 1 }
+    },
+    {
+      "id": "summer",
+      "name": "夏",
+      "weather": { "sunny": 5, "cloudy": 2, "rain": 1, "wind": 2, "fog": 1 }
+    },
+    {
+      "id": "autumn",
+      "name": "秋",
+      "weather": { "sunny": 3, "cloudy": 2, "rain": 1, "wind": 4, "fog": 2 }
+    },
+    {
+      "id": "winter",
+      "name": "冬",
+      "weather": { "sunny": 2, "cloudy": 2, "rain": 0, "wind": 1, "fog": 1, "snow": 4 }
+    }
+  ]
+}

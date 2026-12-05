@@ -7,12 +7,23 @@ const MODEL_IDS = {
   house: 'bld_house_fantasy',
   fence: 'bld_fence_picket',
   lantern: 'bld_stone_lantern_white',
+  marketStand: 'bld_market_stand',
+  marketStalls: 'bld_market_stalls',
+  dock: 'bld_dock',
+  boat: 'bld_boat_rowing',
+  windmill: 'bld_windmill',
+  gazebo: 'bld_gazebo',
+  bellTower: 'bld_bell_tower',
+  well: 'bld_well_roofed',
+  signpost: 'bld_signpost',
+  guardTower: 'bld_guard_tower',
+  watchTower: 'bld_watch_tower_stone',
+  sawmill: 'bld_sawmill',
   bench: 'prop_bench',
   barrel: 'prop_barrel_small',
   crate: 'prop_crate_big',
   broom: 'prop_broom',
   cat: 'ani_cat',
-  catgirl: 'catgirl',
   pine: 'tree_pine_1',
   broadleaf: 'tree_broadleaf_1',
   maple: 'tree_maple_1',
@@ -28,12 +39,23 @@ const MODELS = {
   house: 'assets/models/structures/bld_house_fantasy.glb',
   fence: 'assets/models/structures/bld_fence_picket.glb',
   lantern: 'assets/models/structures/bld_stone_lantern_white.glb',
+  marketStand: 'assets/models/structures/bld_market_stand.glb',
+  marketStalls: 'assets/models/structures/bld_market_stalls.glb',
+  dock: 'assets/models/structures/bld_dock.glb',
+  boat: 'assets/models/structures/bld_boat_rowing.glb',
+  windmill: 'assets/models/structures/bld_windmill.glb',
+  gazebo: 'assets/models/structures/bld_gazebo.glb',
+  bellTower: 'assets/models/structures/bld_bell_tower.glb',
+  well: 'assets/models/structures/bld_well_roofed.glb',
+  signpost: 'assets/models/structures/bld_signpost.glb',
+  guardTower: 'assets/models/structures/bld_guard_tower.glb',
+  watchTower: 'assets/models/structures/bld_watch_tower_stone.glb',
+  sawmill: 'assets/models/structures/bld_sawmill.glb',
   bench: 'assets/models/refined/prop_bench.glb',
   barrel: 'assets/models/refined/prop_barrel_small.glb',
   crate: 'assets/models/refined/prop_crate_big.glb',
   broom: 'assets/models/props/prop_broom.glb',
   cat: 'assets/models/refined/ani_cat.glb',
-  catgirl: 'assets/models/characters/catgirl.glb',
   pine: 'assets/models/nature/trees/tree_pine_1.glb',
   broadleaf: 'assets/models/nature/trees/tree_broadleaf_1.glb',
   maple: 'assets/models/nature/trees/tree_maple_1.glb',
@@ -54,6 +76,22 @@ const SKY = {
   afternoon: { top: 0xa9d6ee, bottom: 0xe8f2f4, fog: 0xcfe2e8, sun: 0xfff0ce, hemi: 1.2 },
 };
 
+const SEASONS = {
+  spring: { tint: 0xffffff, hemiSky: 0xcfe4ff, hemiGround: 0x516443 },
+  summer: { tint: 0xfffaf0, hemiSky: 0xd8f0ff, hemiGround: 0x587a46 },
+  autumn: { tint: 0xffe4c4, hemiSky: 0xffe2c4, hemiGround: 0x6b5a3a },
+  winter: { tint: 0xe8f0f8, hemiSky: 0xdfeaff, hemiGround: 0x6a7480 },
+};
+
+const WEATHERS = {
+  sunny: { fogNear: 120, fogFar: 1800, sun: 1, hemi: 1, exposure: 1.05, stars: 1 },
+  cloudy: { fogNear: 100, fogFar: 1400, sun: 0.7, hemi: 1.05, exposure: 0.95, stars: 0.4 },
+  rain: { fogNear: 60, fogFar: 900, sun: 0.4, hemi: 0.9, exposure: 0.82, stars: 0 },
+  wind: { fogNear: 110, fogFar: 1600, sun: 0.95, hemi: 1.02, exposure: 1, stars: 0.8 },
+  fog: { fogNear: 24, fogFar: 280, sun: 0.5, hemi: 1.15, exposure: 0.85, stars: 0 },
+  snow: { fogNear: 50, fogFar: 800, sun: 0.55, hemi: 1, exposure: 0.9, stars: 0 },
+};
+
 const _v = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 
@@ -63,6 +101,10 @@ function randFactory(seed = 90210) {
     s = (s * 1664525 + 1013904223) >>> 0;
     return s / 4294967296;
   };
+}
+
+function mix(a, b, k) {
+  return a + (b - a) * k;
 }
 
 function makeCatgirl() {
@@ -206,8 +248,9 @@ export const world3dSystem = {
   async setup(G) {
     this.canvas = document.getElementById('view');
     if (!this.canvas) throw new Error('missing canvas');
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.refMode = new URLSearchParams(location.search).get('world') === 'ref';
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !this.refMode, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.refMode ? 1.25 : 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -217,34 +260,29 @@ export const world3dSystem = {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0xa9d6ee);
-    this.scene.fog = new THREE.Fog(0xcfe2e8, 120, 620);
-    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1800);
+    this.scene.fog = new THREE.Fog(0xcfe2e8, 120, 1800);
+    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 6000);
     this.camera.position.set(300, 50, 340);
     this.scene.add(this.camera);
 
-    this.hemi = new THREE.HemisphereLight(0xcfe4ff, 0x516443, 1.15);
-    this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xfff3d6, 2.1);
-    this.sun.position.set(380, 460, 360);
-    this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    this.sun.shadow.camera.near = 1;
-    this.sun.shadow.camera.far = 700;
-    this.sun.shadow.camera.left = -120;
-    this.sun.shadow.camera.right = 120;
-    this.sun.shadow.camera.top = 120;
-    this.sun.shadow.camera.bottom = -120;
-    this.sun.shadow.bias = -0.0004;
-    this.scene.add(this.sun);
-    this.scene.add(this.sun.target);
+    this.hemi = null;
+    this.sun = null;
+    if (!this.refMode) this.buildLights();
 
-    this.buildTerrain(G);
-    this.buildWater(G);
-    this.buildStars();
+    if (!this.refMode) {
+      this.buildTerrain(G);
+      this.buildWater(G);
+      this.buildStars();
+    }
     this.buildAvatars();
     this.wake = new Wake(this.scene);
     this.projectiles = [];
     this.buildRain();
+    this.buildSnow();
+    this.buildWindMotes();
+    this.weatherView = null;
+    this.weatherPrev = null;
+    this.weatherMix = 1;
     this.bindInput();
     this.yaw = 0.7;
     this.pitch = 0.38;
@@ -260,12 +298,83 @@ export const world3dSystem = {
     this.scene.add(this.nodeGroup);
 
     await this.loadModels(G);
+    await this.loadCatgirlSprite(G);
     this.placeHome(G);
     this.placeMarket(G);
     this.placeTown(G);
-    this.placeVegetation(G);
+    this.placeLandmarks(G);
+    if (!this.refMode) this.placeVegetation(G);
     this.placeNodes(G);
-    this.updateSky(G);
+    if (this.refMode) {
+      try {
+        await this.setupReferenceWorld(G);
+      } catch (err) {
+        G.reportError('world3d:reference', err);
+        this.refMode = false;
+        this.ref = null;
+        this.buildLights();
+        this.buildTerrain(G);
+        this.buildWater(G);
+        this.buildStars();
+        this.placeVegetation(G);
+        this.updateSky(G);
+      }
+    } else {
+      this.updateSky(G);
+    }
+  },
+
+  buildLights() {
+    this.hemi = new THREE.HemisphereLight(0xcfe4ff, 0x516443, 1.15);
+    this.scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xfff3d6, 2.1);
+    this.sun.position.set(380, 460, 360);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.camera.near = 1;
+    this.sun.shadow.camera.far = 700;
+    this.sun.shadow.camera.left = -120;
+    this.sun.shadow.camera.right = 120;
+    this.sun.shadow.camera.top = 120;
+    this.sun.shadow.camera.bottom = -120;
+    this.sun.shadow.bias = -0.0004;
+    this.scene.add(this.sun);
+    this.scene.add(this.sun.target);
+  },
+
+  async setupReferenceWorld(G) {
+    const { initReferenceWorld } = await import('./reference-world.js');
+    this.ref = await initReferenceWorld({
+      renderer: this.renderer,
+      scene: this.scene,
+      camera: this.camera,
+      focus: this.camTarget,
+      reserved: this.referenceReserved(G),
+    });
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.ref.update(0.016, {
+      focus: this.camTarget,
+      secondsOfDay: G.time?.secondsOfDay,
+      weather: G.time?.weather,
+    });
+    this.ref.render();
+    console.info('[world3d] reference world layer ready');
+  },
+
+  referenceReserved(G) {
+    const sites = [];
+    const home = G.world?.data?.home;
+    if (home) sites.push({ x: home.x, z: home.z, r: 38 });
+    const town = (G.world?.data?.regions || []).find((r) => r.kind === 'town');
+    if (town) sites.push({ x: town.x, z: town.z, r: 82 });
+    for (const shop of G.city?.shops || []) sites.push({ x: shop.x, z: shop.z, r: 16 });
+    for (const id of ['yard', 'meadow', 'lake', 'shop']) {
+      const spot = G.world?.locationOf?.(id);
+      if (spot) sites.push({ x: spot.x, z: spot.z, r: 14 });
+    }
+    for (const node of G.teleport?.nodes || []) sites.push({ x: node.x, z: node.z, r: 9 });
+    for (const item of G.world?.landmarks || []) sites.push({ x: item.x, z: item.z, r: 12 });
+    return sites;
   },
 
   buildTerrain(G) {
@@ -294,6 +403,7 @@ export const world3dSystem = {
         else if (region.kind === 'forest') c.setHex(0x4e7c50);
         else if (region.kind === 'meadow') c.setHex(0x83b966);
         else if (region.kind === 'town') c.setHex(0x8f9366);
+        else if (region.kind === 'rock') c.setHex(0x8a8b85);
         else c.setHex(0x6f9f62);
         c.offsetHSL(0, 0, (Math.sin(x * 0.13) + Math.cos(z * 0.11)) * 0.025);
         col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b;
@@ -377,6 +487,36 @@ export const world3dSystem = {
     this.scene.add(this.rain);
   },
 
+  buildSnow() {
+    const n = 620;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 52;
+      pos[i * 3 + 1] = Math.random() * 30;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 52;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.snow = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.2, transparent: true, opacity: 0.9, depthWrite: false }));
+    this.snow.visible = false;
+    this.scene.add(this.snow);
+  },
+
+  buildWindMotes() {
+    const n = 180;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 50;
+      pos[i * 3 + 1] = Math.random() * 24;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 50;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.motes = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffe1b0, size: 0.14, transparent: true, opacity: 0.7, depthWrite: false }));
+    this.motes.visible = false;
+    this.scene.add(this.motes);
+  },
+
   async loadModels(G) {
     this.loader = new GLTFLoader();
     this.manifest = {};
@@ -409,21 +549,6 @@ export const world3dSystem = {
       const idle = this.models.cat.animations.find((a) => /Idle/i.test(a.name));
       if (idle) this.qpetMixer.clipAction(idle).play();
     }
-    if (this.models.catgirl) {
-      this.catgirlModel = cloneSkeleton(this.models.catgirl.scene);
-      this.catgirlModel.visible = false;
-      this.catgirlModel.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      this.scene.add(this.catgirlModel);
-      this.catgirlMixer = new THREE.AnimationMixer(this.catgirlModel);
-      this.catgirlActions = {};
-      for (const clip of this.models.catgirl.animations || []) {
-        this.catgirlActions[clip.name] = this.catgirlMixer.clipAction(clip);
-      }
-      this.catgirlState = '';
-      this.setCatgirlAction('idle');
-      const broomNode = this.catgirlModel.getObjectByName('broom');
-      if (broomNode) broomNode.visible = false;
-    }
     if (this.models.broom) {
       const broom = this.models.broom.scene.clone(true);
       broom.scale.setScalar(this.models.broom.scale || 1);
@@ -432,14 +557,16 @@ export const world3dSystem = {
     }
   },
 
-  setCatgirlAction(name) {
-    if (!this.catgirlActions || this.catgirlState === name) return;
-    const next = this.catgirlActions[name] || this.catgirlActions.idle;
-    if (!next) return;
-    const prev = this.catgirlActions[this.catgirlState];
-    if (prev) prev.fadeOut(0.18);
-    next.reset().setEffectiveWeight(1).fadeIn(0.18).play();
-    this.catgirlState = name;
+  async loadCatgirlSprite(G) {
+    try {
+      const { createCatgirlSprite } = await import('./catgirl-sprite.js');
+      this.catgirlSprite = await createCatgirlSprite({
+        scene: this.scene,
+        maxAnisotropy: this.renderer.capabilities.getMaxAnisotropy(),
+      });
+    } catch (err) {
+      G.reportError('world3d:catgirl-sprite', err);
+    }
   },
 
   addClone(parent, key, x, y, z, scale = 1, rot = 0) {
@@ -488,6 +615,11 @@ export const world3dSystem = {
     const y = this.G.world.heightAt(shop.x, shop.z);
     const group = new THREE.Group();
     group.position.set(shop.x, y, shop.z);
+    if (this.models.marketStand) {
+      this.addClone(group, 'marketStand', 0, 0, 0, this.models.marketStand.scale || 1, 0);
+      this.market.add(group);
+      return;
+    }
     const wood = new THREE.MeshLambertMaterial({ color: 0x9b6b45 });
     const dark = new THREE.MeshLambertMaterial({ color: 0x6f4b31 });
     const cloth = new THREE.MeshLambertMaterial({ color: shop.id === 'general' ? 0x8fc6ec : 0xf0a8c4 });
@@ -539,6 +671,21 @@ export const world3dSystem = {
     this.townGroup.position.set(t.x, y, t.z);
   },
 
+  placeLandmarks(G) {
+    const items = G.world?.landmarks || [];
+    if (!items.length) return;
+    this.landmarksGroup = new THREE.Group();
+    this.scene.add(this.landmarksGroup);
+    for (const item of items) {
+      const src = this.models[item.model];
+      if (!src) continue;
+      const y = Number.isFinite(item.y) ? item.y : G.world.heightAt(item.x, item.z);
+      const scale = (src.scale || 1) * (Number(item.scale) || 1);
+      const obj = this.addClone(this.landmarksGroup, item.model, item.x, y, item.z, scale, Number(item.rot) || 0);
+      if (obj) obj.userData.landmark = item.id;
+    }
+  },
+
   placeVegetation(G) {
     const d = G.world.data;
     const rand = randFactory(77123);
@@ -546,38 +693,84 @@ export const world3dSystem = {
     const homes = G.world.data.home;
     const town = d.regions.find((r) => r.kind === 'town');
     const nodes = G.teleport?.nodes || [];
+    const landmarks = G.world?.landmarks || [];
+    const scatter = {};
     const isFree = (x, z, r = 0) => {
       if (G.world.isWater(x, z)) return false;
       if (Math.hypot(x - homes.x, z - homes.z) < 28 + r) return false;
       if (town && Math.hypot(x - town.x, z - town.z) < 34 + r) return false;
+      if (landmarks.some((item) => Math.hypot(x - item.x, z - item.z) < 9 + r)) return false;
       return !nodes.some((n) => Math.hypot(x - n.x, z - n.z) < 8 + r);
     };
-    for (let i = 0; i < 140; i++) {
-      const x = d.bounds.x0 + rand() * (d.bounds.x1 - d.bounds.x0);
-      const z = d.bounds.z0 + rand() * (d.bounds.z1 - d.bounds.z0);
+    const put = (key, x, z, scale, rot) => {
+      if (!this.models[key]) return;
+      (scatter[key] ??= []).push({ x, z, y: G.world.heightAt(x, z), scale, rot });
+    };
+    const pick = (bias = 0.5) => {
+      if (rand() < bias) {
+        return { x: -500 + rand() * 1400, z: -300 + rand() * 950 };
+      }
+      return {
+        x: d.bounds.x0 + rand() * (d.bounds.x1 - d.bounds.x0),
+        z: d.bounds.z0 + rand() * (d.bounds.z1 - d.bounds.z0),
+      };
+    };
+
+    for (let i = 0; i < 900; i++) {
+      const { x, z } = pick(0.45);
       if (!isFree(x, z, 2)) continue;
       const region = G.world.regionAt(x, z);
       const key = region.kind === 'forest' ? treeKinds[(rand() * treeKinds.length) | 0] : (rand() < 0.35 ? 'cherry' : 'broadleaf');
-      const s = 0.8 + rand() * 0.55;
-      this.addClone(this.scene, key, x, G.world.heightAt(x, z), z, s, rand() * Math.PI * 2);
+      put(key, x, z, 0.8 + rand() * 0.55, rand() * Math.PI * 2);
     }
     const fx = d.regions.find((r) => r.kind === 'forest') || { x: 410, z: 205 };
-    this.addClone(this.scene, 'giant', fx.x, G.world.heightAt(fx.x, fx.z), fx.z, 0.9, 0.4);
-    this.addClone(this.scene, 'willow', 168, G.world.heightAt(168, 366), 366, 1.1, 0.8);
-    this.addClone(this.scene, 'willow', 142, G.world.heightAt(142, 374), 374, 0.95, 1.6);
-    for (let i = 0; i < 90; i++) {
-      const x = d.bounds.x0 + rand() * (d.bounds.x1 - d.bounds.x0);
-      const z = d.bounds.z0 + rand() * (d.bounds.z1 - d.bounds.z0);
+    put('giant', fx.x, fx.z, 0.9, 0.4);
+    put('willow', 168, 366, 1.1, 0.8);
+    put('willow', 142, 374, 0.95, 1.6);
+    for (let i = 0; i < 260; i++) {
+      const { x, z } = pick(0.9);
       if (!isFree(x, z, 1)) continue;
       const region = G.world.regionAt(x, z);
       if (region.kind !== 'meadow' && region.kind !== 'home') continue;
-      this.addClone(this.scene, 'flower', x, G.world.heightAt(x, z), z, 0.8 + rand() * 0.7, rand() * 6);
+      put('flower', x, z, 0.8 + rand() * 0.7, rand() * 6);
     }
-    for (let i = 0; i < 150; i++) {
-      const x = d.bounds.x0 + rand() * (d.bounds.x1 - d.bounds.x0);
-      const z = d.bounds.z0 + rand() * (d.bounds.z1 - d.bounds.z0);
-      if (!isFree(x, z, 0.5) || G.world.isWater(x, z)) continue;
-      this.addClone(this.scene, rand() < 0.6 ? 'grass' : 'bush', x, G.world.heightAt(x, z), z, 0.8 + rand() * 0.6, rand() * 6);
+    for (let i = 0; i < 1200; i++) {
+      const { x, z } = pick(0.5);
+      if (!isFree(x, z, 0.5)) continue;
+      put(rand() < 0.6 ? 'grass' : 'bush', x, z, 0.8 + rand() * 0.6, rand() * 6);
+    }
+    this.buildVegetationInstances(scatter);
+  },
+
+  buildVegetationInstances(scatter) {
+    const up = new THREE.Vector3(0, 1, 0);
+    const p = new THREE.Vector3();
+    const q = new THREE.Quaternion();
+    const s = new THREE.Vector3();
+    const m = new THREE.Matrix4();
+    for (const [key, items] of Object.entries(scatter)) {
+      const model = this.models[key];
+      if (!items.length || !model) continue;
+      model.scene.updateMatrixWorld(true);
+      model.scene.traverse((mesh) => {
+        if (!mesh.isMesh) return;
+        const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, items.length);
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          p.set(item.x, item.y, item.z);
+          q.setFromAxisAngle(up, item.rot);
+          s.setScalar(item.scale * (model.scale || 1));
+          m.compose(p, q, s);
+          m.multiply(mesh.matrixWorld);
+          inst.setMatrixAt(i, m);
+        }
+        inst.instanceMatrix.needsUpdate = true;
+        inst.computeBoundingSphere();
+        inst.castShadow = key !== 'flower' && key !== 'grass' && key !== 'bush';
+        inst.receiveShadow = true;
+        inst.name = `veg:${key}`;
+        this.scene.add(inst);
+      });
     }
   },
 
@@ -631,6 +824,7 @@ export const world3dSystem = {
       this.renderer.setSize(window.innerWidth, window.innerHeight, false);
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
+      this.ref?.resize(window.innerWidth, window.innerHeight);
     });
   },
 
@@ -646,8 +840,19 @@ export const world3dSystem = {
     this.updateNodes(G, dt);
     this.updateHome(G);
     this.updateWake(G, dt);
-    this.updateSky(G);
-    this.updateRain(G, dt);
+    this.updateWeather(G, dt);
+    if (this.ref) {
+      const focus = G.mode === 'avatar' ? G.player?.pos : G.companion?.pos;
+      this.ref.update(dt, {
+        focus: focus || this.camTarget,
+        secondsOfDay: G.time?.secondsOfDay,
+        weather: G.time?.weather,
+        season: G.time?.season,
+        hidden: G.mode === 'avatar' && !!G.player?.flying,
+      });
+    } else {
+      this.updateSky(G);
+    }
     this.updateProjectiles(dt);
     this.updateInteraction(G);
     this.qpetMixer?.update(dt);
@@ -655,6 +860,10 @@ export const world3dSystem = {
 
   render(G) {
     if (!this.ready) return;
+    if (this.ref) {
+      this.ref.render();
+      return;
+    }
     this.renderer.render(this.scene, this.camera);
   },
 
@@ -674,9 +883,11 @@ export const world3dSystem = {
     const floor = (G.world?.heightAt(this.camera.position.x, this.camera.position.z) ?? 0) + 1.1;
     if (this.camera.position.y < floor) this.camera.position.y = floor;
     this.camera.lookAt(this.camTarget);
-    this.sun.position.set(this.camTarget.x + 160, this.camTarget.y + 260, this.camTarget.z + 120);
-    this.sun.target.position.copy(this.camTarget);
-    this.sun.target.updateMatrixWorld();
+    if (this.sun) {
+      this.sun.position.set(this.camTarget.x + 160, this.camTarget.y + 260, this.camTarget.z + 120);
+      this.sun.target.position.copy(this.camTarget);
+      this.sun.target.updateMatrixWorld();
+    }
   },
 
   updateAvatars(G, dt) {
@@ -703,17 +914,18 @@ export const world3dSystem = {
         : (G.mode === 'avatar' && p ? Math.atan2(p.x - c.x, p.z - c.z) : this.catgirlFace || 0);
       this.catgirlFace = face;
       const cgY = c.y ?? G.world.heightAt(c.x, c.z);
-      if (this.catgirlModel) {
-        this.catgirlModel.visible = !q;
-        this.catgirlModel.position.set(c.x, cgY + 0.02, c.z);
-        this.catgirlModel.rotation.y = face;
-        if (!q) {
-          const state = G.player?.flying ? 'fly' : catSpeed > 4 ? 'run' : catSpeed > 0.25 ? 'walk' : 'idle';
-          this.setCatgirlAction(state);
+      const showSprite = !!this.catgirlSprite && !q;
+      if (this.catgirlSprite) {
+        if (showSprite) {
+          this.catgirlSprite.update({
+            x: c.x, y: cgY, z: c.z, face,
+            speed: catSpeed, dt, camera: this.camera,
+          });
+        } else {
+          this.catgirlSprite.hide();
         }
-        if (this.catgirlMixer) this.catgirlMixer.update(dt);
       }
-      this.catgirl.visible = this.catgirlModel ? false : (!q || !qReady);
+      this.catgirl.visible = showSprite ? false : (!q || !qReady);
       this.catgirl.scale.setScalar(q && !qReady ? 0.62 : 1);
       this.catgirl.position.set(c.x, cgY + 0.02, c.z);
       this.catgirl.rotation.y = face;
@@ -770,28 +982,103 @@ export const world3dSystem = {
   },
 
   updateSky(G) {
+    if (this.refMode) return;
     const band = G.time?.band || 'afternoon';
     const s = SKY[band] || SKY.afternoon;
+    const season = SEASONS[G.time?.season] || SEASONS.spring;
+    const target = WEATHERS[G.time?.weather] || WEATHERS.sunny;
+    const from = WEATHERS[this.weatherPrev] || target;
+    const k = this.weatherMix ?? 1;
+    const weather = {
+      fogNear: mix(from.fogNear, target.fogNear, k),
+      fogFar: mix(from.fogFar, target.fogFar, k),
+      sun: mix(from.sun, target.sun, k),
+      hemi: mix(from.hemi, target.hemi, k),
+      exposure: mix(from.exposure, target.exposure, k),
+      stars: mix(from.stars, target.stars, k),
+    };
     this.scene.background.setHex(s.top);
     this.scene.fog.color.setHex(s.fog);
-    this.hemi.intensity = s.hemi;
+    this.scene.fog.near = weather.fogNear;
+    this.scene.fog.far = weather.fogFar;
+    this.hemi.color.setHex(season.hemiSky);
+    this.hemi.groundColor.setHex(season.hemiGround);
+    this.hemi.intensity = s.hemi * weather.hemi;
     this.sun.color.setHex(s.sun);
-    this.sun.intensity = band === 'night' ? 0.35 : 2.1;
-    this.stars.visible = band === 'night';
-    if (this.stars.visible) this.stars.rotation.y += 0.0002;
+    this.sun.intensity = (band === 'night' ? 0.35 : 2.1) * weather.sun;
+    this.renderer.toneMappingExposure = weather.exposure;
+    if (this.terrain?.material) this.terrain.material.color.setHex(season.tint);
+    this.stars.visible = band === 'night' && weather.stars > 0.02;
+    if (this.stars.visible) {
+      this.stars.material.opacity = weather.stars;
+      this.stars.rotation.y += 0.0002;
+    }
+    const hour = (G.time?.secondsOfDay ?? 0) / 3600;
+    const dayT = Math.max(0, Math.min(1, (hour - 6) / 12));
+    const elevation = Math.sin(Math.PI * dayT);
+    this.sun.position.set(
+      this.camTarget.x + Math.cos(Math.PI * dayT) * 220,
+      this.camTarget.y + 20 + elevation * 340,
+      this.camTarget.z + 140,
+    );
+    this.sun.target.position.copy(this.camTarget);
+    this.sun.target.updateMatrixWorld();
   },
 
-  updateRain(G, dt) {
-    const raining = G.time?.weather === 'rain';
-    this.rain.visible = raining;
-    if (!raining) return;
-    this.rain.position.set(this.camTarget.x, this.camTarget.y + 10, this.camTarget.z);
-    const pos = this.rain.geometry.attributes.position.array;
-    for (let i = 0; i < pos.length; i += 3) {
-      pos[i + 1] -= dt * 18;
-      if (pos[i + 1] < -2) pos[i + 1] = 24;
+  updateWeather(G, dt) {
+    const weather = G.time?.weather || 'sunny';
+    const season = G.time?.season || 'spring';
+    const raining = weather === 'rain';
+    const snowing = weather === 'snow';
+    const windy = weather === 'wind' || (season === 'autumn' && !raining && !snowing);
+    if (this.weatherView !== weather) {
+      this.weatherPrev = this.weatherView;
+      this.weatherView = weather;
+      this.weatherMix = this.weatherPrev ? 0 : 1;
     }
-    this.rain.geometry.attributes.position.needsUpdate = true;
+    this.weatherMix = Math.min(1, (this.weatherMix ?? 1) + dt / 4);
+    this.rain.visible = raining;
+    this.snow.visible = snowing;
+    this.motes.visible = windy;
+
+    if (raining) {
+      this.rain.position.set(this.camTarget.x, this.camTarget.y + 10, this.camTarget.z);
+      const pos = this.rain.geometry.attributes.position.array;
+      for (let i = 0; i < pos.length; i += 3) {
+        pos[i + 1] -= dt * 18;
+        if (pos[i + 1] < -2) pos[i + 1] = 24;
+      }
+      this.rain.geometry.attributes.position.needsUpdate = true;
+    }
+
+    if (snowing) {
+      this.snow.position.set(this.camTarget.x, this.camTarget.y + 12, this.camTarget.z);
+      const pos = this.snow.geometry.attributes.position.array;
+      for (let i = 0; i < pos.length; i += 3) {
+        pos[i] += Math.sin(this.elapsed * 0.8 + i) * dt * 0.35;
+        pos[i + 1] -= dt * 2.4;
+        if (pos[i + 1] < -2) {
+          pos[i + 1] = 30;
+          pos[i] = (Math.random() - 0.5) * 52;
+          pos[i + 2] = (Math.random() - 0.5) * 52;
+        }
+      }
+      this.snow.geometry.attributes.position.needsUpdate = true;
+    }
+
+    if (windy) {
+      this.motes.position.set(this.camTarget.x, this.camTarget.y + 8, this.camTarget.z);
+      const pos = this.motes.geometry.attributes.position.array;
+      for (let i = 0; i < pos.length; i += 3) {
+        pos[i] += dt * 4.2;
+        pos[i + 1] += Math.sin(this.elapsed * 1.5 + i) * dt * 0.6;
+        pos[i + 2] += dt * 1.4;
+        if (pos[i] > 26) pos[i] = -26;
+        if (pos[i + 1] > 26) pos[i + 1] = 0;
+        if (pos[i + 2] > 26) pos[i + 2] = -26;
+      }
+      this.motes.geometry.attributes.position.needsUpdate = true;
+    }
   },
 
   updateInteraction(G) {

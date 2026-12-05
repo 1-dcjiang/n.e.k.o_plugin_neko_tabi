@@ -104,6 +104,7 @@
 - 端到端：启动 → 观察 → 化身 → 出门 → 回家 → 建造 → 传送 → 重载。
 - 静态：`node --check`、`ruff`、素材清单、IP 关键词。
 - 所有测试用一次性存档，不碰玩家存档。
+- 前端纯逻辑测试：`npm run test:frontend`；后端：`python -m unittest discover -s tests -p 'test_backend_memory.py' -v`。
 - 提交前至少跑：语法、单测、存档往返、素材审计。
 
 ## 11. 性能
